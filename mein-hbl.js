@@ -25,7 +25,7 @@ window.openMeinHbl=function(){
   }
   const app=hblLayoutProfile()==='app';
   const hint=document.createElement('p');
-  hint.textContent=app?'Diese Einstellungen gelten für deine installierte App.':'Diese Einstellungen gelten für deinen Browser. Links, Stundenplan und Kurse bleiben erreichbar.';
+  hint.textContent=hblWorkLayoutMode?'Diese Einstellungen gelten für die aktuelle Aktivität · '+(app?'installierte App':'Browser')+'.':app?'Diese Einstellungen gelten für deine installierte App.':'Diese Einstellungen gelten für deinen Browser. Links, Stundenplan und Kurse bleiben erreichbar.';
   extra.append(hint);
   function renderRows(){
    extra.querySelectorAll('fieldset').forEach(row=>row.remove());
@@ -39,12 +39,12 @@ window.openMeinHbl=function(){
      control.type='checkbox';control.checked=checked;control.disabled=disabled;
      control.onchange=()=>change(control.checked);wrap.append(control,label);row.append(wrap);
     }
-    option('Auf Dashboard anzeigen',!el.hidden,!app&&spec.core,value=>{el.hidden=!value;hblPersistTileLayout();});
+    option('Auf Dashboard anzeigen',!el.hidden,!hblWorkLayoutMode&&!app&&spec.core,value=>{el.hidden=!value;hblPersistTileLayout();});
     option('Minimiert starten',el.classList.contains('tile-collapsed'),false,value=>hblSetTileFold(el,value,true));
     extra.append(row);
    }
   }
-  action('Anordnung zurücksetzen',()=>{hblResetTileLayout();renderRows();});
+  action('Standardansicht wiederherstellen',()=>{hblResetTileLayout();renderRows();});
   renderRows();
  };
  const accountId=()=>window.hblCloudUser?.()?.id;

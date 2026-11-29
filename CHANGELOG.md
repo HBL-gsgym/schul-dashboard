@@ -1,3 +1,7 @@
+## v10.1.0 – 29.11.2026 · Codex
+
+Smart Dashboard mit gemeinsamer Aktivitätslogik, dauerhaftem Stopp und Ausfall pro Termin, expliziter Kalenderzuordnung, bearbeitbaren Arbeitszeitnachträgen und persönlichen Kachelprofilen. Unterricht startet direkt und Nachträge brauchen keine Kursauswahl. Alte Arbeitszeiten bleiben erhalten.
+
 ## v10.0.10 – 27.11.2026 · Codex
 
 In „Meine Kurse“ lassen sich aktive und archivierte Kurse nach Bestätigung löschen. Stundenplanbelegungen müssen vorher entfernt werden. Kursbezogene Daten werden zusammen gespeichert, gemeinsame Klassenlisten bleiben erhalten. Alte Mitarbeit-Links legen gelöschte Kurse nicht erneut an.

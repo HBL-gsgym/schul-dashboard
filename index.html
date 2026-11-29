@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="hbl-version" content="10.0.10">
+<meta name="hbl-version" content="10.1.0">
 <title>Schul-Dashboard HBL · v10.0.4</title>
 <style>
 #hblStartup{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:24px;background:var(--start-bg,#f4f6f8);color:var(--start-ink,#18202a);text-align:center;font-family:system-ui,sans-serif}
@@ -1421,21 +1421,21 @@ body.dark .hbl-slot-item.shared{background:#253247;color:#ecf2fa}
 <script src="./hbl-course-page.js?v=10.0.5"></script>
 <link rel="stylesheet" href="./hbl-course-page.css?v=8.1.0">
 <link rel="stylesheet" href="./hbl-quickbar.css?v=9.0.0">
-<script defer src="./mein-hbl.js?v=10.0.0"></script><script defer src="./hbl-music.js?v=10.0.4"></script>
+<script defer src="./mein-hbl.js?v=10.1.0"></script><script defer src="./hbl-music.js?v=10.0.4"></script>
 <script defer src="./mobile.js?v=10.0.0"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
 
 <link rel="stylesheet" href="./hbl-calendar.css?v=9.1.0">
 <script src="./hbl-school-calendar.js?v=9.1.0"></script>
-<script src="./hbl-calendar-model.js?v=9.1.0"></script>
-<link rel="stylesheet" href="./hbl-work-time.css?v=10.0.9">
-<script src="./hbl-work-time.js?v=10.0.9"></script>
+<script src="./hbl-calendar-model.js?v=10.1.0"></script>
+<link rel="stylesheet" href="./hbl-work-time.css?v=10.1.0">
+<script src="./hbl-work-time.js?v=10.1.0"></script>
 <script src="./hbl-school.js?v=10.0.4"></script>
 <link rel="stylesheet" href="./hbl-school.css?v=10.0.3">
-<script src="./hbl-calendar.js?v=9.1.0"></script>
-<script defer src="./cloud.js?v=10.0.6"></script>
-<script defer src="./hbl-v55.js?v=10.0.6"></script>
-<script defer src="./hbl-v56.js?v=10.0.4"></script>
+<script src="./hbl-calendar.js?v=10.1.0"></script>
+<script defer src="./cloud.js?v=10.1.0"></script>
+<script defer src="./hbl-v55.js?v=10.1.0"></script>
+<script defer src="./hbl-v56.js?v=10.1.0"></script>
 <script defer src="./hbl-v57.js?v=5.9.7-chat"></script>
 <script defer src="./hbl-v58.js?v=5.9.5"></script>
 <script defer src="./hbl-v59.js?v=6.0.7"></script>
@@ -1844,10 +1844,18 @@ function dayBlocks(date){
   return {...b,entries:unique,s:tmin(b.start),e:tmin(b.end)};
  }).filter(b=>b.entries.length&&!(typeof window.hblCancelled==="function"&&window.hblCancelled(key,b.n)));
 }
+window.hblWorkBlocks=()=>BLOCKS;
 window.hblWorkSchedule=function(isoDate){
  const date=new Date(isoDate+"T12:00:00");
- const lessons=dayBlocks(date).map(block=>({kind:"lesson",start:block.start,end:block.end}));
- const duties=(window.hblScheduledDuties?.(date)||[]).map(({type})=>({kind:"duty",start:type.start,end:type.end}));
+ const day=date.getDay(),week=weekCycle(date);
+ const lessons=dayBlocks(date).map(block=>{
+  const entry=prepDone.__timetableV1?.slots?.[day+"-"+block.n]?.[week];
+  return {id:"lesson|"+isoDate+"|"+block.n,kind:"lesson",start:block.start,end:block.end,
+   course:entry?[entry.subject,entry.group].filter(Boolean).join(" · "):""};
+ });
+ const duties=(window.hblScheduledDuties?.(date)||[]).map(({type})=>({
+  id:"duty|"+isoDate+"|"+type.id,kind:"duty",start:type.start,end:type.end
+ }));
  return [...lessons,...duties];
 };
 const hblUnchangedHtml=new WeakMap();
@@ -2530,13 +2538,45 @@ function hblTileStore(){
  }
  return {order:nodes.map(n=>n.dataset.tile),collapsed,widths,heights,hidden:nodes.filter(n=>n.hidden).map(n=>n.dataset.tile)};
 }
+const HBL_ACTIVITY_TILE_ORDERS={
+ lesson:["mitarbeit","unterricht","aufgaben","stundenplan","links"],
+ duty:["unterricht","stundenplan","kalender","links","mitarbeit"],
+ preparation:["vorbereitung-diese","vorbereitung-naechste","aufgaben","mitarbeit","links","stundenplan"],
+ grading:["mitarbeit","aufgaben","vorbereitung-diese","links","stundenplan"],
+ organization:["aufgaben","kalender","links","unterricht","mitarbeit","stundenplan"],
+ conference:["kalender","aufgaben","links","vorbereitung-diese","mitarbeit","stundenplan"]
+};
+let hblWorkLayoutMode="",hblWorkLayoutDesired="",hblWorkLayoutPending=false;
+function defaultActivityLayout(mode){
+ const order=HBL_ACTIVITY_TILE_ORDERS[mode];
+ return order?{order,hidden:HBL_TILE_SPECS.filter(spec=>!order.includes(spec.id)).map(spec=>spec.id)}:{};
+}
+function workLayoutBusy(){
+ return hblResize||hblPointerDrag||document.querySelector('dialog[open],.hbl-plan-overlay:not([hidden]),#taskForm:not([hidden])')
+  ||document.activeElement?.matches('#dashboardBoard input,#dashboardBoard select,#dashboardBoard textarea,#dashboardBoard [contenteditable="true"]');
+}
+function hblSetDashboardWorkMode(mode){
+ hblWorkLayoutDesired=Object.hasOwn(HBL_ACTIVITY_TILE_ORDERS,mode)?mode:"";
+ const board=document.getElementById("dashboardBoard");
+ if(!board||workLayoutBusy()||(hblWorkLayoutDesired===hblWorkLayoutMode&&!hblWorkLayoutPending))return;
+ const changed=hblWorkLayoutDesired!==hblWorkLayoutMode;
+ hblWorkLayoutMode=hblWorkLayoutDesired;
+ hblWorkLayoutPending=false;
+ if(changed)hblReflowTiles(board,()=>restoreDashboardTileLayout(prepDone,true));
+ else restoreDashboardTileLayout(prepDone,true);
+}
+window.hblSetDashboardWorkMode=hblSetDashboardWorkMode;
 function hblPersistTileLayout(){
  const layout=hblTileStore();if(!layout)return;
  if(!serverReady){
   prepStatus("Ansicht geändert, aber nicht gespeichert: TESTVERSION · Browser-Speicherung aktiv.",true);
   return;
  }
- prepDone.__dashboardLayoutsV2={...prepDone.__dashboardLayoutsV2,[hblLayoutProfile()]:layout};
+ const profile=hblLayoutProfile();
+ if(hblWorkLayoutMode){
+  const layouts=prepDone.__dashboardActivityLayoutsV1||{};
+  prepDone.__dashboardActivityLayoutsV1={...layouts,[hblWorkLayoutMode]:{...layouts[hblWorkLayoutMode],[profile]:layout}};
+ }else prepDone.__dashboardLayoutsV2={...prepDone.__dashboardLayoutsV2,[profile]:layout};
  savePrepFile().catch(()=>{});
 }
 function hblSetTileFold(el,collapsed,persist=false){
@@ -2577,27 +2617,27 @@ function hblMoveTile(id,direction){
  tile.querySelector(".tile-grip")?.focus({preventScroll:true});
 }
 function hblResetTileLayout(){
- if(!confirm("Für diese Ansicht alle Kacheln einblenden und Reihenfolge, Breite und Einklappzustand zurücksetzen?"))return;
- const board=document.getElementById("dashboardBoard");if(!board)return;
- for(const spec of HBL_TILE_SPECS){
-  const tile=hblTileById(spec.id);if(!tile)continue;
-  board.appendChild(tile);
-  tile.hidden=false;
-  hblSetTileFold(tile,false);
-  hblSetTileWidth(tile,spec.span);hblSetTileHeight(tile,null);
- }
+ if(!confirm("Standardansicht für diese Aktivität und dieses Geräteprofil wiederherstellen?"))return;
+ applyTileLayout(defaultActivityLayout(hblWorkLayoutMode));
  hblPersistTileLayout();
 }
-function restoreDashboardTileLayout(data){
+function restoreDashboardTileLayout(data,force=false){
+ if(workLayoutBusy()&&!force){hblWorkLayoutPending=true;return;}
  if(hblResize)hblResizeEnd({pointerId:hblResize.id},true);
  if(hblPointerDrag)hblPointerEnd({pointerId:hblPointerDrag.id},true);
+ const profile=hblLayoutProfile();
+ const saved=hblWorkLayoutMode
+  ?(data?.__dashboardActivityLayoutsV1?.[hblWorkLayoutMode]?.[profile]??defaultActivityLayout(hblWorkLayoutMode))
+  :(data?.__dashboardLayoutsV2?.[profile]??data?.__dashboardLayoutV1??{});
+ applyTileLayout(saved);
+}
+function applyTileLayout(saved){
  const board=document.getElementById("dashboardBoard");if(!board)return;
- const saved=data?.__dashboardLayoutsV2?.[hblLayoutProfile()]??data?.__dashboardLayoutV1??{};
  const names=new Set(HBL_TILE_SPECS.map(x=>x.id));
  {
   // Nur die bekannten IDs sortieren. Neue Kacheln bleiben erhalten.
   const oldOrder=Array.isArray(saved.order)?saved.order.filter(id=>names.has(id)):[];
-  const newcomers=["musik","suche"].filter(id=>!oldOrder.includes(id));
+  const newcomers=hblWorkLayoutMode?[]:["musik","suche"].filter(id=>!oldOrder.includes(id));
   const order=new Set([...newcomers,...oldOrder,...names]);
   let index=0;
   for(const id of order){
@@ -2608,7 +2648,7 @@ function restoreDashboardTileLayout(data){
  }
  for(const spec of HBL_TILE_SPECS){
   const tile=hblTileById(spec.id);if(!tile)continue;
-  tile.hidden=(hblLayoutProfile()==="app"||!spec.core)&&Array.isArray(saved.hidden)&&saved.hidden.includes(spec.id);
+  tile.hidden=(hblWorkLayoutMode||hblLayoutProfile()==="app"||!spec.core)&&Array.isArray(saved.hidden)&&saved.hidden.includes(spec.id);
   hblSetTileFold(tile,Boolean(saved.collapsed?.[spec.id]));
   hblSetTileWidth(tile,saved.widths?.[spec.id]??spec.span);
   hblSetTileHeight(tile,saved.heights?.[spec.id]);
@@ -2730,21 +2770,28 @@ function renderHome(){
       <section class="hero">
         <div class="hero-content">
           <div class="hero-intro">
-            <div class="hero-headline"><h1>Schul-Dashboard HBL</h1><span class="dashboard-version" title="Dashboard-Version vom 27. November 2026">v10.0.10 Pre-Alpha<span class="dashboard-version-date"> · GitHub Pages</span></span></div>
+            <div class="hero-headline"><h1>Schul-Dashboard HBL</h1><span class="dashboard-version" title="Dashboard-Version vom 29. November 2026">v10.1.0 Pre-Alpha<span class="dashboard-version-date"> · GitHub Pages</span></span></div>
             <p>Alles Wichtige für den Schulalltag an einem Ort.</p><div class="demo-alert">TESTVERSION · Nur Beispieldaten verwenden · Persönliches Konto mit Cloud-Synchronisierung</div>
             <div id="hblWorkControls" class="hbl-work-controls" role="group" aria-label="Arbeitszeit">
               <div id="hblWorkStarts" class="hbl-work-actions">
+                <button type="button" data-work-start="lesson" data-activity="lesson" aria-label="Unterricht starten" disabled>Unterricht</button>
                 <button type="button" data-work-start="preparation" data-activity="preparation" aria-label="Vorbereitung starten" disabled>Vorbereitung</button>
                 <button type="button" data-work-start="grading" data-activity="grading" aria-label="Korrektur starten" disabled>Korrektur</button>
                 <button type="button" data-work-start="organization" data-activity="organization" aria-label="Organisation oder Sonstiges starten" disabled>Organisation/Sonstiges</button>
                 <button type="button" data-work-start="conference" data-activity="conference" aria-label="Konferenz oder Fortbildung starten" disabled>Konferenz/Fortbildung</button>
                 <button type="button" data-work-start="supervision" data-activity="duty" aria-label="Aufsicht starten" disabled>Aufsicht</button>
-                <button type="button" id="hblWorkOverview" aria-label="Arbeitszeitübersicht öffnen" title="Arbeitszeitübersicht" disabled>Übersicht</button>
               </div>
               <div id="hblWorkRunning" class="hbl-work-actions" hidden>
                 <span id="hblWorkActivity" role="status"></span>
                 <span id="hblWorkClock" role="timer"></span>
+                <span id="hblWorkSource"></span>
                 <button type="button" id="hblWorkStop">Stopp</button>
+                <button type="button" id="hblWorkCancel" hidden>Als ausgefallen markieren</button>
+                <button type="button" id="hblWorkSwitch" hidden aria-expanded="false">Tätigkeit starten</button>
+              </div>
+              <div class="hbl-work-actions hbl-work-secondary">
+                <button type="button" id="hblWorkOverview" aria-label="Arbeitszeitübersicht öffnen" title="Arbeitszeitübersicht" disabled>Übersicht</button>
+                <button type="button" id="hblWorkRetro" disabled>Nachtragen</button>
               </div>
               <span id="hblWorkStatus" role="status"></span>
             </div>
@@ -2795,6 +2842,7 @@ function renderHome(){
           <table><thead><tr></tr></thead><tbody></tbody></table>
         </div>
         <p>Automatische Zeiten sind aus deinem aktuellen Stundenplan und den eingetragenen Ausfällen berechnet.</p>
+        <div class="hbl-work-adjustments" data-work-adjustments></div>
         <p data-overview-status role="status"></p>
         <form method="dialog"><button class="part-button">Schließen</button></form>
       </dialog>
@@ -3760,6 +3808,7 @@ function hblApplyTimetable(){
  PARTICIPATION_COURSES.splice(0,PARTICIPATION_COURSES.length,...[...courses.values()].sort((a,b)=>a.short.localeCompare(b.short,'de')));
  HblCoursePage.renderCourseSwitcher(PARTICIPATION_COURSES);
  renderTimetable();renderToday();renderPreparationWeeks();renderParticipationOverview();hblUpdateCurrentCourse();
+ window.dispatchEvent(new Event("hbl-work-plan-changed"));
 }
 function plannedSlots(course){
  const year=currentSchoolYear(new Date()),holidays=new Map([...publicHolidays(new Date(year.start+"T12:00:00").getFullYear()),...publicHolidays(new Date(year.end+"T12:00:00").getFullYear())]),result=[];

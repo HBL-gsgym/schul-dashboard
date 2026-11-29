@@ -88,7 +88,7 @@ async function loadEvents(force){
   if(error)throw error;
   const previous=JSON.stringify(events);
   events=data||[];lastEvents=Date.now();
-  if(previous!==JSON.stringify(events))refreshViews();
+  if(previous!==JSON.stringify(events)){refreshViews();window.dispatchEvent(new Event("hbl-work-plan-changed"));}
   else if(byId("schoolDots"))renderSchoolCalendar();
   const state=byId("hblEventStatus");if(state)state.textContent="";
  }catch(e){

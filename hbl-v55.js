@@ -96,7 +96,7 @@ function ensureEditor(){
   if(!serverReady){alert("Speicherung noch nicht bereit.");return;}
   const previous=prepDone.__dutiesV1;
   prepDone.__dutiesV1={version:1,slots};
-  try{await savePrepFile();renderTimetable();renderToday();close();}
+  try{await savePrepFile();renderTimetable();renderToday();window.dispatchEvent(new Event("hbl-work-plan-changed"));close();}
   catch(e){prepDone.__dutiesV1=previous;renderTimetable();renderToday();alert("Aufsicht konnte nicht gespeichert werden: "+(e?.message||e));}
  }
  document.getElementById("hblDutyForm").addEventListener("submit",e=>{e.preventDefault();void save(false);});

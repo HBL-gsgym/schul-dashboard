@@ -22,3 +22,18 @@
 .hbl-work-table{overflow-x:auto}
 .hbl-work-table table{border-collapse:collapse;width:100%;white-space:nowrap}
 .hbl-work-table :is(th,td){padding:.55rem;text-align:left;border-bottom:1px solid var(--line)}
+
+.hero[data-work-activity]{box-shadow:inset 0 3px var(--activity-band,currentColor),var(--shadow)}
+.hero[data-work-activity=lesson],[data-activity=lesson]{--activity-band:#4774bc;--hbl-work-color:#244c96}
+.hero[data-work-activity=duty]{--activity-band:#3595a1}
+.hero[data-work-activity=conference]{--activity-band:#8966b4}
+.hero[data-work-activity=preparation]{--activity-band:#4f8e70}
+.hero[data-work-activity=grading]{--activity-band:#c27d3a}
+.hero[data-work-activity=organization]{--activity-band:#578baa}
+.hbl-work-secondary button{min-height:32px;font-weight:650}
+.hbl-work-secondary{margin-top:.2rem}
+#hblWorkSource{font-size:.76rem;overflow-wrap:anywhere}
+.hbl-work-edit form,.hbl-work-edit label{display:grid;gap:.35rem}
+.hbl-work-edit label[hidden]{display:none}
+.hbl-work-edit form{gap:.65rem}
+.hbl-work-adjustments>div{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;padding:.45rem 0}

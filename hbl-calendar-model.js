@@ -64,7 +64,7 @@
    const entries=Object.entries(event.exceptions||{});
    const previous={...event,until:add(original,-1),exceptions:Object.fromEntries(entries.filter(([date])=>date<original))};
    const result=original===event.start?[]:[previous];
-   if(replacement)result.push({...replacement,id:newId,exceptions:Object.fromEntries(entries.filter(([date])=>date>original))});
+   if(replacement)result.push({...replacement,id:newId,workSeriesId:event.workSeriesId||event.id,exceptions:Object.fromEntries(entries.filter(([date])=>date>original))});
    return result;
   });
  }
@@ -119,5 +119,16 @@
   }
   return result;
  }
- root.HblCalendarModel={validDate,add,distance,weekday,monday,berlinToday,minutes,shiftMonth,occurrences,overlaps,update,reminderLabel,overlays,dueReminders,berlinInstant};
+ function workOccurrences(events,first,last,rules){
+  const roots=new Map(events.map(event=>[event.id,event.workSeriesId||event.id]));
+  const allowed=['lesson','duty','preparation','grading','organization','conference'];
+  return occurrences(events,first,last,rules).flatMap(event=>{
+   if(event.allDay||!allowed.includes(event.workActivity))return [];
+   const start=berlinInstant(event.start,event.startTime),end=berlinInstant(event.end,event.endTime);
+   if(!(end>start)||end-start>93600000)return [];
+   return [{id:'calendar|'+roots.get(event.seriesId)+'|'+event.original,kind:event.workActivity,
+    source:'calendar',start,end,title:event.title}];
+  });
+ }
+ root.HblCalendarModel={validDate,add,distance,weekday,monday,berlinToday,minutes,shiftMonth,occurrences,overlaps,update,reminderLabel,overlays,dueReminders,berlinInstant,workOccurrences};
 })(globalThis);

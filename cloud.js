@@ -271,6 +271,7 @@ async function initializeAuth(){
  client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  window.hblCloudClient=client;
  window.hblCloudUser=()=>user;
+ window.hblWorkSnapshotRevision=()=>active&&!dirty&&!paused?revision:null;
  window.hblChangeOwnPassword=async(expectedId,current,password)=>{
   if(!expectedId||user?.id!==expectedId||!user.email)throw Error("Bitte erneut anmelden.");
   if(!current||password.length<10||password===current)throw Error("Bitte ein anderes neues Passwort mit mindestens 10 Zeichen wählen.");
