@@ -1,10 +1,13 @@
 (()=>{
  const M=HblCalendarModel;
  const table='hbl_private_calendars';
- const colors={personal:'Grün · Persönlich',lesson:'Blau',task:'Gelb',meeting:'Violett · Besprechung',red:'Rot',teal:'Türkis'};
  const repeats={'':'Nie',daily:'Täglich',weekly:'Wöchentlich',fortnight:'Alle zwei Wochen',monthly:'Monatlich (Wochentag und Position)',yearly:'Jährlich',green:'Grüne A-Wochen',blue:'Blaue B-Wochen'};
  const alerts=[5,15,30,60,1440,10080];
- const workTypes={'':'Keine',conference:'Konferenz/Fortbildung',lesson:'Unterricht',duty:'Aufsicht',preparation:'Vorbereitung',grading:'Korrektur',organization:'Organisation/Sonstiges'};
+ const labels=window.HblWorkTimeModel.labels;
+ const workTypes={'':'Keine Zuordnung',lesson:labels.lesson,preparation:labels.preparation,grading:labels.grading,
+  organization:labels.organization,conference:labels.conference,duty:labels.duty};
+ const explicitActivity=entry=>Object.hasOwn(labels,entry?.workActivity)?entry.workActivity:'';
+ const displayedActivity=entry=>entry.source==='lesson'?'lesson':explicitActivity(entry)||'none';
  let lastPoll=0;
  let host,date,mode='month',events=[],revision=0,owner,status='',available=false,loading=false,request=0;
  const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el;};
@@ -75,8 +78,7 @@
   const from=field('Beginn','time','startTime',entry?.startTime||time);
   const initialHour=options.endMinute??(M.minutes(time)+60);
   const to=field('Ende','time','endTime',entry?.endTime||String(Math.floor(initialHour/60)%24).padStart(2,'0')+':'+String(initialHour%60).padStart(2,'0'));
-  const category=field('Farbe / Kategorie','select','category',colors);category.value=entry?.category||'personal';
-  const activity=field('Arbeitsaktivität','select','workActivity',workTypes);activity.value=entry?.workActivity||'';
+  const activity=field('Arbeitsaktivität','select','workActivity',workTypes);activity.value=explicitActivity(entry);
   const repeat=field('Wiederholung','select','repeat',repeats);repeat.value=master?.repeat||'';
   const stored=entry?.reminders||[];
   const reminderMinutes=[...new Set([...alerts,...stored])].sort((a,b)=>a-b);
@@ -104,11 +106,15 @@
   const remove=entry?btn('Löschen',()=>{if(confirm('Ausgewählten Termin oder Serienbereich löschen?'))void commit(null);}):null;
   const actions=node('div',null,'personal-calendar-actions');
   actions.append(submit,cancel);if(remove)actions.append(remove);form.append(actions);
-  const timeFields=()=>{from.disabled=to.disabled=activity.disabled=all.checked;};all.onchange=timeFields;timeFields();
+  const allDayHint=node('small','Ganztägige Termine erhalten die Aktivitätsfarbe und starten keine Zeiterfassung.');
+  activity.parentElement.append(allDayHint);
+  const timeFields=()=>{from.disabled=to.disabled=all.checked;allDayHint.hidden=!all.checked||!activity.value;};
+  all.onchange=activity.onchange=timeFields;timeFields();
   if(scope)scope.onchange=()=>{
    const source=scope.value==='series'?master:entry;
    day.value=previousDay=source.start;end.value=source.end;
-   from.value=source.startTime;to.value=source.endTime;activity.value=source.workActivity||'';
+   from.value=source.startTime;to.value=source.endTime;activity.value=explicitActivity(source);
+   all.checked=Boolean(source.allDay);timeFields();
   };
   async function commit(replacement){
    submit.disabled=true;if(remove)remove.disabled=true;
@@ -128,8 +134,9 @@
    }
    const limit=stop.value==='school'?currentSchoolYear(localDate(start)).end:stop.value==='date'?until.value:'';
    if(repeat.value&&stop.value!=='never'&&(!M.validDate(limit)||limit<start)){details.open=true;notice.textContent='Das Wiederholungsende muss am oder nach dem Start liegen.';return;}
-   void commit({title:title.value.trim(),start,end:last,startTime:all.checked?'00:00':from.value,endTime:all.checked?'00:00':to.value,allDay:all.checked,
-    category:category.value,workActivity:all.checked?'':activity.value,repeat:repeat.value,interval:Number(interval.value)||1,stop:stop.value,until:limit,skip:skip.checked,
+   const previous=scope?.value==='series'?master:entry;
+   void commit({...(previous?.category===undefined?{}:{category:previous.category}),title:title.value.trim(),start,end:last,startTime:all.checked?'00:00':from.value,endTime:all.checked?'00:00':to.value,allDay:all.checked,
+    workActivity:activity.value,repeat:repeat.value,interval:Number(interval.value)||1,stop:stop.value,until:limit,skip:skip.checked,
     description:description.value,place:place.value,reminders:[...new Set([...(reminder.value===''?[]:[Number(reminder.value)]),...extra.filter(([,input])=>input.checked).map(([n])=>n)])]});
   };
   dialog.append(form);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
@@ -138,7 +145,11 @@
   const dialog=node('dialog',null,'personal-calendar-dialog personal-calendar-details');
   const time=entry.allDay?'Ganztägig':entry.startTime+' – '+entry.endTime;
   dialog.append(node('h2',entry.title),node('p',entry.start+(entry.end!==entry.start?' – '+entry.end:'')+' · '+time));
-  if(entry.workActivity&&!entry.allDay&&workTypes[entry.workActivity])dialog.append(node('p','Arbeitsaktivität · '+workTypes[entry.workActivity]));
+  const kind=displayedActivity(entry);
+  if(!entry.source||kind==='lesson'){
+   const badge=node('span',workTypes[kind==='none'?'':kind],'personal-calendar-event personal-calendar-activity');
+   badge.dataset.activity=kind;dialog.append(badge);
+  }
   if(entry.place)dialog.append(node('p',entry.place));
   if(entry.description)dialog.append(node('p',entry.description));
   if(entry.done)dialog.append(node('p','Erledigt'));
@@ -198,7 +209,7 @@
   const el=btn(text,()=>openDetails(entry),'personal-calendar-event');
   if(compact)el.classList.add('personal-calendar-mark');
   if(entry.done)el.classList.add('calendar-event-done');
-  el.dataset.color=entry.category;el.title=text;el.setAttribute('aria-label',text);return el;
+  el.dataset.activity=displayedActivity(entry);el.title=text;el.setAttribute('aria-label',text);return el;
  }
  function onDay(entry,value){return M.overlaps(entry,value,value);}
  function render(){
@@ -284,7 +295,9 @@
    pane.append(grid);host.append(pane);
   }
   const legend=node('details',null,'personal-calendar-legend');legend.append(node('summary','Farben'));
-  for(const [color,name] of Object.entries(colors)){const tag=node('span',name,'personal-calendar-event');tag.dataset.color=color;legend.append(tag);}
+  for(const [kind,name] of Object.entries(workTypes)){
+   const tag=node('span',name,'personal-calendar-event');tag.dataset.activity=kind||'none';legend.append(tag);
+  }
   host.append(legend);
  }
  window.HblCalendar={

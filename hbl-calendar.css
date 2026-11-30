@@ -14,12 +14,10 @@
 .personal-calendar-cell button[aria-current=date]{background:var(--accent);color:var(--panel)}
 .personal-calendar-marks{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;padding-block:3px}
 .personal-calendar-marks .personal-calendar-event{min-height:0;width:100%;padding:2px 4px;text-align:left;font-size:.75rem;border:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
-.personal-calendar-event[data-color]{--event-color:#267951;background:var(--event-color);color:white;border:0;overflow-wrap:anywhere}
-.personal-calendar-event[data-color=lesson]{--event-color:#245da2}
-.personal-calendar-event[data-color=task]{--event-color:#f0c552;color:#302400}
-.personal-calendar-event[data-color=meeting]{--event-color:#7841a8}
-.personal-calendar-event[data-color=red]{--event-color:#a93244}
-.personal-calendar-event[data-color=teal]{--event-color:#087578}
+.personal-calendar .personal-calendar-event[data-activity],.personal-calendar-dialog .personal-calendar-event[data-activity]{
+ background:var(--activity-bg);color:var(--activity-fg);border:0;overflow-wrap:anywhere
+}
+.personal-calendar-activity{display:inline-block;border-radius:6px;padding:4px 8px}
 .personal-calendar-agenda,.personal-calendar-allday{display:grid;gap:4px}
 .personal-calendar-agenda .personal-calendar-event{text-align:left}
 .personal-calendar-legend{margin-top:12px}

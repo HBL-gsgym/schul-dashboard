@@ -60,14 +60,14 @@
   const segment=resolve(intervals,now,now+1,smartFrom)[0];
   return segment&&intervals.find(interval=>interval.id===segment.id);
  }
- root.HblWorkTimeModel={totals,dayTotals,activityKind,resolve,applyExceptions,activeAt};
+ const labels={lesson:'Unterricht',duty:'Aufsicht',preparation:'Vorbereitung',grading:'Korrektur',organization:'Organisation/Sonstiges',conference:'Konferenz/Fortbildung'};
+ root.HblWorkTimeModel={labels,totals,dayTotals,activityKind,resolve,applyExceptions,activeAt};
  if(typeof document==='undefined')return;
 
  const calendar=root.HblCalendarModel;
  const dateFormat=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'});
  const wallClock=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const dayLabel=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',weekday:'long',day:'numeric',month:'numeric'});
- const labels={lesson:'Unterricht',duty:'Aufsicht',preparation:'Vorbereitung',grading:'Korrektur',organization:'Organisation/Sonstiges',conference:'Konferenz/Fortbildung'};
  const midnight=date=>calendar.berlinInstant(date,'00:00');
  const today=()=>dateFormat.format(new Date());
  const byId=id=>document.getElementById(id);

@@ -3,12 +3,17 @@
 .hbl-work-actions[hidden]{display:none}
 .hbl-work-actions button{min-height:34px;border:1px solid var(--line);border-radius:.55rem;background:var(--panel2);color:var(--text);font:inherit;font-size:.76rem;font-weight:750;padding:.25rem .48rem}
 .hbl-work-actions button:disabled{opacity:.65}
-[data-activity=preparation]{--hbl-work-color:#226147}
-[data-activity=grading]{--hbl-work-color:#7d460d}
-[data-activity=organization]{--hbl-work-color:#2855a1}
-[data-activity=conference]{--hbl-work-color:#624487}
-[data-activity=duty]{--hbl-work-color:#166273}
-.hbl-work-controls button[data-activity],#hblWorkActivity[data-activity],.hbl-work-totals span[data-activity]:is([data-activity=preparation],[data-activity=grading],[data-activity=organization],[data-activity=conference],[data-activity=duty]){background:var(--hbl-work-color);border-color:transparent;color:white}
+:is([data-activity],[data-work-activity]){--activity-fg:#fff}
+:is([data-activity=lesson],[data-work-activity=lesson]){--activity-bg:#275cad}
+:is([data-activity=preparation],[data-work-activity=preparation]){--activity-bg:#24634d}
+:is([data-activity=grading],[data-work-activity=grading]){--activity-bg:#f4a64e;--activity-fg:#271606}
+:is([data-activity=organization],[data-work-activity=organization]){--activity-bg:#f5d45e;--activity-fg:#282000}
+:is([data-activity=conference],[data-work-activity=conference]){--activity-bg:#684492}
+:is([data-activity=duty],[data-work-activity=duty]){--activity-bg:#126771}
+[data-activity=none]{--activity-bg:#526071}
+.hbl-work-controls button[data-activity],#hblWorkActivity[data-activity],.hbl-work-totals span[data-activity]{
+ background:var(--activity-bg);color:var(--activity-fg);border-color:transparent
+}
 #hblWorkActivity{padding:.3rem .5rem;border-radius:.55rem;font-size:.77rem;font-weight:750}
 .hbl-work-controls #hblWorkStop{background:#ac262d;border-color:#ac262d;color:#fff}
 #hblWorkClock{font-size:1.025rem;font-weight:750;font-variant-numeric:tabular-nums}
@@ -23,13 +28,23 @@
 .hbl-work-table table{border-collapse:collapse;width:100%;white-space:nowrap}
 .hbl-work-table :is(th,td){padding:.55rem;text-align:left;border-bottom:1px solid var(--line)}
 
-.hero[data-work-activity]{box-shadow:inset 0 3px var(--activity-band,currentColor),var(--shadow)}
-.hero[data-work-activity=lesson],[data-activity=lesson]{--activity-band:#4774bc;--hbl-work-color:#244c96}
-.hero[data-work-activity=duty]{--activity-band:#3595a1}
-.hero[data-work-activity=conference]{--activity-band:#8966b4}
-.hero[data-work-activity=preparation]{--activity-band:#4f8e70}
-.hero[data-work-activity=grading]{--activity-band:#c27d3a}
-.hero[data-work-activity=organization]{--activity-band:#578baa}
+body .wrapper > header > .hero[data-work-activity]{
+ --text:var(--activity-fg);
+ --muted:var(--activity-fg);
+ --panel:var(--activity-bg);
+ --panel2:color-mix(in srgb,var(--activity-bg) 89%,var(--activity-fg));
+ --line:color-mix(in srgb,var(--activity-bg) 58%,var(--activity-fg));
+ --design-edge:var(--line);
+ background:var(--activity-bg)!important;
+ color:var(--text)
+}
+body .wrapper > header > .hero[data-work-activity] > .clockbox{
+ background:transparent!important;
+ color:inherit
+}
+body .hero[data-work-activity] :is(.demo-alert,.hbl-hero-settings){
+ background:var(--panel2);border-color:var(--line);color:var(--text)
+}
 .hbl-work-secondary button{min-height:32px;font-weight:650}
 .hbl-work-secondary{margin-top:.2rem}
 #hblWorkSource{font-size:.76rem;overflow-wrap:anywhere}

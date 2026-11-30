@@ -1,3 +1,7 @@
+## v10.2.0 – 30.11.2026 · Codex
+
+Kalender, Arbeitszeit und Hero teilen eine Aktivitätsfarbpalette. Termine ohne Zuordnung erscheinen grau. Der gesamte Hero übernimmt die Farbe der laufenden Tätigkeit. Gespeicherte Kalenderdaten und Kachelprofile werden weiter genutzt.
+
 ## v10.1.0 – 29.11.2026 · Codex
 
 Smart Dashboard mit gemeinsamer Aktivitätslogik, dauerhaftem Stopp und Ausfall pro Termin, expliziter Kalenderzuordnung, bearbeitbaren Arbeitszeitnachträgen und persönlichen Kachelprofilen. Unterricht startet direkt und Nachträge brauchen keine Kursauswahl. Alte Arbeitszeiten bleiben erhalten.
