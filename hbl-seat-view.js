@@ -8,7 +8,7 @@ const unitY=22;
 
 window.hblCreateSeatView=function(host,page){
  let source,baseline,rosterKey,draft,names={},undo,preview,selected,seat=0,drag,busy=false;
- let message='';
+ let message='',frontView=false;
  const rateSeat=window.hblSeatRating(page,host,text=>{
   message=text;host.querySelector('.seat-status').textContent=text;
  });
@@ -150,10 +150,15 @@ window.hblCreateSeatView=function(host,page){
   const placed=new Set(plan.desks.flatMap(d=>d.seats).filter(id=>person.has(id)));
   const capacity=plan.desks.reduce((n,d)=>n+d.seats.length,0);
   const bottom=plan.desks.reduce((n,d)=>Math.max(n,d.y+model.size(d).h),0);
+  const rows=Math.max(10,bottom+(editing?3:0));
+  const reversed=frontView&&!draft;
   const desks=plan.desks.map((d,i)=>{
    const {w,h}=model.size(d);
    const label='Tisch '+(i+1);
-   const seats=d.seats.map((id,j)=>{
+   const x=reversed?model.width-d.x-w:d.x,y=reversed?rows-d.y-h:d.y;
+   const places=d.seats.map((id,index)=>({id,index}));
+   if(reversed)places.reverse();
+   const seats=places.map(({id,index:j})=>{
     const name=person.get(id)||'Frei';
     const fixed=person.has(id)&&model.isFixed(d,j);
     const marker=fixed?' data-fixed':'',description=fixed?' · fester Platz':'';
@@ -161,13 +166,18 @@ window.hblCreateSeatView=function(host,page){
     return editing?'<button type="button" class="seat-place"'+marker+' data-desk="'+esc(d.id)+'" data-index="'+j+'" aria-label="'+label+', Platz '+(j+1)+': '+esc(name)+description+'" aria-pressed="'+(d.id===selected&&seat===j)+'">'+esc(name)+'</button>':'<span class="seat-place"'+marker+' title="'+esc(name)+description+'">'+esc(name)+'</span>';
    }).join('');
    const handle=editing?'<button type="button" class="seat-handle" data-handle="'+esc(d.id)+'" aria-label="'+label+' verschieben">'+label+' ↔</button>':'<small>'+label+'</small>';
-   return '<div class="seat-desk'+(d.vertical?' vertical':'')+(editing&&d.id===selected?' selected':'')+'" style="left:'+d.x/model.width*100+'%;top:'+d.y*unitY+'px;width:'+w/model.width*100+'%;height:'+h*unitY+'px"><div>'+handle+'<div class="seat-places">'+seats+'</div></div></div>';
+   return '<div class="seat-desk'+(d.vertical?' vertical':'')+(editing&&d.id===selected?' selected':'')+'" style="left:'+x/model.width*100+'%;top:'+y*unitY+'px;width:'+w/model.width*100+'%;height:'+h*unitY+'px"><div>'+handle+'<div class="seat-places">'+seats+'</div></div></div>';
   }).join('');
   const appleTouch=/iPad|iPhone|iPod|Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
-  const controls=!draft?button('edit',capacity?'Sitzplan bearbeiten':'Sitzplan einrichten')+(capacity?(appleTouch?button('pdf','PDF erstellen'):button('print','Drucken')+button('pdf','PDF herunterladen')):''):
+  const controls=!draft?button('edit',capacity?'Sitzplan bearbeiten':'Sitzplan einrichten')+(capacity?button('view',frontView?'Von hinten ansehen':'Von vorn ansehen')+(appleTouch?button('pdf','PDF erstellen'):button('print','Drucken')+button('pdf','PDF herunterladen')):''):
    preview?button('accept','Verteilung übernehmen')+button('reject','Vorschau verwerfen'):
    button('single','+ Einzeltisch')+button('double','+ Doppeltisch')+button('shuffle','Zufällig verteilen',!students.length||!capacity)+button('undo','Rückgängig',!undo);
-  const board='<div class="seat-scroll" tabindex="0" aria-label="Raum mit Sitzplätzen"><div class="seat-room"><div class="seat-front">Tafel</div><div class="seat-board" style="--seat-columns:'+model.width+';height:'+Math.max(220,(bottom+(editing?3:0))*unitY)+'px">'+desks+(capacity?'':'<span class="seat-empty">Noch keine Tische eingerichtet.</span>')+'</div></div></div>';
+  const front='<div class="seat-front">Tafel</div>';
+  const grid='<div class="seat-board" style="--seat-columns:'+model.width+';height:'+rows*unitY+'px">'+desks+
+   (capacity?'':'<span class="seat-empty">Noch keine Tische eingerichtet.</span>')+'</div>';
+  const perspective=reversed?'vorn':'hinten';
+  const board='<div class="seat-scroll" tabindex="0" aria-label="Raum mit Sitzplätzen, Ansicht von '+perspective+'"><div class="seat-room" data-seat-view="'+perspective+'">'+
+   (reversed?grid+front:front+grid)+'</div></div>';
   const count=students.length-placed.size;
   const summary=capacity+' Plätze · '+placed.size+' belegt'+(count?' · '+count+' ohne Platz':'');
   const room=model.roomName(plan.room);
@@ -222,6 +232,17 @@ window.hblCreateSeatView=function(host,page){
   const desk=currentDesk(),data=page.read().data;
   try{
    switch(el.dataset.action){
+    case 'view':{
+     if(draft)break;
+     const scroll=host.querySelector('.seat-scroll');
+     const left=scroll.scrollWidth-scroll.clientWidth-scroll.scrollLeft;
+     const top=scroll.scrollHeight-scroll.clientHeight-scroll.scrollTop;
+     frontView=!frontView;render();
+     const next=host.querySelector('.seat-scroll');
+     next.scrollLeft=left;next.scrollTop=top;
+     host.querySelector('[data-action="view"]')?.focus({preventScroll:true});
+     break;
+    }
     case 'print':printPlan();break;
     case 'pdf':void exportPdf();break;
     case 'edit':

@@ -12,6 +12,7 @@
 .seat-scroll{overflow:auto;max-height:65vh;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
 .seat-room{min-width:800px;padding:12px}
 .seat-front{width:32%;margin:0 auto 16px;text-align:center;background:#305752;color:white;border-radius:4px;border-bottom:3px solid #b89873;font-size:.8rem;line-height:1.4rem;font-weight:700}
+.seat-room[data-seat-view=vorn] .seat-front{margin:16px auto 0}
 .seat-board{position:relative;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:calc(100% / var(--seat-columns)) 22px}
 .seat-empty{position:absolute;inset:0;display:grid;place-content:center;color:var(--muted)}
 .seat-desk{position:absolute;box-sizing:border-box;padding:3px}

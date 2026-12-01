@@ -1,3 +1,7 @@
+## v10.2.3 – 01.12.2026 · Codex
+
+Aufsicht erhält Babyblau mit dunkler Schrift. Der Kurs-Sitzplan lässt sich von vorn oder hinten ansehen. Tisch- und Platzpositionen drehen sich in der Ansicht, die Namen bleiben aufrecht.
+
 ## v10.2.2 – 01.12.2026 · Codex
 
 Im Notenschlüssel stehen Noten mit und ohne Plus oder Minus linksbündig untereinander. Geprüft mit den bestehenden automatisierten Tests.

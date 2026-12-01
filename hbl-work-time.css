@@ -9,7 +9,7 @@
 :is([data-activity=grading],[data-work-activity=grading]){--activity-bg:#f4a64e;--activity-fg:#271606}
 :is([data-activity=organization],[data-work-activity=organization]){--activity-bg:#f5d45e;--activity-fg:#282000}
 :is([data-activity=conference],[data-work-activity=conference]){--activity-bg:#684492}
-:is([data-activity=duty],[data-work-activity=duty]){--activity-bg:#126771}
+:is([data-activity=duty],[data-work-activity=duty]){--activity-bg:#a8d7f0;--activity-fg:#142c41}
 [data-activity=none]{--activity-bg:#526071}
 .hbl-work-controls button[data-activity],#hblWorkActivity[data-activity],.hbl-work-totals span[data-activity]{
  background:var(--activity-bg);color:var(--activity-fg);border-color:transparent
