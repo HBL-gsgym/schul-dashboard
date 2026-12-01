@@ -1,0 +1,25 @@
+.hbl-grade-key h2{margin:.15rem 0 .45rem;font-size:1.04rem}
+.hbl-grade-key-fields{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.3rem}
+.hbl-grade-key-fields label{display:grid;gap:.2rem;min-width:0;font-size:.78rem}
+.hbl-grade-key-fields label:last-child{flex:1;min-width:min(100%,7rem)}
+.hbl-grade-key-fields :is(input,select){
+ box-sizing:border-box;width:100%;min-width:0;min-height:36px;border:1px solid var(--line);border-radius:.5rem;
+ background:var(--panel2);color:var(--text);font:inherit;padding:.25rem .4rem
+}
+.hbl-grade-key-fields input{font-size:max(1em,16px)}
+.hbl-grade-key-fields input[aria-invalid=true]{border-color:#b74b4a}
+.hbl-grade-key-table{max-width:100%;overflow-x:auto}
+.hbl-grade-key-table table{
+ width:100%;border-collapse:separate;border-spacing:0 2px;font-size:.79rem;
+ font-variant-numeric:tabular-nums
+}
+.hbl-grade-key-table :is(th,td){padding:.23rem .28rem;text-align:right}
+.hbl-grade-key-table :is(th,td):first-child{text-align:center}
+.hbl-grade-key-table th[scope=row]{
+ background:color-mix(in srgb,hsl(var(--grade-hue) 57% 51%) 30%,var(--panel));
+ color:var(--text);border-radius:.3rem
+}
+.hbl-grade-key-table td:last-child{font-weight:650;overflow-wrap:anywhere;min-width:3rem}
+.hbl-grade-key-status{margin:.2rem 0;color:var(--muted);font-size:.77rem}
+.hbl-grade-key-status:empty{display:none}
+@media(pointer:coarse){.hbl-grade-key-fields :is(input,select){min-height:42px}}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="hbl-version" content="10.2.0">
+<meta name="hbl-version" content="10.2.1">
 <title>Schul-Dashboard HBL · v10.0.4</title>
 <style>
 #hblStartup{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:24px;background:var(--start-bg,#f4f6f8);color:var(--start-ink,#18202a);text-align:center;font-family:system-ui,sans-serif}
@@ -1429,6 +1429,8 @@ body.dark .hbl-slot-item.shared{background:#253247;color:#ecf2fa}
 <script src="./hbl-school-calendar.js?v=9.1.0"></script>
 <script src="./hbl-calendar-model.js?v=10.1.0"></script>
 <link rel="stylesheet" href="./hbl-work-time.css?v=10.2.0">
+<link rel="stylesheet" href="./hbl-grade-key.css?v=10.2.1">
+<script src="./hbl-grade-key.js?v=10.2.1"></script>
 <script src="./hbl-work-time.js?v=10.2.0"></script>
 <script src="./hbl-school.js?v=10.0.4"></script>
 <link rel="stylesheet" href="./hbl-school.css?v=10.0.3">
@@ -1801,6 +1803,7 @@ function applyPrepData(data){
  restoreDashboardSettings(data);
  restoreDashboardTileLayout(data);
  window.hblRenderMusicLinks?.();
+ window.HblGradeKey?.sync(data);
  renderPreparationWeeks();
  renderTasks();
  renderParticipationOverview();
@@ -2357,7 +2360,8 @@ const HBL_TILE_SPECS=[
  {id:"links",core:true,selector:"main.grid > .hbl-links-card",title:"Meine Links",span:6},
  {id:"stundenplan",core:true,selector:"main.grid > .timetablecard",title:"Wochenstundenplan",span:6},
  {id:"faecher",selector:"section.subjects",title:"Fächer",span:12},
- {id:"mitarbeit",core:true,selector:"section.participation-overview",title:"Kursverwaltung",span:12}
+ {id:"mitarbeit",core:true,selector:"section.participation-overview",title:"Kursverwaltung",span:12},
+ {id:"notenschluessel",selector:"section.hbl-grade-key",title:"Notenschlüssel",span:4}
 ];
 const HBL_TILE_WIDTHS=[2,3,4,6,12];
 let hblPointerDrag=null;
@@ -2542,7 +2546,7 @@ const HBL_ACTIVITY_TILE_ORDERS={
  lesson:["mitarbeit","unterricht","aufgaben","stundenplan","links"],
  duty:["unterricht","stundenplan","kalender","links","mitarbeit"],
  preparation:["vorbereitung-diese","vorbereitung-naechste","aufgaben","mitarbeit","links","stundenplan"],
- grading:["mitarbeit","aufgaben","vorbereitung-diese","links","stundenplan"],
+ grading:["mitarbeit","aufgaben","notenschluessel","vorbereitung-diese","links","stundenplan"],
  organization:["aufgaben","kalender","links","unterricht","mitarbeit","stundenplan"],
  conference:["kalender","aufgaben","links","vorbereitung-diese","mitarbeit","stundenplan"]
 };
@@ -2648,7 +2652,8 @@ function applyTileLayout(saved){
  }
  for(const spec of HBL_TILE_SPECS){
   const tile=hblTileById(spec.id);if(!tile)continue;
-  tile.hidden=(hblWorkLayoutMode||hblLayoutProfile()==="app"||!spec.core)&&Array.isArray(saved.hidden)&&saved.hidden.includes(spec.id);
+  const newGradeKey=spec.id==="notenschluessel"&&hblWorkLayoutMode&&hblWorkLayoutMode!=="grading"&&(!Array.isArray(saved.order)||!saved.order.includes(spec.id));
+  tile.hidden=Boolean(newGradeKey)||(hblWorkLayoutMode||hblLayoutProfile()==="app"||!spec.core)&&Array.isArray(saved.hidden)&&saved.hidden.includes(spec.id);
   hblSetTileFold(tile,Boolean(saved.collapsed?.[spec.id]));
   hblSetTileWidth(tile,saved.widths?.[spec.id]??spec.span);
   hblSetTileHeight(tile,saved.heights?.[spec.id]);
@@ -2759,6 +2764,7 @@ function renderHome(){
  if(hblActivateView('home')){
   document.title='Schul-Dashboard HBL';
   restoreDashboardSettings(prepDone);restoreDashboardTileLayout(prepDone);
+  window.HblGradeKey?.sync(prepDone);
   renderToday();renderPreparationWeeks();renderTimetable();renderTasks();renderSchoolCalendar();renderParticipationOverview();
   setBackdrop(readPreference('schoolBackdrop')||'astro',false);
   return;
@@ -2770,7 +2776,7 @@ function renderHome(){
       <section class="hero">
         <div class="hero-content">
           <div class="hero-intro">
-            <div class="hero-headline"><h1>Schul-Dashboard HBL</h1><span class="dashboard-version" title="Dashboard-Version vom 30. November 2026">v10.2.0 Pre-Alpha<span class="dashboard-version-date"> · GitHub Pages</span></span></div>
+            <div class="hero-headline"><h1>Schul-Dashboard HBL</h1><span class="dashboard-version" title="Dashboard-Version vom 1. Dezember 2026">v10.2.1 Pre-Alpha<span class="dashboard-version-date"> · GitHub Pages</span></span></div>
             <p>Alles Wichtige für den Schulalltag an einem Ort.</p><div class="demo-alert">TESTVERSION · Nur Beispieldaten verwenden · Persönliches Konto mit Cloud-Synchronisierung</div>
             <div id="hblWorkControls" class="hbl-work-controls" role="group" aria-label="Arbeitszeit">
               <div id="hblWorkStarts" class="hbl-work-actions">
@@ -2846,6 +2852,19 @@ function renderHome(){
         <p data-overview-status role="status"></p>
         <form method="dialog"><button class="part-button">Schließen</button></form>
       </dialog>
+
+    <section class="card hbl-grade-key" data-grade-key aria-labelledby="hblGradeKeyTitle">
+      <h2 id="hblGradeKeyTitle">Notenschlüssel</h2>
+      <div class="hbl-grade-key-fields">
+        <label>Stufe<select data-grade-level><option value="sek1">Sek I</option><option value="sek2">Sek II</option></select></label>
+        <label>Max. Punkte<input type="text" inputmode="decimal" maxlength="80" data-grade-maximum aria-describedby="hblGradeKeyInputStatus" placeholder="z. B. 25,5"></label>
+      </div>
+      <p class="hbl-grade-key-status" id="hblGradeKeyInputStatus" data-grade-input-status role="status"></p>
+      <div class="hbl-grade-key-table" tabindex="0" role="region" aria-label="Notengrenzen">
+        <table aria-label="Notengrenzen"><thead><tr><th scope="col">Note</th><th scope="col" data-grade-points hidden>Notenpunkte</th><th scope="col">Ab Prozent</th><th scope="col">Ab Punkten</th></tr></thead><tbody></tbody></table>
+      </div>
+      <p class="hbl-grade-key-status" data-grade-save-status role="status"></p>
+    </section>
 
     <section class="search-tile" aria-label="Websuche">
       <form class="searchbar" action="https://www.ecosia.org/search" method="get" target="_blank">
@@ -2944,6 +2963,7 @@ function renderHome(){
 
   </div>`);
   initializeDashboardTiles();
+  window.HblGradeKey?.sync(prepDone);
   syncHeroClockPlacement();
   updateClock(); renderToday(); renderPreparationWeeks(); renderTimetable(); initTaskForm(); renderTasks(); renderSchoolCalendar(); renderParticipationOverview();
   setBackdrop(readPreference("schoolBackdrop")||"astro",false);
