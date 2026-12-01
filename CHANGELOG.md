@@ -1,3 +1,7 @@
+## v10.2.2 – 01.12.2026 · Codex
+
+Im Notenschlüssel stehen Noten mit und ohne Plus oder Minus linksbündig untereinander. Geprüft mit den bestehenden automatisierten Tests.
+
 ## v10.2.1 – 01.12.2026 · Codex
 
 Die Mini-Kachel „Notenschlüssel“ berechnet die exakten Rohpunktgrenzen für Sek I und Sek II. Stufe und Maximalpunktzahl werden im persönlichen Dashboard gespeichert.

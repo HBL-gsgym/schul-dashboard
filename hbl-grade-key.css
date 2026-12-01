@@ -14,7 +14,7 @@
  font-variant-numeric:tabular-nums
 }
 .hbl-grade-key-table :is(th,td){padding:.23rem .28rem;text-align:right}
-.hbl-grade-key-table :is(th,td):first-child{text-align:center}
+.hbl-grade-key-table :is(th,td):first-child{text-align:left;padding-inline-start:.55rem}
 .hbl-grade-key-table th[scope=row]{
  background:color-mix(in srgb,hsl(var(--grade-hue) 57% 51%) 30%,var(--panel));
  color:var(--text);border-radius:.3rem
