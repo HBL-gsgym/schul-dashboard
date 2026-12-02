@@ -1,3 +1,7 @@
+## v10.3.2 – 02.12.2026 · Codex
+
+Im einfachen Arbeitszeitmodus zeigt „Ich arbeite“ an, ob HBL gerade Arbeit erfasst. Unterricht, Aufsichten, zugeordnete Kalendertermine und manuell gestartete Zeiten zählen gemeinsam. Überschneidungen zählen einmal. Die Aufschlüsselung nach Tätigkeiten erscheint im detaillierten Modus.
+
 ## v10.3.1 – 02.12.2026 · Codex
 
 Unter Mein HBL kann die Arbeitszeiterfassung auf „Einfach“ umgestellt werden. Im Hero schaltet „Ich arbeite“ die Zeiterfassung an und aus. Die Auswahl wird mit dem Konto synchronisiert.

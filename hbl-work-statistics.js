@@ -259,6 +259,7 @@
   history.renderAdjustments(panel,record,midnight(range.first),midnight(range.until));
   if(corrections.children.length)panel.insertBefore(create('h3','Nachträge und Korrekturen'),corrections);
  }
+ const simpleMode=()=>root.hblWorkTrackingMode?.()==='simple';
  function paint(record,comparison,range){
   const report=analyze(record,range.first,range.until);
   lastAnalysis=report;
@@ -268,7 +269,13 @@
   const error=history.error();if(error)status.push(error);
   el('status').textContent=status.join(' ');
   const content=el('report');
-  content.replaceChildren();if(filter&&!report.aggregate.kinds[filter])filter='';
+  content.replaceChildren();
+  if(simpleMode()){
+   const panel=section(content,'Gesamtdauer');
+   panel.append(create('p',report.aggregate.total?duration(report.aggregate.total):'Keine Arbeitszeit für diesen Zeitraum erfasst.'));
+   return;
+  }
+  if(filter&&!report.aggregate.kinds[filter])filter='';
   metrics(report,comparison);
   const charts=create('div','','hbl-work-charts');
   distribution(charts,report);
@@ -285,6 +292,7 @@
   el('date').parentElement.hidden=mode==='year';
   el('next').disabled=shift(mode,date,1,years)===date||period(mode,today,years).first<=range.first;
   el('previous').disabled=shift(mode,date,-1,years)===date;
+  el('retro').hidden=simpleMode();
   el('retro').disabled=!history.ready()||!navigator.onLine;
   for(const tab of host.querySelectorAll('[data-work-mode]'))tab.setAttribute('aria-pressed',String(tab.dataset.workMode===mode));
   return range;
@@ -292,7 +300,7 @@
  async function refresh(force=false){
   if(!host?.isConnected)return;
   const account=history.account(),range=rangeControls();
-  const key=[account,mode,range.first].join('|');
+  const key=[account,mode,range.first,simpleMode()].join('|');
   if(!account||!navigator.onLine){
    request++;
    if(loadedKey!==key){el('report').replaceChildren();el('status').textContent='Arbeitszeit ist nach der Anmeldung online verfügbar.';}
@@ -306,7 +314,7 @@
   try{
    const [record,comparison]=await Promise.all([
     history.history(range.first,range.until),
-    (mode==='week'||mode==='month')?history.history(previous.first,previous.until).then(data=>analyze(data,previous.first,previous.until)).catch(()=>null):null
+    (!simpleMode()&&(mode==='week'||mode==='month'))?history.history(previous.first,previous.until).then(data=>analyze(data,previous.first,previous.until)).catch(()=>null):null
    ]);
    if(attempt!==request||account!==history.account()||!host.isConnected)return;
    loadedKey=key;loadedRecord=record;
@@ -338,7 +346,7 @@
   void refresh(true);
  }
  root.HblWorkTimePage={mount};
- for(const event of ['hbl-work-history-changed','hbl-cloud-status','online','offline'])
+ for(const event of ['hbl-work-history-changed','hbl-work-mode-changed','hbl-cloud-status','online','offline'])
   root.addEventListener(event,()=>{
    if(loadedKey&&!loadedKey.startsWith(history.account()+'|')){
     loadedKey='';loadedRecord=null;lastAnalysis=null;el('report').replaceChildren();

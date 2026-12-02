@@ -27,7 +27,8 @@
   const automatic=scheduled.filter(interval=>interval.start>=activation);
   return totals([...manual,...automatic],Math.max(activation,dayStart),Math.min(now,dayEnd));
  }
- const priorities={manual:4,calendar:3,plan:2,retro:1};
+ const priorities={manual:5,calendar:4,plan:3,simple:2,retro:1};
+ const priority=item=>priorities[item.activity==='simple'?'simple':item.source];
  function resolve(intervals,from,to,smartFrom=from){
   if(!(from<to))return [];
   const starts=new Map(),ends=new Map();
@@ -47,7 +48,7 @@
    const candidates=[...active];
    const byKind=(a,b)=>keys.indexOf(a.kind)-keys.indexOf(b.kind);
    candidates.sort((a,b)=>start<smartFrom?Number(a.source==='retro')-Number(b.source==='retro')||byKind(a,b):
-    priorities[b.source]-priorities[a.source]||byKind(a,b)||a.start-b.start||a.id.localeCompare(b.id));
+    priority(b)-priority(a)||byKind(a,b)||a.start-b.start||a.id.localeCompare(b.id));
    const selected=candidates[0];
    if(!selected)continue;
    const last=segments.at(-1);
@@ -105,10 +106,11 @@
  let owner=null,state=null,clockOffset=0,issue='',pending=null,version=0;
  function account(){return root.hblCloudUser?.()?.id||null;}
  async function request(action,data={},range=calendar.monday(today())){
-  const result=await root.hblCloudClient.rpc('hbl_work_time_action_v4',{
-   p_action:action,p_data:data,p_from:new Date(midnight(range)).toISOString(),
-   p_to:new Date(midnight(calendar.add(range,7))).toISOString()
-  });
+  const bounds={p_from:new Date(midnight(range)).toISOString(),p_to:new Date(midnight(calendar.add(range,7))).toISOString()};
+  const rpc=action==='start_simple'?['hbl_work_simple_start',{p_id:data.id}]:
+   action==='stop_simple'?['hbl_work_simple_stop',{p_occurrences:data.occurrences}]:
+   ['hbl_work_time_action_v4',{p_action:action,p_data:data}];
+  const result=await root.hblCloudClient.rpc(rpc[0],{...bounds,...rpc[1]});
   if(result.error||!result.data?.now||!Array.isArray(result.data.sessions)){
    const code=result.error?.message||'';
    throw Error(code.includes('WORK_EDIT_CONFLICT')?'Der Datenstand hat sich geändert. Bitte abgleichen und erneut prüfen.':
@@ -142,16 +144,16 @@
  const simpleMode=()=>root.hblWorkTrackingMode?.()==='simple';
  function getActive(){
   if(!state?.activated)return null;
-  if(simpleMode()){
+  if(state.running&&(simpleMode()||state.running.activity==='simple')){
    const session=state.running;
-   return session?{...session,source:'manual',kind:activityKind(session.activity),start:Math.max(Date.parse(session.start),Date.parse(state.activated))}:null;
+   return {...session,source:'manual',kind:activityKind(session.activity),start:Math.max(Date.parse(session.start),Date.parse(state.activated))};
   }
   const now=serverNow(),date=dateFormat.format(new Date(now));
   return activeAt(intervals(date,date,now),now,Date.parse(state.smartFrom));
  }
  function renderClock(){
   const clock=byId('hblWorkClock');
-  if(!clock)return;
+  if(!clock||simpleMode())return;
   const now=serverNow();
   let elapsed=0;
   if(currentActivity?.source==='manual'&&currentActivity.start>=Date.parse(state.smartFrom)){
@@ -197,7 +199,7 @@
    else delete hero.dataset.workActivity;
   }
 
-  if(current){
+  if(current&&!simple){
    const activity=byId('hblWorkActivity'),kind=current.kind;
    activity.dataset.activity=kind;
    if(activity.textContent!==labels[kind])activity.textContent=labels[kind];
@@ -229,6 +231,14 @@
   if(!current)return;
   if(current.source==='manual')return mutate('stop',{id:current.id});
   return adjust('stop_auto',current);
+ }
+ function toggleSimple(){
+  if(!getActive())return mutate('start_simple',{id:crypto.randomUUID()});
+  const now=serverNow(),date=dateFormat.format(new Date(now));
+  const occurrences=intervals(date,date,now)
+   .filter(item=>(item.source==='plan'||item.source==='calendar')&&item.start<=now&&now<item.end)
+   .map(item=>({id:item.id,activity:item.kind,start:new Date(item.start).toISOString(),end:new Date(item.end).toISOString()}));
+  return mutate('stop_simple',{occurrences});
  }
  function adjust(action,item){
   return mutate(action,{id:item.id,activity:item.kind,
@@ -267,15 +277,15 @@
   projectionPending=true;
   try{
    const planned=[];
-   if(!simpleMode())for(let day=date;day<until;day=calendar.add(day,1)){
+   for(let day=date;day<until;day=calendar.add(day,1)){
     planned.push(...root.hblWorkSchedule(day,true).map(item=>({...item,source:'plan',
      start:calendar.berlinInstant(day,item.start),end:calendar.berlinInstant(day,item.end)})));
    }
-   if(!simpleMode())planned.push(...(root.HblCalendar?.workOccurrences?.(date,calendar.add(until,-1))||[]));
+   planned.push(...(root.HblCalendar?.workOccurrences?.(date,calendar.add(until,-1))||[]));
    const candidates=planned.filter(item=>item.start>now&&item.start<midnight(until)).map(({id,source,kind,start,end,block})=>({
     id,source,kind,block,start_at:new Date(start).toISOString(),end_at:new Date(end).toISOString()
    }));
-   const result=await root.hblCloudClient.rpc('hbl_work_project',{
+   const result=await root.hblCloudClient.rpc('hbl_work_project_v2',{
     p_snapshot:snapshot,p_calendar:revision,p_until:new Date(midnight(until)).toISOString(),p_intervals:candidates
    });
    if(result.error||account()!==user)return;
@@ -387,7 +397,7 @@
   const stop=byId('hblWorkStop');
   if(!stop||stop.onclick)return;
   stop.onclick=()=>change();
-  byId('hblWorkSimpleToggle').onclick=()=>change(state?.running?null:'organization');
+  byId('hblWorkSimpleToggle').onclick=toggleSimple;
   for(const button of byId('hblWorkStarts').querySelectorAll('[data-work-start]'))
    button.onclick=()=>change(button.dataset.workStart);
   byId('hblWorkRetro').onclick=()=>openRetro();
