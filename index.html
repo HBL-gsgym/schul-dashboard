@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="hbl-version" content="10.2.3">
-<title>Schul-Dashboard HBL · v10.0.4</title>
+<meta name="hbl-version" content="10.3.0">
+<title>Schul-Dashboard HBL · v10.3.0</title>
 <style>
 #hblStartup{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:24px;background:var(--start-bg,#f4f6f8);color:var(--start-ink,#18202a);text-align:center;font-family:system-ui,sans-serif}
 html[data-startup-world=organic]{--start-bg:#f5ecdf;--start-ink:#183c2b}
@@ -1428,15 +1428,16 @@ body.dark .hbl-slot-item.shared{background:#253247;color:#ecf2fa}
 <link rel="stylesheet" href="./hbl-calendar.css?v=10.2.0">
 <script src="./hbl-school-calendar.js?v=9.1.0"></script>
 <script src="./hbl-calendar-model.js?v=10.1.0"></script>
-<link rel="stylesheet" href="./hbl-work-time.css?v=10.2.3">
+<link rel="stylesheet" href="./hbl-work-time.css?v=10.3.0">
 <link rel="stylesheet" href="./hbl-grade-key.css?v=10.2.2">
 <script src="./hbl-grade-key.js?v=10.2.1"></script>
-<script src="./hbl-work-time.js?v=10.2.0"></script>
+<script src="./hbl-work-time.js?v=10.3.0"></script>
+<script src="./hbl-work-statistics.js?v=10.3.0"></script>
 <script src="./hbl-school.js?v=10.0.4"></script>
 <link rel="stylesheet" href="./hbl-school.css?v=10.0.3">
 <script src="./hbl-calendar.js?v=10.2.0"></script>
 <script defer src="./cloud.js?v=10.1.0"></script>
-<script defer src="./hbl-v55.js?v=10.1.0"></script>
+<script defer src="./hbl-v55.js?v=10.3.0"></script>
 <script defer src="./hbl-v56.js?v=10.1.0"></script>
 <script defer src="./hbl-v57.js?v=5.9.7-chat"></script>
 <script defer src="./hbl-v58.js?v=5.9.5"></script>
@@ -1836,7 +1837,7 @@ function weekId(date){
  const monday=startOfWeek(date);
  return monday.getFullYear()+"-"+String(monday.getMonth()+1).padStart(2,"0")+"-"+String(monday.getDate()).padStart(2,"0");
 }
-function dayBlocks(date){
+function dayBlocks(date,includeCancelled=false){
  const day=date.getDay(),cycle=weekCycle(date),plan=(TIMETABLE[cycle][day]||{});
  const year=currentSchoolYear(date),key=taskDateString(date);
  if(day<1||day>5||key<year.start||key>year.end||
@@ -1845,19 +1846,19 @@ function dayBlocks(date){
   const entries=b.hours.map(h=>plan[h]).filter(Boolean);
   const unique=entries.filter((v,i,a)=>a.findIndex(w=>w.join("|")===v.join("|"))===i);
   return {...b,entries:unique,s:tmin(b.start),e:tmin(b.end)};
- }).filter(b=>b.entries.length&&!(typeof window.hblCancelled==="function"&&window.hblCancelled(key,b.n)));
+ }).filter(b=>b.entries.length&&(includeCancelled||!(typeof window.hblCancelled==="function"&&window.hblCancelled(key,b.n))));
 }
 window.hblWorkBlocks=()=>BLOCKS;
-window.hblWorkSchedule=function(isoDate){
+window.hblWorkSchedule=function(isoDate,includeCancelled=false){
  const date=new Date(isoDate+"T12:00:00");
  const day=date.getDay(),week=weekCycle(date);
- const lessons=dayBlocks(date).map(block=>{
+ const lessons=dayBlocks(date,includeCancelled).map(block=>{
   const entry=prepDone.__timetableV1?.slots?.[day+"-"+block.n]?.[week];
-  return {id:"lesson|"+isoDate+"|"+block.n,kind:"lesson",start:block.start,end:block.end,
+  return {id:"lesson|"+isoDate+"|"+block.n,kind:"lesson",block:block.n,start:block.start,end:block.end,
    course:entry?[entry.subject,entry.group].filter(Boolean).join(" · "):""};
  });
- const duties=(window.hblScheduledDuties?.(date)||[]).map(({type})=>({
-  id:"duty|"+isoDate+"|"+type.id,kind:"duty",start:type.start,end:type.end
+ const duties=(window.hblScheduledDuties?.(date,includeCancelled)||[]).map(({type})=>({
+  id:"duty|"+isoDate+"|"+type.id,kind:"duty",block:type.after,start:type.start,end:type.end
  }));
  return [...lessons,...duties];
 };
@@ -2776,7 +2777,7 @@ function renderHome(){
       <section class="hero">
         <div class="hero-content">
           <div class="hero-intro">
-            <div class="hero-headline"><h1>Schul-Dashboard HBL</h1><span class="dashboard-version" title="Dashboard-Version vom 1. Dezember 2026">v10.2.3 Pre-Alpha<span class="dashboard-version-date"> · GitHub Pages</span></span></div>
+            <div class="hero-headline"><h1>Schul-Dashboard HBL</h1><span class="dashboard-version" title="Dashboard-Version vom 2. Dezember 2026">v10.3.0 Pre-Alpha<span class="dashboard-version-date"> · GitHub Pages</span></span></div>
             <p>Alles Wichtige für den Schulalltag an einem Ort.</p><div class="demo-alert">TESTVERSION · Nur Beispieldaten verwenden · Persönliches Konto mit Cloud-Synchronisierung</div>
             <div id="hblWorkControls" class="hbl-work-controls" role="group" aria-label="Arbeitszeit">
               <div id="hblWorkStarts" class="hbl-work-actions">
@@ -2834,24 +2835,6 @@ function renderHome(){
         <div class="kw" id="kw"></div>
       </aside>
     </header>
-
-      <dialog id="hblWorkDialog" class="grade-dialog hbl-work-dialog" aria-labelledby="hblWorkDialogTitle">
-        <h2 id="hblWorkDialogTitle">Meine Arbeitszeit</h2>
-        <div class="hbl-work-week">
-          <button type="button" class="part-button" data-prev aria-label="Vorherige Woche">‹</button>
-          <strong data-week-label aria-live="polite"></strong>
-          <button type="button" class="part-button" data-next aria-label="Nächste Woche">›</button>
-        </div>
-        <div class="hbl-work-totals" data-totals></div>
-        <p data-peak></p>
-        <div class="hbl-work-table" tabindex="0" role="region" aria-label="Arbeitszeit pro Tag">
-          <table><thead><tr></tr></thead><tbody></tbody></table>
-        </div>
-        <p>Automatische Zeiten sind aus deinem aktuellen Stundenplan und den eingetragenen Ausfällen berechnet.</p>
-        <div class="hbl-work-adjustments" data-work-adjustments></div>
-        <p data-overview-status role="status"></p>
-        <form method="dialog"><button class="part-button">Schließen</button></form>
-      </dialog>
 
     <section class="card hbl-grade-key" data-grade-key aria-labelledby="hblGradeKeyTitle">
       <h2 id="hblGradeKeyTitle">Notenschlüssel</h2>
@@ -3667,6 +3650,7 @@ const hblRouteFocus=new Map();
 function hblRouteFor(url){
  const p=url.searchParams;
  if(p.has('administration')||p.has('schule'))return {kind:'school',mode:p.has('administration')?'admin':'self'};
+ if(p.has('arbeitszeit'))return {kind:'work-time'};
  if(p.has('kalender'))return {kind:'calendar',id:p.get('kalender')};
  if(p.has('noten')&&HblCourseIds.valid(p.get('noten')))return {kind:'course',mode:'noten',id:p.get('noten')};
  if(p.has('kurs')&&HblCourseIds.valid(p.get('kurs')))return {kind:'course',mode:'kurs',id:p.get('kurs')};
@@ -3701,6 +3685,7 @@ function hblRenderRoute(route){
  }else if(route.kind==='participation')renderParticipationPage(route.id);
  else if(route.kind==='school')HblSchool.mount(route.mode==='admin');
  else if(route.kind==='calendar')HblCalendar.mount(route.id);
+ else if(route.kind==='work-time')HblWorkTimePage.mount();
  else if(route.kind==='subject')renderSubject(route.id);
  else renderHome();
  hblCurrentRoute=route;
@@ -3942,6 +3927,7 @@ window.hblScheduleAfterLoad=function(){
   await savePrepFile();
  }catch(e){alert('Speichern fehlgeschlagen: '+e.message);return false;}
  finally{window.hblScheduleWriting=false;}
+ window.dispatchEvent(new Event("hbl-work-plan-changed"));
  return true;
 }
 function slotsCopy(){return JSON.parse(JSON.stringify(getSettings().slots));}

@@ -1,17 +1,25 @@
+:root{
+ --hbl-work-lesson:#275cad;
+ --hbl-work-preparation:#24634d;
+ --hbl-work-grading:#f4a64e;
+ --hbl-work-organization:#f5d45e;
+ --hbl-work-conference:#684492;
+ --hbl-work-duty:#a8d7f0;
+}
 .hbl-work-controls{margin:.5rem 0;min-width:0}
-.hbl-work-actions,.hbl-work-week,.hbl-work-totals{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.hbl-work-actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
 .hbl-work-actions[hidden]{display:none}
 .hbl-work-actions button{min-height:34px;border:1px solid var(--line);border-radius:.55rem;background:var(--panel2);color:var(--text);font:inherit;font-size:.76rem;font-weight:750;padding:.25rem .48rem}
 .hbl-work-actions button:disabled{opacity:.65}
 :is([data-activity],[data-work-activity]){--activity-fg:#fff}
-:is([data-activity=lesson],[data-work-activity=lesson]){--activity-bg:#275cad}
-:is([data-activity=preparation],[data-work-activity=preparation]){--activity-bg:#24634d}
-:is([data-activity=grading],[data-work-activity=grading]){--activity-bg:#f4a64e;--activity-fg:#271606}
-:is([data-activity=organization],[data-work-activity=organization]){--activity-bg:#f5d45e;--activity-fg:#282000}
-:is([data-activity=conference],[data-work-activity=conference]){--activity-bg:#684492}
-:is([data-activity=duty],[data-work-activity=duty]){--activity-bg:#a8d7f0;--activity-fg:#142c41}
+:is([data-activity=lesson],[data-work-activity=lesson]){--activity-bg:var(--hbl-work-lesson)}
+:is([data-activity=preparation],[data-work-activity=preparation]){--activity-bg:var(--hbl-work-preparation)}
+:is([data-activity=grading],[data-work-activity=grading]){--activity-bg:var(--hbl-work-grading);--activity-fg:#271606}
+:is([data-activity=organization],[data-work-activity=organization]){--activity-bg:var(--hbl-work-organization);--activity-fg:#282000}
+:is([data-activity=conference],[data-work-activity=conference]){--activity-bg:var(--hbl-work-conference)}
+:is([data-activity=duty],[data-work-activity=duty]){--activity-bg:var(--hbl-work-duty);--activity-fg:#142c41}
 [data-activity=none]{--activity-bg:#526071}
-.hbl-work-controls button[data-activity],#hblWorkActivity[data-activity],.hbl-work-totals span[data-activity]{
+.hbl-work-controls button[data-activity],#hblWorkActivity[data-activity]{
  background:var(--activity-bg);color:var(--activity-fg);border-color:transparent
 }
 #hblWorkActivity{padding:.3rem .5rem;border-radius:.55rem;font-size:.77rem;font-weight:750}
@@ -19,14 +27,7 @@
 #hblWorkClock{font-size:1.025rem;font-weight:750;font-variant-numeric:tabular-nums}
 #hblWorkStatus{display:block;font-size:.75rem;margin-top:.2rem}
 #hblWorkStatus:empty{display:none}
-.hbl-work-week button{min-height:42px}
 @media (pointer:coarse){.hbl-work-actions button{min-height:40px}}
-.hbl-work-dialog{width:min(52rem,calc(100% - 1.5rem));max-height:calc(100dvh - 2rem);overflow:auto}
-.hbl-work-dialog .hbl-work-week{justify-content:space-between}
-.hbl-work-totals span{background:var(--panel2);padding:.35rem .6rem;border-radius:.45rem}
-.hbl-work-table{overflow-x:auto}
-.hbl-work-table table{border-collapse:collapse;width:100%;white-space:nowrap}
-.hbl-work-table :is(th,td){padding:.55rem;text-align:left;border-bottom:1px solid var(--line)}
 
 body .wrapper > header > .hero[data-work-activity]{
  --text:var(--activity-fg);
@@ -52,3 +53,61 @@ body .hero[data-work-activity] :is(.demo-alert,.hbl-hero-settings){
 .hbl-work-edit label[hidden]{display:none}
 .hbl-work-edit form{gap:.65rem}
 .hbl-work-adjustments>div{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;padding:.45rem 0}
+
+.hbl-work-page{box-sizing:border-box;max-width:1380px;min-width:0;margin:auto;padding:20px clamp(10px,3vw,30px) 28px}
+.hbl-work-page h1{margin:.45rem 0 .7rem}
+.hbl-work-page h2{margin:0 0 .65rem;font-size:1.13rem}
+.hbl-work-page p{overflow-wrap:anywhere}
+.hbl-work-page [data-work-status]:empty{display:none}
+.hbl-work-page [data-work-status]{margin:.55rem 0 0;color:var(--muted)}
+.hbl-work-page .card{min-width:0;margin:0;padding:clamp(.65rem,2vw,1.15rem)}
+.hbl-work-page [data-work-report]{display:grid;gap:.75rem;margin-top:.75rem}
+.hbl-work-page button:not(.hbl-work-line button,.hbl-work-bars button),.hbl-work-page input{
+ border:1px solid var(--line);border-radius:.5rem;padding:.35rem .6rem;color:var(--text);background:var(--panel2);font:inherit
+}
+.hbl-work-page button{cursor:pointer;min-height:38px}
+.hbl-work-page button:disabled{cursor:default;opacity:.5}
+.hbl-work-page button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.hbl-work-page :is(a,button,input,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hbl-work-periods{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin-top:.4rem}
+.hbl-work-periods label{max-width:100%}
+.hbl-work-periods input{max-width:100%;min-height:38px;box-sizing:border-box}
+.hbl-work-periods strong{max-width:100%;overflow-wrap:anywhere}
+.hbl-work-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.75rem),1fr));gap:.5rem;margin:0}
+.hbl-work-metrics div{min-width:0;border:1px solid var(--line);border-radius:.55rem;padding:.55rem;background:var(--panel2)}
+.hbl-work-metrics dt,.hbl-work-page :is(small,.hbl-work-axis){color:var(--muted)}
+.hbl-work-metrics dt{font-size:.84rem}
+.hbl-work-metrics dd{margin:.15rem 0 0;font-weight:700;font-variant-numeric:tabular-nums}
+.hbl-work-charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:.75rem}
+.hbl-work-share{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
+.hbl-work-pie{inline-size:clamp(7rem,19vw,12rem);aspect-ratio:1;border-radius:50%;border:1px solid var(--line);cursor:pointer}
+.hbl-work-legend{display:grid;flex:1;gap:.3rem;min-width:min(100%,12rem)}
+.hbl-work-legend button{text-align:left;overflow-wrap:anywhere}
+.hbl-work-legend button::before,.hbl-work-timeline [data-activity]::before,.hbl-work-entries strong::before{
+ content:'';display:inline-block;width:.85em;height:.85em;margin-inline-end:.4em;border-radius:.2em;
+ border:1px solid var(--line);background:var(--activity-bg)
+}
+.hbl-work-chart-detail{margin:.55rem 0;font-size:.86rem}
+.hbl-work-plot{display:grid;gap:.45rem}
+.hbl-work-line,.hbl-work-bars{position:relative;margin-inline:.25rem;min-width:0}
+.hbl-work-line{height:7rem;border-block:1px solid var(--line);margin-block:.45rem}
+.hbl-work-line i{position:absolute;inset:0;background:var(--accent);pointer-events:none}
+.hbl-work-line button{
+ position:absolute;z-index:1;left:var(--plot-x);bottom:var(--plot-y);transform:translate(-50%,50%);
+ appearance:none;width:min(8%,36px);height:34px;min-height:0;border:0;background:none;color:var(--accent)
+}
+.hbl-work-line button::after{content:'';position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:10px;height:10px;border-radius:50%;background:currentColor;border:1px solid var(--panel)}
+.hbl-work-bars{display:grid;gap:.15rem}
+.hbl-work-bars button{display:grid;grid-template-rows:5rem auto;min-width:0;gap:.3rem;padding:0;border:0;background:none;color:inherit;font:inherit}
+.hbl-work-bars small{font-size:clamp(.58rem,1.35vw,.8rem);overflow-wrap:anywhere}
+.hbl-work-bar-track{height:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--line)}
+.hbl-work-bar{width:72%;min-height:2px;border-radius:.25rem .25rem 0 0;background:var(--activity-bg,var(--accent))}
+.hbl-work-bar[data-missing=true]{background:none;min-height:0}
+.hbl-work-entries,.hbl-work-timeline{display:grid;gap:.32rem;list-style:none;padding:0;margin:.35rem 0}
+.hbl-work-entries li,.hbl-work-timeline li{padding:.42rem .5rem;border-radius:.38rem;background:var(--panel2);overflow-wrap:anywhere}
+.hbl-work-entries li{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .85rem}
+.hbl-work-entries li small{flex-basis:100%}
+.hbl-work-page [hidden]{display:none}
+@media(max-width:820px){.hbl-work-charts{grid-template-columns:minmax(0,1fr)}}
+@media(pointer:coarse){.hbl-work-page button:not(.hbl-work-line button){min-height:44px}}
+@media(orientation:landscape){html[data-platform=app] .hbl-work-page{padding-top:58px}}

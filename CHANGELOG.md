@@ -1,3 +1,7 @@
+## v10.3.0 – 02.12.2026 · Codex
+
+„Meine Arbeitszeit“ zeigt Arbeitszeit und Tätigkeiten nach Tag, Woche, Monat und Schuljahr. Datengrundlage, Nachträge und Korrekturen findest du auf derselben Seite. Automatische Zeitintervalle bleiben bei späteren Planänderungen erhalten.
+
 ## v10.2.3 – 01.12.2026 · Codex
 
 Aufsicht erhält Babyblau mit dunkler Schrift. Der Kurs-Sitzplan lässt sich von vorn oder hinten ansehen. Tisch- und Platzpositionen drehen sich in der Ansicht, die Namen bleiben aufrecht.

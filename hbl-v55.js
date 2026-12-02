@@ -123,12 +123,12 @@ function isSchool(date){
  if(date.getDay()===0||date.getDay()===6)return false;
  return schoolDateDescription(key,year,publicHolidays(date.getFullYear())).kind==="school";
 }
-function scheduledDuties(date){
+function scheduledDuties(date,includeCancelled=false){
  if(!isSchool(date))return [];
  const day=date.getDay(),week=weekCycle(date),key=taskDateString(date),slots=dutyStore();
  return DUTIES.flatMap(type=>{
   const place=slots[day+"-"+type.id]?.[week]?.place;
-  return place?.trim()&&!window.hblCancelled?.(key,type.after)?[{type,place}]:[];
+  return place?.trim()&&(includeCancelled||!window.hblCancelled?.(key,type.after))?[{type,place}]:[];
  });
 }
 window.hblScheduledDuties=scheduledDuties;
