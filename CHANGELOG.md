@@ -1,3 +1,7 @@
+## v10.3.3 – 02.12.2026 · Codex
+
+Im kleinen Schuljahreskalender erscheint „+ Termin“, sobald die Kalenderrechte geladen sind. Das Kalenderraster bleibt beim Nachladen der Rechte bestehen.
+
 ## v10.3.2 – 02.12.2026 · Codex
 
 Im einfachen Arbeitszeitmodus zeigt „Ich arbeite“ an, ob HBL gerade Arbeit erfasst. Unterricht, Aufsichten, zugeordnete Kalendertermine und manuell gestartete Zeiten zählen gemeinsam. Überschneidungen zählen einmal. Die Aufschlüsselung nach Tätigkeiten erscheint im detaillierten Modus.

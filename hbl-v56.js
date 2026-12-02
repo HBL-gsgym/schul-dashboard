@@ -212,11 +212,15 @@ async function removeLink(id){
  }finally{linkSaving=false;}
 }
 window.hblAfterPrepLoad=function(){renderLinks();};
+const schoolEventStamps=new WeakMap();
 window.hblDecorateSchoolMilestones=function(aside,year){
  if(!aside)return;
  const ownYear=events.filter(e=>e.ends_on>=year.start&&e.starts_on<=year.end);
- const day=today();
+ const day=today(),previous=aside.querySelector(":scope > .hbl-school-events");
+ const stamp=JSON.stringify([isAdmin,day,ownYear]);
+ if(previous&&schoolEventStamps.get(previous)===stamp)return;
  const section=document.createElement("section");
+ schoolEventStamps.set(section,stamp);
  section.className="hbl-school-events";
  section.innerHTML='<div class="hbl-school-events-head"><strong>Schulveranstaltungen</strong>'+
  (isAdmin?'<button type="button" id="hblEventAdd" title="Veranstaltung hinzufügen">+ Termin</button>':'')+
@@ -231,8 +235,9 @@ window.hblDecorateSchoolMilestones=function(aside,year){
    '</div>';
  }).join(""):'<p class="hbl-school-events-empty">Für gemeinsame Schultermine bitte anmelden oder als Administrator Termine hinzufügen.</p>')+'</div>'+
  '';
- aside.appendChild(section);
- byId("hblEventAdd")?.addEventListener("click",()=>openEventEditor());
+ if(previous)previous.replaceWith(section);
+ else aside.appendChild(section);
+ section.querySelector("#hblEventAdd")?.addEventListener("click",()=>openEventEditor());
  section.querySelectorAll("[data-edit-event]").forEach(x=>x.addEventListener("click",()=>openEventEditor(x.dataset.editEvent)));
 };
 function mountEventEditor(){

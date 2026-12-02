@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="hbl-version" content="10.3.2">
-<title>Schul-Dashboard HBL · v10.3.2</title>
+<meta name="hbl-version" content="10.3.3">
+<title>Schul-Dashboard HBL · v10.3.3</title>
 <style>
 #hblStartup{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:24px;background:var(--start-bg,#f4f6f8);color:var(--start-ink,#18202a);text-align:center;font-family:system-ui,sans-serif}
 html[data-startup-world=organic]{--start-bg:#f5ecdf;--start-ink:#183c2b}
@@ -1438,7 +1438,7 @@ body.dark .hbl-slot-item.shared{background:#253247;color:#ecf2fa}
 <script src="./hbl-calendar.js?v=10.2.0"></script>
 <script defer src="./cloud.js?v=10.1.0"></script>
 <script defer src="./hbl-v55.js?v=10.3.0"></script>
-<script defer src="./hbl-v56.js?v=10.1.0"></script>
+<script defer src="./hbl-v56.js?v=10.3.3"></script>
 <script defer src="./hbl-v57.js?v=5.9.7-chat"></script>
 <script defer src="./hbl-v58.js?v=5.9.5"></script>
 <script defer src="./hbl-v59.js?v=6.0.7"></script>
@@ -2215,7 +2215,10 @@ function renderSchoolCalendar(){
    c.valid&&typeof window.hblSchoolEventsForDate==='function'?
     window.hblSchoolEventsForDate(c.key).map(event=>[event.id,event.title]):[]]))
  });
- if(grid.dataset.renderStamp===stamp)return;
+ if(grid.dataset.renderStamp===stamp){
+  window.hblDecorateSchoolMilestones?.(aside,year);
+  return;
+ }
  grid.dataset.renderStamp=stamp;
  grid.replaceChildren();axis.replaceChildren();weekLabels.replaceChildren();
  grid.style.setProperty("--school-weeks",weeks.length);
@@ -2786,7 +2789,7 @@ function renderHome(){
       <section class="hero">
         <div class="hero-content">
           <div class="hero-intro">
-            <div class="hero-headline"><h1>Schul-Dashboard HBL</h1><span class="dashboard-version" title="Dashboard-Version vom 2. Dezember 2026">v10.3.2 Pre-Alpha<span class="dashboard-version-date"> · GitHub Pages</span></span></div>
+            <div class="hero-headline"><h1>Schul-Dashboard HBL</h1><span class="dashboard-version" title="Dashboard-Version vom 2. Dezember 2026">v10.3.3 Pre-Alpha<span class="dashboard-version-date"> · GitHub Pages</span></span></div>
             <p>Alles Wichtige für den Schulalltag an einem Ort.</p><div class="demo-alert">TESTVERSION · Nur Beispieldaten verwenden · Persönliches Konto mit Cloud-Synchronisierung</div>
             <div id="hblWorkControls" class="hbl-work-controls" role="group" aria-label="Arbeitszeit">
               <div class="hbl-work-actions" id="hblWorkSimple" hidden>
