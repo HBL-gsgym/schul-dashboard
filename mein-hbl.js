@@ -4,7 +4,7 @@ window.openMeinHbl=function(){
  dialog.className='mein-hbl';
  dialog.setAttribute('aria-labelledby','meinHblTitle');
  const opener=document.activeElement;
- dialog.innerHTML='<header><h2 id="meinHblTitle">Einstellungen</h2><button type="button" data-close>Schließen</button></header><section data-home><button data-account>Mein Konto</button><button data-notifications>Benachrichtigungen</button><button data-design>Design</button><button data-tiles>Dashboard anpassen</button><button data-sync>Daten &amp; Synchronisierung</button><p></p><footer><strong>Über HBL</strong><p>Persönlicher Arbeitsplatz für Lehrkräfte · <span data-version></span></p><a href="https://github.com/HBL-gsgym/schul-dashboard/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Änderungsprotokoll</a></footer></section><section data-detail hidden><button data-back>← Zurück</button><label>Designwelt<select data-world-choice><option value="organic">Organic</option><option value="professional">Professional</option><option value="glass">Glass</option></select></label><label>Desktop-Navigation<select data-position><option value="top">Oben</option><option value="bottom">Unten</option><option value="left">Links</option><option value="right">Rechts</option></select></label><label>Darstellung<select data-mode><option value="light">Hell</option><option value="dark">Dunkel</option></select></label><label>Fachdesign<select data-scene-choice><option value="none">Neutral</option><option value="astro">Astronomie</option><option value="math">Mathematik</option><option value="physics">Physik</option></select></label></section>';
+ dialog.innerHTML='<header><h2 id="meinHblTitle">Einstellungen</h2><button type="button" data-close>Schließen</button></header><section data-home><button data-account>Mein Konto</button><button data-notifications>Benachrichtigungen</button><button data-design>Design</button><button data-tiles>Dashboard anpassen</button><label>Arbeitszeiterfassung<select data-work-tracking><option value="detailed">Detailliert</option><option value="simple">Einfach (Start und Stopp)</option></select></label><small data-work-tracking-status role="status" hidden></small><button data-sync>Daten &amp; Synchronisierung</button><p></p><footer><strong>Über HBL</strong><p>Persönlicher Arbeitsplatz für Lehrkräfte · <span data-version></span></p><a href="https://github.com/HBL-gsgym/schul-dashboard/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Änderungsprotokoll</a></footer></section><section data-detail hidden><button data-back>← Zurück</button><label>Designwelt<select data-world-choice><option value="organic">Organic</option><option value="professional">Professional</option><option value="glass">Glass</option></select></label><label>Desktop-Navigation<select data-position><option value="top">Oben</option><option value="bottom">Unten</option><option value="left">Links</option><option value="right">Rechts</option></select></label><label>Darstellung<select data-mode><option value="light">Hell</option><option value="dark">Dunkel</option></select></label><label>Fachdesign<select data-scene-choice><option value="none">Neutral</option><option value="astro">Astronomie</option><option value="math">Mathematik</option><option value="physics">Physik</option></select></label></section>';
  const get=selector=>dialog.querySelector(selector);
  const byId=id=>document.getElementById(id);
  const notifications=get('[data-notifications]');
@@ -129,6 +129,16 @@ window.openMeinHbl=function(){
  let schoolAdmin=false;
  const school= document.createElement('button');school.type='button';school.textContent='Schulzugehörigkeit';
  school.onclick=()=>{handedOff=true;dialog.close();window.hblNavigate('?schule');};
+ const tracking=get('[data-work-tracking]'),trackingStatus=get('[data-work-tracking-status]');
+ tracking.value=window.hblWorkTrackingMode();
+ tracking.onchange=async()=>{
+  tracking.disabled=true;trackingStatus.hidden=true;
+  try{await window.hblSaveWorkTrackingMode(tracking.value);}
+  catch(error){
+   trackingStatus.textContent=error.message||'Die Einstellung konnte nicht synchronisiert werden.';
+   trackingStatus.hidden=false;
+  }finally{tracking.value=window.hblWorkTrackingMode();tracking.disabled=false;}
+ };
  const accountEntry=get('[data-account]');
  accountEntry.addEventListener('click',()=>queueMicrotask(()=>{
   if(dialog.open&&school.dataset.available==='true')extra.append(school);

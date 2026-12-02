@@ -1,3 +1,7 @@
+## v10.3.1 – 02.12.2026 · Codex
+
+Unter Mein HBL kann die Arbeitszeiterfassung auf „Einfach“ umgestellt werden. Im Hero schaltet „Ich arbeite“ die Zeiterfassung an und aus. Die Auswahl wird mit dem Konto synchronisiert.
+
 ## v10.3.0 – 02.12.2026 · Codex
 
 „Meine Arbeitszeit“ zeigt Arbeitszeit und Tätigkeiten nach Tag, Woche, Monat und Schuljahr. Datengrundlage, Nachträge und Korrekturen findest du auf derselben Seite. Automatische Zeitintervalle bleiben bei späteren Planänderungen erhalten.

@@ -139,8 +139,13 @@
    (item.source!=='calendar'||item.start>=policyStart));
   return [...recordedIntervals(record,now,exclude),...applyExceptions(automatic,record.adjustments||[])];
  }
+ const simpleMode=()=>root.hblWorkTrackingMode?.()==='simple';
  function getActive(){
   if(!state?.activated)return null;
+  if(simpleMode()){
+   const session=state.running;
+   return session?{...session,source:'manual',kind:activityKind(session.activity),start:Math.max(Date.parse(session.start),Date.parse(state.activated))}:null;
+  }
   const now=serverNow(),date=dateFormat.format(new Date(now));
   return activeAt(intervals(date,date,now),now,Date.parse(state.smartFrom));
  }
@@ -165,12 +170,18 @@
  function render(){
   const starts=byId('hblWorkStarts'),running=byId('hblWorkRunning'),status=byId('hblWorkStatus');
   if(!starts)return;
-  const current=getActive();
+  const current=getActive(),simple=simpleMode();
   if(currentActivity?.id!==current?.id)showStarts=false;
   currentActivity=current;
-  starts.hidden=!!current&&!showStarts;
-  running.hidden=!current;
+  starts.hidden=simple||!!current&&!showStarts;
+  running.hidden=simple||!current;
+  byId('hblWorkDetails').hidden=simple;
+  byId('hblWorkSimple').hidden=!simple;
   const disabled=!!pending||!account()||!navigator.onLine;
+  const switchButton=byId('hblWorkSimpleToggle');
+  switchButton.disabled=disabled||!state;
+  switchButton.setAttribute('aria-checked',String(!!current&&simple));
+  switchButton.firstElementChild.textContent=current&&simple?'An':'Aus';
   for(const button of starts.querySelectorAll('[data-work-start]'))button.disabled=disabled||!state;
   byId('hblWorkOverview').disabled=!!pending||!state?.activated;
   byId('hblWorkStop').disabled=disabled;
@@ -182,7 +193,7 @@
   toggle.disabled=disabled;toggle.setAttribute('aria-expanded',String(showStarts));
   const hero=starts.closest('.hero');
   if(hero){
-   if(current)hero.dataset.workActivity=current.kind;
+   if(current&&!simple)hero.dataset.workActivity=current.kind;
    else delete hero.dataset.workActivity;
   }
 
@@ -194,7 +205,7 @@
    const source=byId('hblWorkSource'),label=(current.source==='manual'?'Manuell':'Automatisch')+(detail?' · '+detail:'');
    if(source.textContent!==label)source.textContent=label;
   }
-  root.hblSetDashboardWorkMode?.(current?.kind||'');
+  root.hblSetDashboardWorkMode?.(simple?'':current?.kind||'');
   status.textContent=issue||(!navigator.onLine?'Offline · Zeitstand zuletzt abgeglichen.':pending?'Arbeitszeit wird gespeichert …':'');
   renderClock();
  }
@@ -256,11 +267,11 @@
   projectionPending=true;
   try{
    const planned=[];
-   for(let day=date;day<until;day=calendar.add(day,1)){
+   if(!simpleMode())for(let day=date;day<until;day=calendar.add(day,1)){
     planned.push(...root.hblWorkSchedule(day,true).map(item=>({...item,source:'plan',
      start:calendar.berlinInstant(day,item.start),end:calendar.berlinInstant(day,item.end)})));
    }
-   planned.push(...(root.HblCalendar?.workOccurrences?.(date,calendar.add(until,-1))||[]));
+   if(!simpleMode())planned.push(...(root.HblCalendar?.workOccurrences?.(date,calendar.add(until,-1))||[]));
    const candidates=planned.filter(item=>item.start>now&&item.start<midnight(until)).map(({id,source,kind,start,end,block})=>({
     id,source,kind,block,start_at:new Date(start).toISOString(),end_at:new Date(end).toISOString()
    }));
@@ -376,6 +387,7 @@
   const stop=byId('hblWorkStop');
   if(!stop||stop.onclick)return;
   stop.onclick=()=>change();
+  byId('hblWorkSimpleToggle').onclick=()=>change(state?.running?null:'organization');
   for(const button of byId('hblWorkStarts').querySelectorAll('[data-work-start]'))
    button.onclick=()=>change(button.dataset.workStart);
   byId('hblWorkRetro').onclick=()=>openRetro();
@@ -401,14 +413,14 @@
  root.addEventListener('hbl-cloud-status',()=>{mount();void load();});
  root.addEventListener('hbl-sync-state',()=>{void project();});
  root.addEventListener('hbl-route-changed',()=>{mount();render();});
- for(const event of ['hbl-calendar-sources-changed','hbl-work-calendar-changed','hbl-work-plan-changed'])
+ for(const event of ['hbl-calendar-sources-changed','hbl-work-calendar-changed','hbl-work-plan-changed','hbl-work-mode-changed'])
   root.addEventListener(event,()=>{automaticCache.clear();render();void project();});
  root.addEventListener('online',()=>{render();void load();});
  root.addEventListener('offline',render);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void load();});
  setInterval(()=>{if(!document.hidden){
   if(getActive()?.id!==currentActivity?.id)render();
-  else{renderClock();root.hblSetDashboardWorkMode?.(currentActivity?.kind||'');}
+  else{renderClock();root.hblSetDashboardWorkMode?.(simpleMode()?'':currentActivity?.kind||'');}
  }},1000);
  setInterval(()=>{if(!document.hidden)void load();},15000);
 })(typeof window==='undefined'?globalThis:window);

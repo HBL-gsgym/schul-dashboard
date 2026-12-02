@@ -111,3 +111,9 @@ body .hero[data-work-activity] :is(.demo-alert,.hbl-hero-settings){
 @media(max-width:820px){.hbl-work-charts{grid-template-columns:minmax(0,1fr)}}
 @media(pointer:coarse){.hbl-work-page button:not(.hbl-work-line button){min-height:44px}}
 @media(orientation:landscape){html[data-platform=app] .hbl-work-page{padding-top:58px}}
+
+
+#hblWorkSimpleToggle{display:inline-flex;align-items:center;gap:.45rem;min-height:44px}
+#hblWorkSimpleToggle span{min-width:2.4em;padding:.1rem .25rem;border-radius:.35rem;background:var(--panel);text-align:center}
+#hblWorkSimpleToggle[aria-checked=true]{background:var(--hbl-work-preparation);border-color:transparent;color:#fff}
+#hblWorkSimpleToggle[aria-checked=true] span{background:#ffffff28}
