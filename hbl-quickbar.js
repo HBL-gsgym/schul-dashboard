@@ -21,23 +21,10 @@ function place(){
  box.style.left=point.x+'px';box.style.top=point.y+'px';
 }
 function chat(){const source=get("hblChatToggle"),badge=get("hblChatBadge"),out=get("hblQCount"),n=source&&!source.hidden&&badge&&!badge.hidden?badge.textContent.trim():"";out.hidden=!n;out.textContent=n;get("hblQChat").setAttribute("aria-label",n?"Chat: "+n+" ungelesen":"Kollegium-Chat")}
-// In Kursübersicht, Mitarbeit und Noten die Schnellleiste vollständig ausblenden.
-function courseRoute(route){
- if(route)return route.view==='course'||route.view==='participation';
- const params=new URLSearchParams(window.location.search);
- return ['kurs','mitarbeit','noten'].some(key=>params.has(key));
-}
-function syncVisibility(event){
- if(!box)return;
- const hidden=courseRoute(event?.detail);
- const wasHidden=box.hidden;
- box.hidden=hidden;
- if(wasHidden&&!hidden)place(); // Position erst im wieder sichtbaren Zustand berechnen.
-}
 function openChat(){const button=get("hblChatToggle");if(button&&!button.hidden){button.click();return}if(!current())get("hblCloudLogin")?.click();else alert("Kollegium-Chat ist für dieses Konto nicht freigeschaltet.")}
 function mount(){
  if(get("hblQuickbar"))return;
- box=document.createElement("aside");box.id="hblQuickbar";box.className="hbl-quickbar";box.setAttribute("aria-label","HBL-Schnellleiste");box.hidden=courseRoute();
+ box=document.createElement("aside");box.id="hblQuickbar";box.className="hbl-quickbar";box.setAttribute("aria-label","HBL-Schnellleiste");
  box.innerHTML='<div class="hbl-q-head"><button id="hblQGrip" type="button" aria-label="Schnellzugriff verschieben" title="Ziehen · Pfeiltasten: verschieben · Doppelklick: Position zurücksetzen">⠿</button></div><div class="hbl-q-links"><button id="hblQChat" type="button" title="Kollegium-Chat"><span aria-hidden="true">💬</span><span>Chat</span><span id="hblQCount" class="hbl-q-badge" hidden></span></button><button id="hblQCalendar" type="button" title="Kalender" aria-label="Kalender">▧</button><button id="hblQSettings" type="button" aria-label="Einstellungen und Konto" title="Einstellungen · Konto">⚙</button></div>';
  document.body.append(box);handle=get("hblQGrip");
  get("hblQCalendar").onclick=()=>window.hblNavigate("?kalender");
@@ -68,7 +55,7 @@ function mount(){
  // Bei einem Netzwerk-/Authentifizierungsfehler bleibt die Bedienung erreichbar.
  // Die Position wird erneut aus der dann bekannten Benutzerkennung gelesen.
  else setTimeout(()=>{if(!box.classList.contains("hbl-q-ready"))reveal();},6000);
- window.addEventListener("hbl-route-changed",syncVisibility);
+ window.addEventListener("hbl-route-changed",place);
   window.addEventListener("hbl-chat-access-changed",chat);
  const controls=document.querySelector("#hblCloudControls .hbl-cloud-actions");
  if(controls)new MutationObserver(chat).observe(controls,{subtree:true,attributes:true,attributeFilter:["hidden"],characterData:true,childList:true});

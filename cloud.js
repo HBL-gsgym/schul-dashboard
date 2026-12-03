@@ -37,7 +37,6 @@ function message(value,error=false){
 function controls(){
  const panel=el("hblCloudControls");if(!panel)return;
  const signed=!!user;
- el("hblCloudAccount").textContent=signed ? ("Angemeldet: "+(window.hblCurrentUsername||user.email)) : "Bitte anmelden";
  el("hblCloudLogin").hidden=signed;
  el("hblCloudLogout").hidden=!signed;
  el("hblCloudRefresh").hidden=!signed;
@@ -210,27 +209,10 @@ async function initializeAuth(){
  const modal=document.createElement("div");
  modal.id="hblCloudModal";modal.className="hbl-cloud-overlay";modal.hidden=true;
  modal.innerHTML='<section class="hbl-cloud-dialog" role="dialog" aria-modal="true" aria-label="Cloud-Anmeldung"><button type="button" id="hblCloudClose" class="hbl-cloud-close" aria-label="Schließen">✕</button><h2>☁️ Dashboard-Anmeldung</h2><p>Der Zugang ist nur mit persönlicher Einladung möglich. Melde dich mit E-Mail-Adresse und Passwort an.</p><form id="hblCloudForm"><label>E-Mail<input id="hblCloudEmail" type="email" autocomplete="email" required></label><label>Passwort<input id="hblCloudPassword" type="password" autocomplete="current-password" minlength="8" required></label><div class="hbl-cloud-actions"><button type="submit">Anmelden</button></div></form><p id="hblCloudMessage" role="status"></p><small>Du hast noch keinen Zugang? Bitte den Hauptadministrator um eine persönliche Einladung. Keine echten Schülerdaten in dieser Pilotversion speichern.</small></section>';
- const bar=document.createElement("section");
- bar.className="hbl-cloud-bar";bar.id="hblCloudControls";
- bar.innerHTML='<div class="hbl-cloud-label">☁ <strong id="hblCloudAccount">Bitte anmelden</strong><span id="hblCloudState">Laden …</span></div><div class="hbl-cloud-actions"><button id="hblCloudLogin">Anmelden</button><button id="hblLocalBackup">Lokale Sicherung herunterladen</button><button id="hblCloudRefresh" hidden>↻ Abgleichen</button><button id="hblCloudRetry" hidden>↥ Erneut speichern</button><button id="hblCloudImport" hidden>Testdaten übertragen</button><button id="hblCloudLogout" hidden>Abmelden</button></div>';
- const more=document.createElement("button");
- more.type="button";more.id="hblAccountMore";more.className="hbl-account-more";
- more.textContent="Konto ▾";
- more.setAttribute("aria-expanded","false");
- more.setAttribute("aria-label","Weitere Kontoaktionen anzeigen");
- more.onclick=()=>{
-  const open=bar.classList.toggle("hbl-account-expanded");
-  more.setAttribute("aria-expanded",String(open));
-  more.setAttribute("aria-label",open?"Weitere Kontoaktionen ausblenden":"Weitere Kontoaktionen anzeigen");
-  more.textContent=open?"Konto ▴":"Konto ▾";
- };
- bar.appendChild(more);
- bar.onkeydown=e=>{
-  if(e.key==="Escape"&&bar.classList.contains("hbl-account-expanded")){
-   more.onclick();more.focus();
-  }
- };
- document.body.prepend(bar);
+ const actionsHost=document.createElement("div");
+ actionsHost.hidden=true;actionsHost.id="hblCloudControls";
+ actionsHost.innerHTML='<span id="hblCloudState">Laden …</span><div class="hbl-cloud-actions"><button id="hblCloudLogin">Anmelden</button><button id="hblLocalBackup">Lokale Sicherung herunterladen</button><button id="hblCloudRefresh" hidden>↻ Abgleichen</button><button id="hblCloudRetry" hidden>↥ Erneut speichern</button><button id="hblCloudImport" hidden>Testdaten übertragen</button><button id="hblCloudLogout" hidden>Abmelden</button></div>';
+ document.body.appendChild(actionsHost);
  document.body.appendChild(modal);
  const notice=document.createElement("button");notice.type="button";notice.id="hblSyncNotice";
  notice.setAttribute("aria-live","polite");

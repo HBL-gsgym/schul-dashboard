@@ -19,8 +19,8 @@
     const onCourse=!!document.querySelector('.part-shell');
     const onWorkspace=!!document.querySelector('.course-workspace');
     const onDashboard=!!document.getElementById('dashboardBoard');
-    const onCalendar=!!document.querySelector('#hblPersonalCalendar,#hblSchoolPage');
-    const mode=onCalendar?'calendar':onCourse?'participation':onWorkspace?'course':onDashboard?'dashboard':'none';
+    const secondaryPage=!onDashboard&&!onCourse&&!onWorkspace;
+    const mode=secondaryPage?'calendar':onCourse?'participation':onWorkspace?'course':onDashboard?'dashboard':'none';
     const previous=document.getElementById('hblMobileNav');
     // Kein Austausch derselben Leiste bei Kurs- oder Tabwechseln.
     if(previous?.dataset.navMode===mode)return;
@@ -38,7 +38,7 @@
       if(mode==='course')nav.style.gridTemplateColumns='repeat(5,minmax(0,1fr))';
       return;
     }
-    if(onCalendar){
+    if(secondaryPage){
       nav.append(createButton('⌂','Dashboard',()=>window.hblNavigate('./')),createButton('▧','Kalender',()=>window.hblNavigate('?kalender')),createButton('⚙','Mein HBL',()=>window.openMeinHbl()));
       nav.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';
     }else if(onCourse){

@@ -1,3 +1,7 @@
+## v10.3.4 – 03.12.2026 · Codex
+
+Die Arbeitszeitübersicht nutzt die gemeinsame Navigation. Die alte blaue Kontoleiste entfällt auf allen Seiten.
+
 ## v10.3.3 – 02.12.2026 · Codex
 
 Im kleinen Schuljahreskalender erscheint „+ Termin“, sobald die Kalenderrechte geladen sind. Das Kalenderraster bleibt beim Nachladen der Rechte bestehen.
