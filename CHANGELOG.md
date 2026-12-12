@@ -1,3 +1,7 @@
+## v10.3.6 – 12.12.2026 · Codex
+
+Beide Stundenpläne nutzen dieselbe Ansicht mit Details und Bearbeitungsmodus. Aufsichten erscheinen nur im persönlichen Plan.
+
 ## v10.3.5 – 12.12.2026 · Codex
 
 Persönlicher Klassenstundenplan mit A/B-Wochen, Fach, Lehrkraft und Raum in der Wochenstundenplan-Kachel.

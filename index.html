@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="hbl-version" content="10.3.5">
-<title>Schul-Dashboard HBL · v10.3.5</title>
+<meta name="hbl-version" content="10.3.6">
+<title>Schul-Dashboard HBL · v10.3.6</title>
 <style>
 #hblStartup{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:24px;background:var(--start-bg,#f4f6f8);color:var(--start-ink,#18202a);text-align:center;font-family:system-ui,sans-serif}
 html[data-startup-world=organic]{--start-bg:#f5ecdf;--start-ink:#183c2b}
@@ -1329,7 +1329,6 @@ body:not(.dark) .demo-alert{color:#6f4200;background:#fff4dc;border-color:#e4c68
 .hbl-plan-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .hbl-plan-heading h2{margin:0}
 .hbl-plan-manage,.hbl-plan-manager button{border:1px solid var(--line);color:var(--text);background:var(--panel2);border-radius:10px;min-height:39px;padding:8px 12px;font:700 12px Inter,Segoe UI,Arial,sans-serif;cursor:pointer}
-.timetablecard .personal-plan-hidden,.class-plan-grid[hidden]{display:none!important}
 .hbl-plan-heading{flex-wrap:wrap}
 .class-plan-editor{max-height:85dvh;overflow:auto;color:var(--text);background:var(--panel);margin:auto}
 .class-plan-editor form,.class-plan-editor label{display:grid;gap:.35rem}
@@ -2320,39 +2319,14 @@ function renderSchoolCalendar(){
  if(typeof window.hblDecorateSchoolMilestones==="function")window.hblDecorateSchoolMilestones(aside,year);
 }
 
-function renderClassPlan(){
- const select=document.getElementById('hblPlanSelect');
- if(!select)return;
- const card=select.closest('.timetablecard');
- const plan=prepDone.__classPlan||{};
- select.options[1].textContent=plan.name?'Klasse '+plan.name:'Meine Klasse';
- const selected=select.value==='class';
- for(const item of card.querySelectorAll('#weeklyTimetable,.timetablelegend,#hblPlanHint,.hbl-plan-manage,#hblPlanManager')){
-  if(item.id==='hblPlanManager'){if(selected)item.hidden=true;continue;}
-  item.classList.toggle('personal-plan-hidden',selected);
- }
- const grid=card.querySelector('.class-plan-grid');
- grid.hidden=!selected;
- if(!selected)return;
- const stamp=JSON.stringify(plan);
- if(grid.dataset.stamp===stamp)return;
- grid.dataset.stamp=stamp;
- grid.innerHTML=['Mo','Di','Mi','Do','Fr'].map(day=>'<div class="dayhead">'+day+'</div>').join('');
- for(let block=1;block<=4;block++)for(let day=1;day<=5;day++){
-  const key=day+'-'+block;
-  const slot=plan.slots?.[key]||{};
-  const button=document.createElement('button');
-  button.type='button';button.className='blockcell hbl-slot-cell';
-  const lines=['<span class="blocknum">'+block+'. Block</span>'];
-  for(const week of ['A','B']){
-   const entry=slot[week];
-   if(entry)lines.push('<span class="hbl-slot-item '+week+'"><b>'+week+'</b><strong>'+partEsc(entry.subject)+'</strong><small>'+partEsc([entry.teacher,entry.room].filter(Boolean).join(' · '))+'</small></span>');
-  }
-  if(lines.length===1)lines.push('<span class="hbl-empty-label">+ Belegung</span>');
-  button.innerHTML=lines.join('');
-  button.onclick=()=>editClassPlan(day,block);
-  grid.append(button);
- }
+function showClassBlock(day,block){
+ const info=BLOCKS[block-1];
+ const slot=prepDone.__classPlan?.slots?.[day+'-'+block];
+ const title=['','Montag','Dienstag','Mittwoch','Donnerstag','Freitag'][day]+' · '+block+'. Block';
+ window.hblShowTimetableDetails(title,info.start+'–'+info.end,['A','B'].map(week=>{
+  const entry=slot?.[week];
+  return {week,lines:entry?[entry.subject,'Lehrkraft: '+(entry.teacher||'–'),'Raum: '+(entry.room||'–')]:['Freiblock']};
+ }));
 }
 function editClassPlan(day,block){
  if(!serverReady)return;
@@ -2383,30 +2357,39 @@ function editClassPlan(day,block){
   }
   if(Object.keys(slot).length)slots[key]=slot;else delete slots[key];
   prepDone.__classPlan={name,slots};
-  dialog.close();renderClassPlan();
+  dialog.close();renderTimetable();
   try{await savePrepFile();}catch(error){alert('Klassenplan konnte nicht synchronisiert werden: '+error.message);}
  };
  document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
 }
 function renderTimetable(){
- renderClassPlan();
+ const select=document.getElementById('hblPlanSelect');
+ const classView=select?.value==='class';
+ const plan=prepDone.__classPlan;
+ if(select)select.options[1].textContent=plan?.name?'Klasse '+plan.name:'Meine Klasse';
  const host=document.getElementById('weeklyTimetable');if(!host)return;
  let html=['Mo','Di','Mi','Do','Fr'].map(x=>`<div class="dayhead">${x}</div>`).join('');
  for(let block=1;block<=4;block++)for(let day=1;day<=5;day++){
   const hours=BLOCKS[block-1].hours;
-  const get=w=>hours.map(h=>TIMETABLE[w]?.[day]?.[h]).filter(Boolean)[0]||null;
+  const get=w=>{
+   if(!classView)return hours.map(h=>TIMETABLE[w]?.[day]?.[h]).find(Boolean)||null;
+   const entry=plan?.slots?.[day+'-'+block]?.[w];
+   return entry?[entry.subject,entry.teacher,entry.room]:null;
+  };
+  const action=classView?(window.hblTimetableEditing?'editClassPlan':'showClassBlock'):(window.hblTimetableEditing?'hblOpenSlotEditor':'hblOpenSlotDetails');
   const A=get('A'),B=get('B'),same=A&&B&&JSON.stringify(A)===JSON.stringify(B);
   const cls=!A&&!B?'off':same?'shared':A&&!B?'green':!A&&B?'blue':'mixed';
-  const content=(entry,week)=>entry?`<span class="hbl-slot-item ${week}" title="${window.hblTimetableEditing?'Bearbeiten':'Unterricht'}"><b>${week==='shared'?'A+B':week}</b><strong>${partEsc(entry[0])} · ${partEsc(entry[1])}</strong><small>${partEsc(entry[2]||'Ohne Raum')}</small></span>`:'';
-  html+=`<button type="button" class="blockcell hbl-slot-cell ${cls}" onclick="${window.hblTimetableEditing?'hblOpenSlotEditor':'hblOpenSlotDetails'}(${day},${block})" ${!window.hblTimetableEditing&&!A&&!B?'disabled':''} title="${window.hblTimetableEditing?'Block bearbeiten':'Unterrichtsdetails öffnen'}"><span class="blocknum">${block}. Block ${window.hblTimetableEditing?'<span>✎</span>':''}</span><span class="hbl-slot-parts">${same?content(A,'shared'):(content(A,'A')+content(B,'B'))||(window.hblTimetableEditing?'<span class="hbl-empty-label">+ Belegung hinzufügen</span>':'<span class="hbl-empty-label">Freiblock</span>')}</span></button>`;
+  const content=(entry,week)=>entry?`<span class="hbl-slot-item ${week}" title="${window.hblTimetableEditing?'Bearbeiten':'Unterricht'}"><b>${week==='shared'?'A+B':week}</b><strong>${partEsc([entry[0],entry[1]].filter(Boolean).join(' · '))}</strong><small>${partEsc(entry[2]||'Ohne Raum')}</small></span>`:'';
+  html+=`<button type="button" class="blockcell hbl-slot-cell ${cls}" onclick="${action}(${day},${block})" ${!window.hblTimetableEditing&&!A&&!B?'disabled':''} title="${window.hblTimetableEditing?'Block bearbeiten':'Unterrichtsdetails öffnen'}"><span class="blocknum">${block}. Block ${window.hblTimetableEditing?'<span>✎</span>':''}</span><span class="hbl-slot-parts">${same?content(A,'shared'):(content(A,'A')+content(B,'B'))||(window.hblTimetableEditing?'<span class="hbl-empty-label">+ Belegung hinzufügen</span>':'<span class="hbl-empty-label">Freiblock</span>')}</span></button>`;
  }
- const tableStamp=JSON.stringify([html,prepDone.__dutiesV1,!!window.hblDecorateDutyTable]);
+ const tableStamp=JSON.stringify([classView,html,prepDone.__dutiesV1,!!window.hblDecorateDutyTable]);
  if(host.dataset.tableStamp===tableStamp)return;
  host.dataset.tableStamp=tableStamp;
  host.innerHTML=html;
- if(typeof window.hblDecorateDutyTable==='function')window.hblDecorateDutyTable(host);
- const toggle=document.querySelector('.hbl-plan-manage');if(toggle)toggle.textContent=window.hblTimetableEditing?'✓ Bearbeiten beenden':'✎ Bearbeiten';
+ if(!classView&&typeof window.hblDecorateDutyTable==='function')window.hblDecorateDutyTable(host);
+ const toggle=document.querySelector('.timetablecard .hbl-plan-manage');if(toggle)toggle.textContent=window.hblTimetableEditing?'✓ Bearbeiten beenden':'✎ Bearbeiten';
  const note=document.getElementById('hblPlanHint');
+ if(note&&classView){note.textContent=window.hblTimetableEditing?'Block antippen, um die Belegung zu ändern.':'Block antippen für Details · Änderungen unter „Bearbeiten“.';return;}
  if(note){const amount=Object.values(TIMETABLE.A).reduce((n,d)=>n+Object.keys(d).length,0)+Object.values(TIMETABLE.B).reduce((n,d)=>n+Object.keys(d).length,0);note.textContent=window.hblTimetableEditing?'Bearbeitungsmodus aktiv: Klicke auf einen Block, um die Belegung zu ändern.':'Block oder Aufsicht antippen für Details · Änderungen unter „Bearbeiten“.';}
 }
 window.hblShowTimetableDetails=function(title,time,entries){
@@ -2866,7 +2849,7 @@ function renderHome(){
       <section class="hero">
         <div class="hero-content">
           <div class="hero-intro">
-            <div class="hero-headline"><h1>Schul-Dashboard HBL</h1><span class="dashboard-version" title="Dashboard-Version vom 2. Dezember 2026">v10.3.5 Pre-Alpha<span class="dashboard-version-date"> · GitHub Pages</span></span></div>
+            <div class="hero-headline"><h1>Schul-Dashboard HBL</h1><span class="dashboard-version" title="Dashboard-Version vom 2. Dezember 2026">v10.3.6 Pre-Alpha<span class="dashboard-version-date"> · GitHub Pages</span></span></div>
             <p>Alles Wichtige für den Schulalltag an einem Ort.</p><div class="demo-alert">TESTVERSION · Nur Beispieldaten verwenden · Persönliches Konto mit Cloud-Synchronisierung</div>
             <div id="hblWorkControls" class="hbl-work-controls" role="group" aria-label="Arbeitszeit">
               <div class="hbl-work-actions" id="hblWorkSimple" hidden>
@@ -3014,7 +2997,7 @@ function renderHome(){
       </form>
     </section>
       </section>
-<section class="card timetablecard"><div class="hbl-plan-heading"><h2>Wochenstundenplan</h2><select id="hblPlanSelect" aria-label="Stundenplan auswählen" onchange="renderTimetable()"><option value="personal">Mein Stundenplan</option><option value="class">Meine Klasse</option></select><button type="button" class="hbl-plan-manage" onclick="hblOpenPlanManager()">✎ Bearbeiten</button></div><div class="timetablegrid class-plan-grid" hidden></div><div class="timetablegrid" id="weeklyTimetable"></div><div class="timetablelegend">Grau: A und B · Grün: nur A · Blau: nur B · Unterschiedliche Belegungen werden für A und B getrennt angezeigt.</div><div id="hblPlanHint" class="hbl-plan-hint"></div></section>
+<section class="card timetablecard"><div class="hbl-plan-heading"><h2>Wochenstundenplan</h2><select id="hblPlanSelect" aria-label="Stundenplan auswählen" onchange="hblOpenPlanManager(false)"><option value="personal">Mein Stundenplan</option><option value="class">Meine Klasse</option></select><button type="button" class="hbl-plan-manage" onclick="hblOpenPlanManager()">✎ Bearbeiten</button></div><div class="timetablegrid" id="weeklyTimetable"></div><div class="timetablelegend">Grau: A und B · Grün: nur A · Blau: nur B · Unterschiedliche Belegungen werden für A und B getrennt angezeigt.</div><div id="hblPlanHint" class="hbl-plan-hint"></div></section>
     </main>
 
     <section class="subjects">
@@ -4273,7 +4256,7 @@ window.hblOpenPlanManager=function(force){
    <div class="hbl-plan-manager-actions"><button type="button" onclick="hblOpenCourseManager()">Meine Kurse</button></div>`;
   host.appendChild(panel);
  }
- managerOpen=typeof force==='boolean'?force:!managerOpen;window.hblTimetableEditing=managerOpen;panel.hidden=!managerOpen;renderTimetable();
+ managerOpen=typeof force==='boolean'?force:!managerOpen;window.hblTimetableEditing=managerOpen;panel.hidden=!managerOpen||byId('hblPlanSelect')?.value==='class';renderTimetable();
 };
 function init(){
  window.hblScheduleAfterLoad();
