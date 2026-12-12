@@ -1,3 +1,7 @@
+## v10.3.5 – 12.12.2026 · Codex
+
+Persönlicher Klassenstundenplan mit A/B-Wochen, Fach, Lehrkraft und Raum in der Wochenstundenplan-Kachel.
+
 ## v10.3.4 – 03.12.2026 · Codex
 
 Die Arbeitszeitübersicht nutzt die gemeinsame Navigation. Die alte blaue Kontoleiste entfällt auf allen Seiten.
