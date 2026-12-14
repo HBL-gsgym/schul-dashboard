@@ -1,3 +1,7 @@
+## v10.3.7 – 14.12.2026 · Codex
+
+Arbeitszeitkonflikte melden HTTP 409. HBL prüft die Datenstände und sperrt die erneute automatische Planung mit derselben veralteten Version. SQL-Konflikte und Zugriffsrechte lokal getestet.
+
 ## v10.3.6 – 12.12.2026 · Codex
 
 Beide Stundenpläne nutzen dieselbe Ansicht mit Details und Bearbeitungsmodus. Aufsichten erscheinen nur im persönlichen Plan.

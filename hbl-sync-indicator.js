@@ -7,7 +7,8 @@
  function render(){
   scheduled=false;
   const button=document.getElementById('hblSyncNotice');if(!button)return;
-  const state=window.hblSyncState||{state:'pending',message:'Synchronisierung wird geprüft'};
+  const conflict=window.hblWorkSyncConflict?.()&&window.hblSyncState?.state==='synced';
+  const state=conflict?{state:'error',message:'Arbeitszeitkonflikt · Bitte abgleichen'}:window.hblSyncState||{state:'pending',message:'Synchronisierung wird geprüft'};
   const [icon,label]=labels[state.state]||labels.pending;
   button.dataset.sync=state.state;
   button.title=state.message+' · Synchronisierung öffnen';
@@ -21,6 +22,7 @@
   if(button.parentNode!==host){host.prepend(button);window.dispatchEvent(new Event('hbl-sync-mounted'));}
  }
  function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(render);}}
+ window.addEventListener('hbl-work-sync-changed',render);
  window.addEventListener('hbl-sync-state',render);
  for(const name of ['resize','hbl-route-changed','hbl-cloud-status'])window.addEventListener(name,schedule);
  new MutationObserver(schedule).observe(root,{attributes:true,attributeFilter:['data-platform','data-dock','data-compact']});

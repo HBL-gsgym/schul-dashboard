@@ -208,13 +208,13 @@
    if(source.textContent!==label)source.textContent=label;
   }
   root.hblSetDashboardWorkMode?.(simple?'':current?.kind||'');
-  status.textContent=issue||(!navigator.onLine?'Offline · Zeitstand zuletzt abgeglichen.':pending?'Arbeitszeit wird gespeichert …':'');
+  status.textContent=issue||(blockedKey?'Arbeitszeitkonflikt · Bitte Kalender und Dashboard abgleichen.':'')||(!navigator.onLine?'Offline · Zeitstand zuletzt abgeglichen.':pending?'Arbeitszeit wird gespeichert …':'');
   renderClock();
  }
  async function load(){
   const user=account();
   if(owner!==user){
-   owner=user;state=null;issue='';projectionKey='';version++;
+   owner=user;state=null;issue='';projectionKey='';blockedKey='';retryAfter=0;version++;
    document.querySelector('.hbl-work-edit[open]')?.close();render();
   }
   if(!user||!root.hblCloudClient||document.documentElement.dataset.access!=='ready'||pending||!navigator.onLine)return;
@@ -267,13 +267,17 @@
   if(result.error||!result.data?.now)throw Error('Arbeitszeitverlauf konnte nicht geladen werden. Bitte erneut versuchen.');
   return result.data;
  }
- let projectionKey='',projectionPending=false;
+ let projectionKey='',projectionPending=false,blockedKey='',retryAfter=0;
+ function notifyProjection(){
+  root.dispatchEvent(new Event('hbl-work-sync-changed'));
+ }
+ root.hblWorkSyncConflict=()=>!!blockedKey&&owner===account();
  async function project(){
   const user=account(),snapshot=root.hblWorkSnapshotRevision?.(),revision=root.HblCalendar?.workRevision?.();
   if(projectionPending||!state?.activated||!user||owner!==user||snapshot==null||revision==null||root.hblScheduleWriting||!navigator.onLine)return;
   const now=serverNow(),date=dateFormat.format(new Date(now)),until=calendar.add(date,90);
   const key=[user,date,snapshot,revision].join('|');
-  if(key===projectionKey)return;
+  if(key===projectionKey||key===blockedKey||Date.now()<retryAfter)return;
   projectionPending=true;
   try{
    const planned=[];
@@ -288,11 +292,23 @@
    const result=await root.hblCloudClient.rpc('hbl_work_project_v2',{
     p_snapshot:snapshot,p_calendar:revision,p_until:new Date(midnight(until)).toISOString(),p_intervals:candidates
    });
-   if(result.error||account()!==user)return;
+   if(account()!==user)return;
+   if(result.error){
+    if(result.error.code==='PT409'||result.error.message?.includes('WORK_EDIT_CONFLICT')){
+     blockedKey=key;
+     notifyProjection();
+     render();
+     const refresh=[root.hblCheckWorkSnapshot?.()];
+     if(!document.querySelector('.personal-calendar-dialog[open]'))refresh.push(root.HblCalendar?.refreshWork());
+     await Promise.allSettled(refresh);
+    }else retryAfter=Date.now()+60000;
+    return;
+   }
+   if(blockedKey){blockedKey='';notifyProjection();render();}
    projectionKey=key;
    root.dispatchEvent(new Event('hbl-work-history-changed'));
   }catch(_){
-   // The next successful sync retries. Coverage in the statistics stays explicit.
+   if(account()===user)retryAfter=Date.now()+60000;
   }finally{projectionPending=false;}
  }
  function formatInstant(value){
