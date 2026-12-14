@@ -456,8 +456,9 @@ function init(){
  if(byId("schoolDots"))renderSchoolCalendar();
  if(byId("participationOverview"))renderParticipationOverview();
  window.addEventListener("hbl-cloud-status",()=>void refreshSession());
- window.addEventListener("visibilitychange",()=>{if(!document.hidden)void refreshSession();});
- setInterval(()=>{if(!document.hidden&&user())void refreshSession();},60000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&navigator.onLine)void refreshSession();});
+ window.addEventListener("online",()=>{if(!document.hidden)void refreshSession();});
+ setInterval(()=>{if(!document.hidden&&navigator.onLine&&user())void refreshSession();},300000);
  setInterval(()=>{if(!document.hidden&&byId("participationOverview"))renderParticipationOverview();},60000);
  void refreshSession();
 }

@@ -211,6 +211,7 @@
   status.textContent=issue||(blockedKey?'Arbeitszeitkonflikt · Bitte Kalender und Dashboard abgleichen.':'')||(!navigator.onLine?'Offline · Zeitstand zuletzt abgeglichen.':pending?'Arbeitszeit wird gespeichert …':'');
   renderClock();
  }
+ let readingVersion=null;
  async function load(){
   const user=account();
   if(owner!==user){
@@ -218,12 +219,15 @@
    document.querySelector('.hbl-work-edit[open]')?.close();render();
   }
   if(!user||!root.hblCloudClient||document.documentElement.dataset.access!=='ready'||pending||!navigator.onLine)return;
+  if(readingVersion===version)return;
   const attempt=++version,range=calendar.monday(today());
+  readingVersion=attempt;
   try{
    const data=await request('read',{},range);
    if(attempt!==version||account()!==user)return;
    accept(data);render();void project();
   }catch(error){if(attempt===version){issue=error.message;render();}}
+  finally{if(readingVersion===attempt)readingVersion=null;}
  }
  function change(activity=null){
   if(activity)return mutate('start',{id:crypto.randomUUID(),activity});
@@ -448,5 +452,5 @@
   if(getActive()?.id!==currentActivity?.id)render();
   else{renderClock();root.hblSetDashboardWorkMode?.(simpleMode()?'':currentActivity?.kind||'');}
  }},1000);
- setInterval(()=>{if(!document.hidden)void load();},15000);
+ setInterval(()=>{if(!document.hidden)void load();},60000);
 })(typeof window==='undefined'?globalThis:window);

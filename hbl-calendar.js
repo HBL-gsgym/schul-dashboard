@@ -316,12 +316,26 @@
   void load();
  });
  window.addEventListener('hbl-calendar-sources-changed',render);
- window.addEventListener('online',()=>{void load();});
- document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden&&!document.querySelector('.personal-calendar-dialog[open]'))void load();
- });
- setInterval(()=>{
-  if(Date.now()-lastPoll>40000&&!document.hidden&&!document.querySelector('.personal-calendar-dialog[open]'))void load();
- },45000);
- window.addEventListener('focus',()=>{if(!document.querySelector('.personal-calendar-dialog[open]'))void load();});
+ let checking=false;
+ async function checkCalendar(){
+  const user=window.hblCloudUser?.();
+  if(!user||checking||loading||document.hidden||!navigator.onLine||
+     document.querySelector('.personal-calendar-dialog[open]'))return;
+  if(!available||owner!==user.id)return load();
+  const generation=request;
+  checking=true;
+  lastPoll=Date.now();
+  try{
+   const result=await window.hblCloudClient.from(table).select('revision').eq('user_id',user.id).maybeSingle();
+   if(generation!==request||owner!==user.id||document.querySelector('.personal-calendar-dialog[open]'))return;
+   if(result.error||Number(result.data?.revision||0)!==revision)await load();
+  }finally{checking=false;}
+ }
+ function wakeCalendar(){
+  if(!available||Date.now()-lastPoll>1500)void checkCalendar();
+ }
+ window.addEventListener('online',()=>void checkCalendar());
+ document.addEventListener('visibilitychange',wakeCalendar);
+ window.addEventListener('focus',wakeCalendar);
+ setInterval(wakeCalendar,90000);
 })();

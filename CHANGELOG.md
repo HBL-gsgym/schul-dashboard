@@ -1,3 +1,7 @@
+## v10.3.8 – 14.12.2026 · Codex
+
+Hintergrundabfragen gebündelt und reduziert. Der Kalender prüft vor dem erneuten Laden die Revision.
+
 ## v10.3.7 – 14.12.2026 · Codex
 
 Arbeitszeitkonflikte melden HTTP 409. HBL prüft die Datenstände und sperrt die erneute automatische Planung mit derselben veralteten Version. SQL-Konflikte und Zugriffsrechte lokal getestet.

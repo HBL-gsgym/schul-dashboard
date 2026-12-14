@@ -286,10 +286,18 @@ async function initializeAuth(){
  }catch(e){if(attempt===bootVersion)startupFailure(e);}
  window.addEventListener("hbl-profile-changed",controls);
  window.addEventListener("offline",()=>status(paused?"Sync-Problem · offline. Lokale Änderungen prüfen":"Offline · Änderungen bleiben lokal, Verbindung wird benötigt",false,paused?"error":"pending"));
- window.addEventListener("online",()=>void resumeSync());
- window.addEventListener("focus",()=>void resumeSync());
- document.addEventListener("visibilitychange",()=>{if(!document.hidden)void resumeSync();});
- setInterval(()=>{if(!document.hidden)void resumeSync();},45000);
+ let lastWake=0;
+ function wake(){
+  if(document.hidden||!navigator.onLine)return;
+  const now=Date.now();
+  if(now-lastWake<1500)return;
+  lastWake=now;
+  void resumeSync();
+ }
+ window.addEventListener("online",()=>{lastWake=0;wake();});
+ window.addEventListener("focus",wake);
+ document.addEventListener("visibilitychange",wake);
+ setInterval(wake,90000);
 }
 async function retryPending(){
   if(!user||retrying||loggingOut)return;
@@ -325,7 +333,15 @@ async function resumeSync(){
  }
  try{await checkRemote();}catch(e){status("Abgleich fehlgeschlagen: "+e.message,true);}
 }
-async function checkRemote(){
+let remoteRead;
+function checkRemote(){
+ if(remoteRead?.session===sessionVersion&&remoteRead.changes===changeVersion)return remoteRead.promise;
+ const read={session:sessionVersion,changes:changeVersion};
+ remoteRead=read;
+ read.promise=readRemoteRevision().finally(()=>{if(remoteRead===read)remoteRead=null;});
+ return read.promise;
+}
+async function readRemoteRevision(){
  if(!user||!active||dirty||paused)return;
  const session=sessionVersion,changes=changeVersion;
  const {data,error}=await client.from("hbl_dashboard_snapshots").select("revision").eq("user_id",user.id).maybeSingle();
