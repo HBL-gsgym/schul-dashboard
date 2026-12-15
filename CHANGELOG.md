@@ -1,3 +1,7 @@
+## v10.4.0 – 15.12.2026 · Codex
+
+Der Push-Zeitplan prüft vor dem Versandaufruf auf Geräte, aktuelle Nachrichten, mögliche Erinnerungstermine und Unterrichts- oder Aufsichtszeiten.
+
 ## v10.3.9 – 15.12.2026 · Codex
 
 Sichtbare Tabs desselben Kontos teilen bei Browserunterstützung eine Chat-Verbindung. Der Posteingang lädt nur Metadaten und prüft bei verbundener Echtzeit seltener.
