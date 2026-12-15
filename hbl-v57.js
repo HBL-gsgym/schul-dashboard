@@ -6,7 +6,7 @@ const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const db=()=>window.hblCloudClient||null;
 const account=()=>typeof window.hblCloudUser==="function"?window.hblCloudUser():null;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const S={uid:null,allowed:false,members:[],names:new Map(),groups:[],groupMembers:[],inbox:[],read:new Map(),thread:"lounge",messages:[],more:false,open:false,channel:null,checking:false,loading:false,sending:false,request:0,checked:0};
+const S={uid:null,allowed:false,members:[],names:new Map(),groups:[],groupMembers:[],inbox:[],read:new Map(),thread:"lounge",messages:[],more:false,open:false,channel:null,checking:false,loading:false,sending:false,request:0,checked:0,lastInbox:0};
 const nick=email=>String(email||"Lehrkraft").split("@")[0].replace(/[._-]+/g," ");
 const member=id=>S.members.find(x=>x.user_id===id);
 const label=id=>S.names.get(id)||nick(member(id)?.email||"Lehrkraft");
@@ -183,6 +183,7 @@ async function readConversation(){
  const {error}=await db().from("hbl_chat_reads").upsert({
   user_id:S.uid,thread_key:thread,last_read_at:newest
  },{onConflict:"user_id,thread_key"});
+ if(!error)connection?.bus?.postMessage("changed");
  if(error)console.warn("Chat-Lesestatus nicht gespeichert:",error.message);
 }
 async function loadConversation(older=false){
@@ -217,9 +218,9 @@ async function reloadInbox(){
  const uid=S.uid;S.loading=true;
  try{
   const [messages,groupMessages,reads]=await Promise.all([
-   db().from("hbl_chat_messages").select("id,channel,sender_id,recipient_id,body,created_at")
+   db().from("hbl_chat_messages").select("id,channel,sender_id,recipient_id,created_at")
     .order("created_at",{ascending:false}).limit(500),
-   db().from("hbl_chat_group_messages").select("id,group_id,sender_id,body,created_at")
+   db().from("hbl_chat_group_messages").select("id,group_id,sender_id,created_at")
     .order("created_at",{ascending:false}).limit(500),
    db().from("hbl_chat_reads").select("thread_key,last_read_at").eq("user_id",uid)
   ]);
@@ -227,16 +228,17 @@ async function reloadInbox(){
   if(messages.error)throw messages.error;
   if(groupMessages.error)throw groupMessages.error;
   if(reads.error)throw reads.error;
-  const previousNewest=S.inbox[0]?.id;
+  S.lastInbox=Date.now();
+  const previousNewest=S.inbox.find(m=>belongs(m,S.thread))?.id;
   S.inbox=[...(messages.data||[]),...(groupMessages.data||[]).map(m=>({...m,channel:"group"}))]
    .sort((a,b)=>b.created_at.localeCompare(a.created_at));
   S.read=new Map((reads.data||[]).map(r=>[r.thread_key,r.last_read_at]));
   paintBadge();if(S.open)paintThreads();
-  const newest=S.inbox[0];
+  const newest=S.inbox.find(m=>belongs(m,S.thread));
   if(S.open&&newest&&newest.id!==previousNewest&&belongs(newest,S.thread)&&
      !S.messages.some(m=>m.id===newest.id))void loadConversation();
  }catch(e){if(S.open)setStatus("Nachrichtenabgleich fehlgeschlagen: "+e.message);}
- finally{S.loading=false;}
+ finally{S.loading=false;if(refreshQueued){refreshQueued=false;scheduleInbox();}}
 }
 async function sendMessage(){
  const field=el("hblChatInput"),button=el("hblChatSend"),uid=S.uid,key=S.thread;
@@ -283,44 +285,105 @@ function openChat(open){
   S.request++;el("hblChatToggle")?.focus();
  }
 }
+let connection=null, inboxTimer=null, refreshQueued=false;
+function visible(){
+ return !document.hidden&&navigator.onLine!==false;
+}
+function scheduleInbox(){
+ if(!visible()||!S.allowed||inboxTimer!==null)return;
+ inboxTimer=setTimeout(()=>{
+  inboxTimer=null;
+  if(!visible())return;
+  if(S.loading)refreshQueued=true;
+  else void reloadInbox();
+ },150);
+}
 function releaseChannel(){
- if(S.channel&&db())void db().removeChannel(S.channel);
+ const previous=connection;
+ connection=null;
+ clearTimeout(inboxTimer);
+ inboxTimer=null;
+ refreshQueued=false;
+ previous?.controller.abort();
+ previous?.finish?.();
+ previous?.bus?.close();
+ const channel=S.channel;
  S.channel=null;
+ if(channel&&db())void db().removeChannel(channel);
 }
 function clearAccess(){
  releaseChannel();S.request++;
  S.uid=null;S.allowed=false;S.members=[];S.names.clear();S.groups=[];S.groupMembers=[];S.inbox=[];S.read.clear();S.thread="lounge";
- S.messages=[];S.open=false;S.more=false;S.checked=0;
+ S.messages=[];S.open=false;S.more=false;S.checked=0;S.lastInbox=0;
  document.body.classList.remove("hbl-chat-open");
  showMembersPanel(false);
  if(el("hblChatOverlay"))el("hblChatOverlay").hidden=true;
  paintBadge();
 }
-function startChannel(){
- if(!S.allowed||S.channel||!db())return;
- S.channel=db().channel("hbl-colleagues-v57-"+S.uid)
- .on("postgres_changes",{event:"INSERT",schema:"public",table:"hbl_chat_messages"},payload=>{
-  if(!S.allowed)return;
-  void reloadInbox();
-  if(S.open&&belongs(payload.new||{},S.thread))void loadConversation();
- })
- .on("postgres_changes",{event:"INSERT",schema:"public",table:"hbl_chat_group_messages"},payload=>{
-  if(!S.allowed)return;
-  void reloadInbox();
-  if(S.open&&belongs({...payload.new,channel:"group"},S.thread))void loadConversation();
- })
- .subscribe(status=>{
-  if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")
-   console.warn("Chat-Echtzeit zeitweise unterbrochen; automatischer Abgleich bleibt aktiv.");
+function subscribeChat(session){
+ if(connection!==session||!visible()||S.uid!==account()?.id)return;
+ const changed=()=>{
+  if(connection!==session)return;
+  session.bus?.postMessage('changed');
+  scheduleInbox();
+ };
+ const channel=db().channel('hbl-colleagues-v57-'+S.uid);
+ S.channel=channel;
+ for(const table of ['hbl_chat_messages','hbl_chat_group_messages']){
+  channel.on('postgres_changes',{event:'INSERT',schema:'public',table},changed);
+ }
+ channel.subscribe(status=>{
+  if(connection!==session)return;
+  session.connected=status==='SUBSCRIBED';
+  session.bus?.postMessage(session.connected?'connected':'disconnected');
+  if(session.connected)scheduleInbox();
+  if(status==='CLOSED')releaseChannel();
  });
 }
-
+function startChannel(){
+ if(!visible()||!S.allowed||connection||!db()||account()?.id!==S.uid)return;
+ const session={controller:new AbortController(),connected:false,lastSignal:0};
+ connection=session;
+ if(!navigator.locks||!window.BroadcastChannel){subscribeChat(session);return;}
+ const name='hbl-chat:'+S.uid;
+ try{
+  session.bus=new BroadcastChannel(name);
+  session.bus.onmessage=({data})=>{
+   if(connection!==session)return;
+   if(data==='changed')scheduleInbox();
+   if(data==='connected')session.lastSignal=Date.now();
+   if(data==='disconnected')session.lastSignal=0;
+   if(data==='probe'&&session.connected)session.bus.postMessage('connected');
+  };
+  session.bus.postMessage('probe');
+  // Only the visible lock holder listens to Realtime. Other tabs receive signals only.
+  navigator.locks.request(name,{signal:session.controller.signal},async()=>{
+   if(connection!==session)return;
+   const held=new Promise(resolve=>{session.finish=resolve;});
+   subscribeChat(session);
+   await held;
+  }).catch(()=>{
+   if(connection===session&&!S.channel)subscribeChat(session);
+  });
+ }catch{subscribeChat(session);}
+}
+function checkChat(){
+ if(!visible())return;
+ void refreshAccess(false);
+ if(!S.allowed)return;
+ startChannel();
+ if(connection?.connected)connection.bus?.postMessage('connected');
+ const healthy=S.channel?connection?.connected:Date.now()-(connection?.lastSignal||0)<45000;
+ if(!healthy||Date.now()-S.lastInbox>=120000)scheduleInbox();
+}
 async function loadGroups(){
  if(!db()||!S.uid)return;
+ const owner=S.uid;
  const [groups,members]=await Promise.all([
   db().from("hbl_chat_groups").select("id,name,created_by,created_at").order("created_at",{ascending:false}).limit(100),
   db().from("hbl_chat_group_members").select("group_id,user_id").limit(2000)
  ]);
+ if(owner!==S.uid||owner!==account()?.id)return;
  if(groups.error)throw groups.error;
  if(members.error)throw members.error;
  S.groupMembers=members.data||[];
@@ -468,10 +531,11 @@ async function leaveGroup(){
 }
 
 async function refreshAccess(force=false){
- if(S.checking||!mount())return;
+ if(S.uid&&account()?.id!==S.uid)clearAccess();
+ if(S.checking||!visible()||!mount())return;
  const logged=account(),client=db();
  if(!logged||!client){if(S.uid)clearAccess();return;}
- if(!force&&logged.id===S.uid&&Date.now()-S.checked<30000)return;
+ if(!force&&logged.id===S.uid&&Date.now()-S.checked<(S.open?30000:120000))return;
  S.checking=true;
  try{
   const {data,error}=await client.from("hbl_chat_members")
@@ -485,6 +549,7 @@ async function refreshAccess(force=false){
   S.uid=logged.id;S.allowed=true;S.members=data||[];S.checked=Date.now();
   const {data:profiles,error:profileError}=await client.from("hbl_user_profiles")
    .select("user_id,username").limit(300);
+  if(logged.id!==account()?.id)return;
   if(!profileError)S.names=new Map((profiles||[]).map(p=>[p.user_id,p.username]));
   const previousThread=S.thread;
   await loadGroups();
@@ -510,15 +575,17 @@ function init(){
  window.addEventListener("hbl-cloud-status",()=>void refreshAccess(true));
  window.addEventListener("hbl-chat-access-changed",()=>void refreshAccess(true));
  window.addEventListener("hbl-profile-changed",()=>void refreshAccess(true));
- document.addEventListener("visibilitychange",()=>{
-  if(!document.hidden){void refreshAccess(true);if(S.allowed){void reloadInbox();if(S.open)void loadConversation();}}
- });
- window.addEventListener("online",()=>{void refreshAccess(true);if(S.allowed)void reloadInbox();});
- setInterval(()=>{
-  if(document.hidden)return;
-  void refreshAccess(S.open);
-  if(S.allowed)void reloadInbox();
- },20000);
+ function resume(){
+  if(!visible()){releaseChannel();return;}
+  void refreshAccess(true);
+  if(S.allowed){startChannel();scheduleInbox();if(S.open)void loadConversation();}
+ }
+ document.addEventListener('visibilitychange',resume);
+ window.addEventListener('pagehide',releaseChannel);
+ window.addEventListener('pageshow',event=>{if(event.persisted)resume();});
+ window.addEventListener('offline',releaseChannel);
+ window.addEventListener('online',resume);
+ setInterval(checkChat,20000);
  void refreshAccess(true);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();

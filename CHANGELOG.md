@@ -1,3 +1,7 @@
+## v10.3.9 – 15.12.2026 · Codex
+
+Sichtbare Tabs desselben Kontos teilen bei Browserunterstützung eine Chat-Verbindung. Der Posteingang lädt nur Metadaten und prüft bei verbundener Echtzeit seltener.
+
 ## v10.3.8 – 14.12.2026 · Codex
 
 Hintergrundabfragen gebündelt und reduziert. Der Kalender prüft vor dem erneuten Laden die Revision.
