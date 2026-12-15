@@ -1,3 +1,7 @@
+## v10.4.1 – 15.12.2026 · Codex
+
+Fünf gezielte Indizes für Chat, Push und Schulorganisation. Die Leseregel für Gruppennachrichten ermittelt zugelassene Gruppen einmal pro Abfrage. Lokal mit synthetischen Daten und getrennten Konten geprüft.
+
 ## v10.4.0 – 15.12.2026 · Codex
 
 Der Push-Zeitplan prüft vor dem Versandaufruf auf Geräte, aktuelle Nachrichten, mögliche Erinnerungstermine und Unterrichts- oder Aufsichtszeiten.
