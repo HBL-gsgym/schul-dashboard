@@ -50,7 +50,6 @@ header .music-shortcut{min-height:40px}
 .dashboard-board .dashboard-tile[data-tile="stundenplan"] .timetablelegend::after{content:" · Tabelle seitlich wischen ↔"}
 .tile-controls{gap:4px;padding-bottom:5px}
 .tile-grip,.tile-tool{min-width:38px;min-height:40px;font-size:17px;touch-action:manipulation}
-.tile-size{display:none!important}
 .tile-grip span{display:none!important}
 .subject,.btn{min-height:47px}
 .schoolyear-heading{gap:8px}

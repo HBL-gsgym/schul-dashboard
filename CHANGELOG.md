@@ -1,3 +1,7 @@
+## v10.4.2 – 15.12.2026 · Codex
+
+Kompaktere Kachelköpfe mit Ziehgriff und Klappschalter. Die Breite wird über die untere rechte Ecke eingestellt. Geprüft mit 151 automatisierten Tests, zwei Release-Tests und Chrome mit Maus und Touch-Emulation.
+
 ## v10.4.1 – 15.12.2026 · Codex
 
 Fünf gezielte Indizes für Chat, Push und Schulorganisation. Die Leseregel für Gruppennachrichten ermittelt zugelassene Gruppen einmal pro Abfrage. Lokal mit synthetischen Daten und getrennten Konten geprüft.

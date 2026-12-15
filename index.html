@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="hbl-version" content="10.4.1">
-<title>Schul-Dashboard HBL · v10.4.1</title>
+<meta name="hbl-version" content="10.4.2">
+<title>Schul-Dashboard HBL · v10.4.2</title>
 <style>
 #hblStartup{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:24px;background:var(--start-bg,#f4f6f8);color:var(--start-ink,#18202a);text-align:center;font-family:system-ui,sans-serif}
 html[data-startup-world=organic]{--start-bg:#f5ecdf;--start-ink:#183c2b}
@@ -1266,15 +1266,12 @@ header.part-hero{display:block !important;grid-template-columns:none !important;
 }
 .tile-grip{margin-right:auto;cursor:grab;font-size:17px;gap:5px;}
 .tile-grip:active{cursor:grabbing;}
-.tile-grip span{font-size:10px;font-weight:650;letter-spacing:.02em;}
 .tile-tool:hover,.tile-grip:hover{background:var(--panel2);color:var(--text);border-color:var(--line);}
 .tile-tool:focus-visible,.tile-grip:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-.tile-size-label{font-size:10px;font-weight:800;min-width:18px;text-align:center;}
 .tile-fold{font-size:16px;}
 .tile-collapse-title{display:none;flex:1;min-width:0;font-size:13px;font-weight:850;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .dashboard-tile.tile-collapsed .tile-collapse-title{display:block;}
 .dashboard-tile.tile-collapsed .tile-grip{margin-right:0;}
-.dashboard-tile.tile-collapsed .tile-grip span{display:none;}
 .dashboard-tile.tile-collapsed .tile-controls{margin-bottom:0;border-bottom:0;padding-bottom:0;}
 .board-toolbar{
   display:flex; align-items:center; justify-content:space-between;
@@ -1301,7 +1298,6 @@ header.part-hero{display:block !important;grid-template-columns:none !important;
  .dashboard-board .dashboard-tile{grid-column:span 1 !important;}
  .dashboard-board .dashboard-tile .participation-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
  .dashboard-board .dashboard-tile .subject-row{grid-template-columns:repeat(2,minmax(0,1fr));}
- .tile-grip span{display:none;}
  .board-toolbar{padding:9px;}
 }
 
@@ -1322,7 +1318,7 @@ body.dark .tile-tool:hover,body.dark .tile-grip:hover{background:rgba(255,255,25
 body:not(.dark) .demo-alert{color:#6f4200;background:#fff4dc;border-color:#e4c68a}
 
 </style>
-<link rel="stylesheet" href="./mobile.css?v=6.0.6">
+<link rel="stylesheet" href="./mobile.css?v=10.4.2">
 <link rel="stylesheet" href="./cloud.css?v=10.3.4">
 <style>
 /* HBL Dashboard v5.0: customizable A/B timetable */
@@ -1451,7 +1447,7 @@ body.dark .hbl-slot-item.shared{background:#253247;color:#ecf2fa}
 <script defer src="./hbl-v59.js?v=6.0.7"></script>
 <script defer src="./hbl-pwa-update.js?v=8.1.0"></script>
 <script defer src="./hbl-quickbar.js?v=10.3.4"></script>
-<style>#dashboardBoard>.dashboard-tile[hidden],#hblMobileNav button[hidden]{display:none!important}.mein-hbl fieldset{min-width:0;border:1px solid var(--line);border-radius:8px}.mein-hbl fieldset label{display:flex;align-items:center;min-height:40px}.mein-hbl{box-sizing:border-box;width:min(28rem,94vw);max-height:85dvh;overflow:auto;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.2rem}.mein-hbl::backdrop{background:#10182077}.mein-hbl header{display:flex;align-items:center;justify-content:space-between}.mein-hbl section:not([hidden]),.mein-hbl label{display:grid;gap:.5rem}.mein-hbl button,.mein-hbl select{min-height:44px;padding:.5rem .8rem;border:1px solid var(--line);border-radius:8px;color:inherit;background:var(--panel2);font:inherit}.mein-hbl button:disabled{opacity:.6}.mein-hbl footer{border-top:1px solid var(--line);padding-top:.75rem}.mein-hbl a{color:var(--accent)}</style><style>#hblAppRoot{display:contents}</style><link rel="stylesheet" href="./hbl-workspace.css?v=8.1.0"><script defer src="./hbl-workspace.js?v=9.0.0"></script><script defer src="./hbl-sync-indicator.js?v=10.3.7"></script><style>
+<style>#dashboardBoard>.dashboard-tile[hidden],#hblMobileNav button[hidden]{display:none!important}.mein-hbl fieldset{min-width:0;border:1px solid var(--line);border-radius:8px}.mein-hbl fieldset label{display:flex;align-items:center;min-height:40px}.mein-hbl{box-sizing:border-box;width:min(28rem,94vw);max-height:85dvh;overflow:auto;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.2rem}.mein-hbl::backdrop{background:#10182077}.mein-hbl header{display:flex;align-items:center;justify-content:space-between}.mein-hbl section:not([hidden]),.mein-hbl label{display:grid;gap:.5rem}.mein-hbl button,.mein-hbl select{min-height:44px;padding:.5rem .8rem;border:1px solid var(--line);border-radius:8px;color:inherit;background:var(--panel2);font:inherit}.mein-hbl button:disabled{opacity:.6}.mein-hbl footer{border-top:1px solid var(--line);padding-top:.75rem}.mein-hbl a{color:var(--accent)}</style><style>#hblAppRoot{display:contents}</style><link rel="stylesheet" href="./hbl-workspace.css?v=10.4.2"><script defer src="./hbl-workspace.js?v=9.0.0"></script><script defer src="./hbl-sync-indicator.js?v=10.3.7"></script><style>
 html:not([data-access=ready]) body > :not(#hblStartup):not(#hblCloudModal):not(#hblProfileOverlay):not(#hblUpdateNotice):not(script):not(style){display:none!important}
 html:not([data-access=ready]) #hblCloudClose{display:none}
 html:not([data-access=ready]) body{padding:0!important}
@@ -2436,7 +2432,6 @@ const HBL_TILE_SPECS=[
  {id:"mitarbeit",core:true,selector:"section.participation-overview",title:"Kursverwaltung",span:12},
  {id:"notenschluessel",selector:"section.hbl-grade-key",title:"Notenschlüssel",span:4}
 ];
-const HBL_TILE_WIDTHS=[2,3,4,6,12];
 let hblPointerDrag=null;
 let hblResize=null;
 function hblSetTileHeight(tile,height){
@@ -2671,17 +2666,7 @@ function hblSetTileWidth(el,span,persist=false){
  el.dataset.tileWidth=String(value);
  el.style.setProperty("--tile-span",String(value));
  el.style.setProperty("--tile-span-compact",String(Math.min(value,6)));
- const button=el.querySelector(".tile-size");
- if(button){
-  button.querySelector(".tile-size-label").textContent=({2:"⅙",3:"¼",4:"⅓",6:"½",12:"1"})[value]||value+"/12";
-  button.title="Breite ändern (Desktop: "+value+"/12 Spalten; schmaler Desktop: "+Math.min(value,6)+"/6 Spalten)";
- }
  if(persist)hblPersistTileLayout();
-}
-function hblCycleTileWidth(id){
- const el=hblTileById(id);if(!el)return;
- const next=HBL_TILE_WIDTHS.find(width=>width>Number(el.dataset.tileWidth))??2;
- hblSetTileWidth(el,next,true);
 }
 function hblMoveTile(id,direction){
  const tile=hblTileById(id);if(!tile)return;
@@ -2747,7 +2732,7 @@ function initializeDashboardTiles(){
   const bar=document.createElement("div");bar.className="tile-controls";
   const grip=document.createElement("button");grip.type="button";grip.className="tile-grip";
   grip.draggable=false;
-  grip.innerHTML='⠿ <span>Ziehen</span>';
+  grip.textContent='⠿';
   const title=document.createElement("span");title.className="tile-collapse-title";title.textContent=s.title;
   grip.title="Kachel ziehen oder mit den Pfeiltasten verschieben";
   grip.setAttribute("aria-label",s.title+" verschieben, mit den Pfeiltasten oder durch Ziehen");
@@ -2755,14 +2740,10 @@ function initializeDashboardTiles(){
    const direction={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1}[e.key];
    if(direction&&!hblPointerDrag){e.preventDefault();hblMoveTile(s.id,direction);}
   });
-  const size=document.createElement("button");size.type="button";size.className="tile-tool tile-size";
-  size.innerHTML='↔ <span class="tile-size-label"></span>';
-  size.setAttribute("aria-label",s.title+" Breite ändern");
-  size.addEventListener("click",()=>hblCycleTileWidth(s.id));
   const fold=document.createElement("button");fold.type="button";fold.className="tile-tool tile-fold";
   fold.setAttribute("aria-label",s.title+" einklappen");
   fold.addEventListener("click",()=>hblSetTileFold(tile,!tile.classList.contains("tile-collapsed"),true));
-  bar.append(grip,title,size,fold);tile.prepend(bar);
+  bar.append(grip,title,fold);tile.prepend(bar);
   hblSetTileWidth(tile,s.span);hblSetTileFold(tile,false);
   board.appendChild(tile);hblInstallResize(tile,s.title);
   grip.addEventListener("pointerdown",e=>hblPointerDown(e,tile,grip,board));
@@ -2849,7 +2830,7 @@ function renderHome(){
       <section class="hero">
         <div class="hero-content">
           <div class="hero-intro">
-            <div class="hero-headline"><h1>Schul-Dashboard HBL</h1><span class="dashboard-version" title="Dashboard-Version vom 2. Dezember 2026">v10.4.1 Pre-Alpha<span class="dashboard-version-date"> · GitHub Pages</span></span></div>
+            <div class="hero-headline"><h1>Schul-Dashboard HBL</h1><span class="dashboard-version" title="Dashboard-Version vom 2. Dezember 2026">v10.4.2 Pre-Alpha<span class="dashboard-version-date"> · GitHub Pages</span></span></div>
             <p>Alles Wichtige für den Schulalltag an einem Ort.</p><div class="demo-alert">TESTVERSION · Nur Beispieldaten verwenden · Persönliches Konto mit Cloud-Synchronisierung</div>
             <div id="hblWorkControls" class="hbl-work-controls" role="group" aria-label="Arbeitszeit">
               <div class="hbl-work-actions" id="hblWorkSimple" hidden>
