@@ -1,3 +1,7 @@
+## v10.5.0 – 16.12.2026 · Codex
+
+Persönliches Notizbuch mit Schnellnotizen, A4-Seiten und freier Leinwand. Handschrift, Text, Papierauswahl und Vollbild. Lokale Sicherung mit gebündeltem Abgleich.
+
 ## v10.4.2 – 15.12.2026 · Codex
 
 Kompaktere Kachelköpfe mit Ziehgriff und Klappschalter. Die Breite wird über die untere rechte Ecke eingestellt. Geprüft mit 151 automatisierten Tests, zwei Release-Tests und Chrome mit Maus und Touch-Emulation.

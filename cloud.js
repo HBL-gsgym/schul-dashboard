@@ -110,7 +110,23 @@ async function cloudWrite(snapshot){
  lastError="";
  status(dirty?"Weitere Änderungen werden gespeichert …":"Cloud synchronisiert · Stand "+revision+" ✓",false,dirty?"pending":"synced");
 }
+let noteTimer;
+window.hblQueueNotes=function(){
+ if(!active||loggingOut||restoring)throw Error("Keine aktive Sitzung");
+ changeVersion++;
+ dirty=true;
+ rememberPending(prepDone);
+ status(paused?"Konflikt · Notizen lokal gesichert":"Notizen lokal gesichert",paused);
+ if(noteTimer)return;
+ const session=sessionVersion;
+ noteTimer=setTimeout(()=>{
+  noteTimer=null;
+  if(session===sessionVersion&&dirty&&!paused)void window.savePrepFile().catch(()=>{});
+ },4000);
+};
 window.savePrepFile=function(){
+ if(noteTimer)clearTimeout(noteTimer);
+ noteTimer=null;
  if(loggingOut)return Promise.reject(Error("Abmeldung läuft. Bitte kurz warten."));
  if(restoring)return Promise.resolve();
  if(!active)return Promise.reject(Error("Bitte zuerst anmelden."));
@@ -195,7 +211,7 @@ window.hblLogout=async function(){
   const {error}=await client.auth.signOut();
   if(error)throw error;
   access(false);
-  sessionVersion++;user=null;active=false;paused=false;revision=0;dirty=false;
+  if(noteTimer)clearTimeout(noteTimer);noteTimer=null;sessionVersion++;user=null;active=false;paused=false;revision=0;dirty=false;
   if(pushWarning)alert("Du bist abgemeldet. Die Push-Abmeldung konnte nicht vollständig bestätigt werden. Auf diesem Gerät können noch Mitteilungen erscheinen; deaktiviere sie bei Bedarf in den Browsereinstellungen.");
   location.reload();
   return true;
@@ -270,7 +286,7 @@ async function initializeAuth(){
   }
  };
  client.auth.onAuthStateChange((event,session)=>{
-  if(event==="SIGNED_OUT"){bootVersion++;sessionVersion++;user=null;active=false;access(false);controls();window.hblStartup?.finish("login");showModal(true);window.dispatchEvent(new Event("hbl-cloud-status"));}
+  if(event==="SIGNED_OUT"){bootVersion++;if(noteTimer)clearTimeout(noteTimer);noteTimer=null;sessionVersion++;user=null;active=false;access(false);controls();window.hblStartup?.finish("login");showModal(true);window.dispatchEvent(new Event("hbl-cloud-status"));}
   if(document.documentElement.dataset.startup!=="error"&&(event==="SIGNED_IN"||event==="PASSWORD_RECOVERY")&&session?.user&&session.user.id!==user?.id){
    setTimeout(()=>{if(document.documentElement.dataset.startup!=="error"&&session?.user&&session.user.id!==user?.id)void startSession(session);},0);
   }

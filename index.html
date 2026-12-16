@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="hbl-version" content="10.4.2">
-<title>Schul-Dashboard HBL · v10.4.2</title>
+<meta name="hbl-version" content="10.5.0">
+<title>Schul-Dashboard HBL · v10.5.0</title>
 <style>
 #hblStartup{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:24px;background:var(--start-bg,#f4f6f8);color:var(--start-ink,#18202a);text-align:center;font-family:system-ui,sans-serif}
 html[data-startup-world=organic]{--start-bg:#f5ecdf;--start-ink:#183c2b}
@@ -1433,13 +1433,15 @@ body.dark .hbl-slot-item.shared{background:#253247;color:#ecf2fa}
 <script src="./hbl-calendar-model.js?v=10.1.0"></script>
 <link rel="stylesheet" href="./hbl-work-time.css?v=10.3.1">
 <link rel="stylesheet" href="./hbl-grade-key.css?v=10.2.2">
+<link rel="stylesheet" href="./hbl-notes.css?v=10.5.0">
+<script defer src="./hbl-notes.js?v=10.5.0"></script>
 <script src="./hbl-grade-key.js?v=10.2.1"></script>
 <script src="./hbl-work-time.js?v=10.3.8"></script>
 <script src="./hbl-work-statistics.js?v=10.3.2"></script>
 <script src="./hbl-school.js?v=10.0.4"></script>
 <link rel="stylesheet" href="./hbl-school.css?v=10.0.3">
 <script src="./hbl-calendar.js?v=10.3.8"></script>
-<script defer src="./cloud.js?v=10.3.8"></script>
+<script defer src="./cloud.js?v=10.5.0"></script>
 <script defer src="./hbl-v55.js?v=10.3.0"></script>
 <script defer src="./hbl-v56.js?v=10.3.8"></script>
 <script defer src="./hbl-v57.js?v=10.3.9"></script>
@@ -1816,7 +1818,7 @@ function applyPrepData(data){
  restoreDashboardSettings(data);
  restoreDashboardTileLayout(data);
  window.hblRenderMusicLinks?.();
- window.HblGradeKey?.sync(data);
+ window.HblNotes?.sync();window.HblGradeKey?.sync(data);
  renderPreparationWeeks();
  renderTasks();
  renderParticipationOverview();
@@ -2430,6 +2432,7 @@ const HBL_TILE_SPECS=[
  {id:"stundenplan",core:true,selector:"main.grid > .timetablecard",title:"Wochenstundenplan",span:6},
  {id:"faecher",selector:"section.subjects",title:"Fächer",span:12},
  {id:"mitarbeit",core:true,selector:"section.participation-overview",title:"Kursverwaltung",span:12},
+ {id:"notizen",selector:"section.hbl-notes",title:"Notizbuch",span:4},
  {id:"notenschluessel",selector:"section.hbl-grade-key",title:"Notenschlüssel",span:4}
 ];
 let hblPointerDrag=null;
@@ -2818,7 +2821,7 @@ function renderHome(){
  if(hblActivateView('home')){
   document.title='Schul-Dashboard HBL';
   restoreDashboardSettings(prepDone);restoreDashboardTileLayout(prepDone);
-  window.HblGradeKey?.sync(prepDone);
+  window.HblNotes?.sync();window.HblGradeKey?.sync(prepDone);
   renderToday();renderPreparationWeeks();renderTimetable();renderTasks();renderSchoolCalendar();renderParticipationOverview();
   setBackdrop(readPreference('schoolBackdrop')||'astro',false);
   return;
@@ -2830,7 +2833,7 @@ function renderHome(){
       <section class="hero">
         <div class="hero-content">
           <div class="hero-intro">
-            <div class="hero-headline"><h1>Schul-Dashboard HBL</h1><span class="dashboard-version" title="Dashboard-Version vom 2. Dezember 2026">v10.4.2 Pre-Alpha<span class="dashboard-version-date"> · GitHub Pages</span></span></div>
+            <div class="hero-headline"><h1>Schul-Dashboard HBL</h1><span class="dashboard-version" title="Dashboard-Version vom 2. Dezember 2026">v10.5.0 Pre-Alpha<span class="dashboard-version-date"> · GitHub Pages</span></span></div>
             <p>Alles Wichtige für den Schulalltag an einem Ort.</p><div class="demo-alert">TESTVERSION · Nur Beispieldaten verwenden · Persönliches Konto mit Cloud-Synchronisierung</div>
             <div id="hblWorkControls" class="hbl-work-controls" role="group" aria-label="Arbeitszeit">
               <div class="hbl-work-actions" id="hblWorkSimple" hidden>
@@ -2892,6 +2895,12 @@ function renderHome(){
       </aside>
     </header>
 
+    <section class="card hbl-notes">
+      <h2>Notizbuch</h2>
+      <form data-quick><input aria-label="Schnellnotiz" placeholder="Schnellnotiz …" required maxlength="500"><button>+ Speichern</button></form>
+      <button type="button" data-book>Notizbuch öffnen</button>
+      <div data-recent></div>
+    </section>
     <section class="card hbl-grade-key" data-grade-key aria-labelledby="hblGradeKeyTitle">
       <h2 id="hblGradeKeyTitle">Notenschlüssel</h2>
       <div class="hbl-grade-key-fields">
@@ -3002,7 +3011,7 @@ function renderHome(){
 
   </div>`);
   initializeDashboardTiles();
-  window.HblGradeKey?.sync(prepDone);
+  window.HblNotes?.sync();window.HblGradeKey?.sync(prepDone);
   syncHeroClockPlacement();
   updateClock(); renderToday(); renderPreparationWeeks(); renderTimetable(); initTaskForm(); renderTasks(); renderSchoolCalendar(); renderParticipationOverview();
   setBackdrop(readPreference("schoolBackdrop")||"astro",false);

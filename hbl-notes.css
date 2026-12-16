@@ -1,0 +1,42 @@
+.hbl-notes form,#hblNotebook :is(header,footer,.nb-row),#hblNotebook [data-pages]{
+ display:flex;align-items:center;gap:6px;flex-wrap:wrap
+}
+.hbl-notes form{margin:8px 0}
+.hbl-notes input,#hblNotebook header input{flex:1 1 9rem;min-width:0}
+.hbl-notes :is(input,button:not(.tile-tool,.tile-grip,.tile-resize)),#hblNotebook :is(button,input,select){
+ font:inherit;font-size:14px;color:inherit;background:var(--panel2);border:1px solid var(--ws-line);border-radius:10px;padding:7px 10px;min-height:38px;max-width:100%;box-sizing:border-box
+}
+.hbl-notes [data-recent] button,#hblNotebook [data-list] button{
+ display:block;width:100%;text-align:left;margin-top:6px;overflow-wrap:anywhere
+}
+#hblNotebook{
+ width:min(1100px,96vw);height:92dvh;max-width:100vw;max-height:100dvh;
+ padding:0;margin:auto;box-sizing:border-box;background:var(--panel);color:var(--text);border:1px solid var(--ws-line);overflow:hidden
+}
+#hblNotebook[open],#hblNotebook [data-editor]{display:flex;flex-direction:column}
+#hblNotebook.full{width:100vw;height:100dvh;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#hblNotebook::backdrop{background:#10203680}
+#hblNotebook [hidden]{display:none!important}
+#hblNotebook :is(header,footer,[data-tools]){padding:6px 10px}
+#hblNotebook header{border-bottom:1px solid var(--ws-line)}
+#hblNotebook strong{flex:1}
+#hblNotebook small{display:block;font-size:12px;max-width:100%;overflow-wrap:anywhere}
+#hblNotebook [data-library]{padding:16px;overflow:auto}
+#hblNotebook [data-library] h2{margin:1rem 0 .6rem}
+#hblNotebook [data-editor]{flex:1;min-height:0}
+#hblNotebook canvas{flex:1;width:100%;min-height:0;height:0;touch-action:none;user-select:none;background:#8597a638;cursor:crosshair}
+#hblNotebook footer{justify-content:center}
+#hblNotebook input[type=color]{width:42px;padding:3px}
+#hblNotebook input[type=range]{width:85px}
+#hblNotebook label{display:flex;align-items:center;font-size:13px}
+#hblNotebook button:disabled{opacity:.5}
+#hblNotebook button:hover,.hbl-notes [data-recent] button:hover{border-color:var(--accent)}
+#hblNotebook [data-new],.hbl-notes [data-book]{background:var(--accent);color:white}
+@media(max-width:760px),(max-height:540px){
+ #hblNotebook :is(header,[data-tools],footer){flex-wrap:nowrap;overflow-x:auto;padding:4px;justify-content:start}
+ #hblNotebook :is(header,[data-tools],footer)>*{flex:none;white-space:nowrap}
+ #hblNotebook header input{width:120px}
+ #hblNotebook [data-close]{position:sticky;right:0;background:var(--panel)}
+ #hblNotebook header small{order:5}
+ #hblNotebook [data-pages]{flex-wrap:nowrap}
+}
