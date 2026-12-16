@@ -1,3 +1,7 @@
+## v10.5.1 – 16.12.2026 · Codex
+
+Nach verlorener Speicherbestätigung erkennt der nächste Abgleich identische Inhalte und bestätigt sie ohne erneutes Schreiben. Abweichende lokale Daten bleiben gesichert.
+
 ## v10.5.0 – 16.12.2026 · Codex
 
 Persönliches Notizbuch mit Schnellnotizen, A4-Seiten und freier Leinwand. Handschrift, Text, Papierauswahl und Vollbild. Lokale Sicherung mit gebündeltem Abgleich.

@@ -66,6 +66,24 @@ function clearPending(){
 function getPending(){
  try{return JSON.parse(localStorage.getItem(userKey())||"null");}catch(e){return null;}
 }
+// JSONB may reorder object keys. Array order and value types are significant.
+function sameJSON(a,b){
+ if(a===b)return true;
+ if(!a||!b||typeof a!=="object"||typeof b!=="object"||Array.isArray(a)!==Array.isArray(b))return false;
+ const keys=Object.keys(a);
+ return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&sameJSON(a[k],b[k]));
+}
+function acknowledgeMatchingSnapshot(remote,pending){
+ if(!pending||!active||loggingOut||!validDemoData(remote?.content))return false;
+ const next=Number(remote.revision);
+ if(!Number.isSafeInteger(next)||next<=revision||next<=pending.expectedRevision)return false;
+ if(!sameJSON(remote.content,pending.content)||!sameJSON(pending,getPending())||
+    !sameJSON(remote.content,JSON.parse(JSON.stringify(prepDone))))return false;
+ localStorage.removeItem(userKey());
+ revision=next;changeVersion++;paused=false;dirty=false;lastError="";pendingBackupFailed=false;
+ status("Cloud synchronisiert · Stand "+revision+" ✓",false,"synced");
+ return true;
+}
 async function loadRemote({force=false}={}){
  if(!client||!user)return;
  if(!force && (dirty||paused||getPending())){status("Ungesicherte lokale Änderungen – zuerst synchronisieren",true);return;}
@@ -80,6 +98,7 @@ async function loadRemote({force=false}={}){
  if(error)throw error;
  const content=data?.content||{};
  if(!validDemoData(content))throw Error("Ungültige Daten in der Cloud.");
+ if(force&&acknowledgeMatchingSnapshot(data,getPending()))return;
  if(force && (dirty||getPending()) && !confirm("Ungesicherte Änderungen auf diesem Gerät werden verworfen. Wirklich Cloud-Version laden?"))return;
  revision=Number(data?.revision||0);
  active=true;paused=false;dirty=false;clearPending();
@@ -315,6 +334,7 @@ async function initializeAuth(){
  document.addEventListener("visibilitychange",wake);
  setInterval(wake,90000);
 }
+let comparedConflict="";
 async function retryPending(){
   if(!user||retrying||loggingOut)return;
   retrying=true;
@@ -333,12 +353,21 @@ async function retryPending(){
    if(session!==sessionVersion||changes!==changeVersion)return;
    if(error)throw error;
    if(Number(data?.revision||0)!==Number(pending.expectedRevision)){
+    // Only fetch content for a new conflict, never on routine revision checks.
+    const key=[session,changes,data?.revision].join("/");
+    if(Number(data?.revision)>pending.expectedRevision&&key!==comparedConflict){
+     const remote=await client.from("hbl_dashboard_snapshots").select("content,revision").eq("user_id",user.id).maybeSingle();
+     if(session!==sessionVersion||changes!==changeVersion||loggingOut)return;
+     if(remote.error)throw remote.error;
+     if(acknowledgeMatchingSnapshot(remote.data,pending))return;
+     if(validDemoData(remote.data?.content)&&remote.data.revision===data.revision)comparedConflict=key;
+    }
     status("Konflikt: Cloud wurde geändert. Bitte lokale Daten als JSON exportieren, bevor du neu lädst.",true);return;
    }
    revision=Number(pending.expectedRevision);paused=false;active=true;
    queue=cloudWrite(pending.content);
    await queue;
-  }catch(e){status("Erneut speichern fehlgeschlagen: "+e.message,true);}
+  }catch(e){if(session===sessionVersion&&!loggingOut)status("Erneut speichern fehlgeschlagen: "+e.message,true);}
    }finally{retrying=false;}
 }
 async function resumeSync(){
