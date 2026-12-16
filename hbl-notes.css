@@ -66,8 +66,14 @@
 #hblNotebook .minutes-ink{width:100%}
 #hblNotebook .minutes-heading button{padding:0 10px;font-size:19px}
 @media(max-width:700px),(max-height:500px){
- #hblNotebook .minutes-tools{flex-wrap:nowrap;overflow-x:auto}
- #hblNotebook .minutes-tools button{flex:none}
+ #hblNotebook .minutes-tools:not(:empty){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #hblNotebook .minutes-tools button{font-size:13px;padding:4px 1px;min-width:0;overflow-wrap:anywhere}
+ #hblNotebook [data-kind=vote] .minutes-fields{grid-template-columns:1fr 1fr 1.4fr}
+ #hblNotebook [data-kind=vote] label{min-width:0;overflow-wrap:anywhere}
+ #hblNotebook [data-kind=vote] input{padding:6px}
+}
+@media(max-height:500px) and (min-width:700px){
+ #hblNotebook .minutes-tools:not(:empty){grid-template-columns:repeat(6,minmax(0,1fr))}
  #hblNotebook [data-minutes] article{margin:0 auto}
  #hblNotebook .minutes-bar b{font-size:12px}
 }

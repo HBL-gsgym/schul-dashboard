@@ -1,3 +1,7 @@
+## v10.6.1 – 16.12.2026 · Codex
+
+Protokolldruck mit gegliedertem Kopf und ohne leere Abschnitte. Aufgaben mit Zuständigkeit oder Frist bleiben sichtbar. Die optionale Zusammenfassung erscheint ab zwei Einträgen. Abstimmungen sind auf schmalen Displays direkt erreichbar und werden mit Ja, Nein und Enthaltungen gedruckt.
+
 ## v10.6.0 – 16.12.2026 · Codex
 
 Private Protokolle im Notizbuch mit einklappbarem Kopf, fortlaufendem Text, Handschrift und A4-Druck über den Browser. TOPs, Beschlüsse, Aufgaben und Abstimmungen lassen sich direkt im Dokument ergänzen.
