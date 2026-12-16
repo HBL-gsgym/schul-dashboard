@@ -12,11 +12,12 @@ book.innerHTML=`
 <section data-library>
 <h2>Neue Notiz</h2>
 <div class="nb-row"><button data-new="portrait">▯ A4 Hochformat</button><button data-new="landscape">▭ A4 Querformat</button><button data-new="free">∞ Endlose Leinwand</button></div>
-<h2>Meine Notizen</h2>
+<button data-new="minutes">+ Protokoll</button><h2>Meine Notizen</h2>
 <input type="search" placeholder="Titel, Text oder Ordner suchen" aria-label="Notizen suchen">
 <div data-list></div></section>
+<section data-minutes hidden></section>
 <section data-editor hidden>
-<div class="nb-row" data-tools>
+<div class="nb-row" data-tools><button data-return hidden>✓ Zum Protokoll</button>
 <select aria-label="Werkzeug" data-tool><option value="pen">Stift</option><option value="marker">Textmarker</option><option value="erase">Radierer</option><option value="text">Text</option><option value="pan">Verschieben</option></select>
 <input type="color" aria-label="Farbe" value="#213a62">
 <input type="range" aria-label="Strichstärke" min="1" max="10" value="3">
@@ -36,7 +37,7 @@ const notes=()=>prepDone.__notesV1||[];
 let owner,note,page=0,zoom=1,x=0,y=0,w,h,stroke,gesture,failed=false;
 const pointers=new Map(),history=[];
 const items=()=>note.pages[page];
-const size=()=>note.format==='free'?null:note.format==='portrait'?[794,1123]:[1123,794];
+const size=()=>note.minutes?[794,320]:note.format==='free'?null:note.format==='portrait'?[794,1123]:[1123,794];
 function list(){
  const recent=document.querySelector('.hbl-notes [data-recent]');
  recent?.replaceChildren();
@@ -45,21 +46,21 @@ function list(){
  if(!owner||document.documentElement.dataset.access!=='ready')return;
  const query=$('[type=search]').value.toLowerCase();
  const folders=new Set();
- const sorted=[...notes()].sort((a,b)=>b.time-a.time);
+ const sorted=[...notes()].reverse().sort((a,b)=>b.time-a.time);
  sorted.forEach((n,i)=>{
   if(n.folder)folders.add(n.folder);
   const b=document.createElement('button');
-  b.textContent=n.title||'Ohne Titel';
+  b.textContent=(n.minutes?'Protokoll · ':'')+(n.title||'Ohne Titel');
   b.onclick=()=>open(n);
   if(i<3&&recent){
    const link=b.cloneNode(true);
    link.onclick=b.onclick;
    recent.append(link);
   }
-  if(query&&!(n.title+' '+n.folder).toLowerCase().includes(query)&&
+  if(query&&!(n.title+' '+n.folder+' '+(n.minutes?JSON.stringify(n.minutes):'')).toLowerCase().includes(query)&&
    !n.pages.some(p=>p.some(a=>a.text?.toLowerCase().includes(query))))return;
   const detail=document.createElement('small');
-  detail.textContent=[n.folder,n.format==='free'?'∞ Leinwand':n.pages.length+' S. · A4',new Date(n.time).toLocaleDateString('de-DE')].filter(Boolean).join(' · ');
+  detail.textContent=[n.folder,n.minutes?(n.minutes.done?'Abgeschlossen':'Entwurf'):n.format==='free'?'∞ Leinwand':n.pages.length+' S. · A4',new Date(n.time).toLocaleDateString('de-DE')].filter(Boolean).join(' · ');
   b.append(detail);
   $('[data-list]').append(b);
  });
@@ -76,6 +77,7 @@ function save(){
 function create(format,text=''){
  if(!owner||owner!==account()||!serverReady)return;
  const n={id:crypto.randomUUID(),title:text.slice(0,60),folder:'',format,paper:'lines',pages:[[]]};
+ if(format==='minutes')window.HblMinutes.init(n);
  if(text)n.pages[0].push({text,x:36,y:64,color:'#213a62'});
  (prepDone.__notesV1??=[]).push(n);
  open(n);
@@ -87,13 +89,38 @@ function reset(){
 }
 function open(n){
  reset();note=n;page=0;
+ const host=$('[data-minutes]');
+ host.replaceChildren();host.hidden=!n?.minutes;
+ $('[data-return]').hidden=!n?.minutes;
+ title.disabled=folder.disabled=!!n?.minutes?.done;
  if(!book.open)book.showModal();
+ $('[data-return]').onclick=null;
  $('[data-library]').hidden=!!n;
- $('[data-editor]').hidden=!n;
+ $('[data-editor]').hidden=!n||!!n.minutes;
  for(const el of [title,folder,$('[data-back]')])el.hidden=!n;
  $('strong').hidden=!!n;
  if(!n){list();return;}
  title.value=n.title;folder.value=n.folder;
+ if(n.minutes){
+  const show=()=>open(n);
+  const ink=index=>{
+   const offset=host.scrollTop;
+   host.hidden=true;$('[data-editor]').hidden=false;
+   $('[data-paper]').value=n.paper;$('[data-pages]').hidden=true;
+   tool.value='pen';tool.onchange();
+   turn(index);
+   $('[data-return]').onclick=()=>{show();host.scrollTop=offset;};
+  };
+  window.HblMinutes.mount(host,n,save,ink,show,(index)=>{
+   const image=document.createElement('canvas');
+   image.width=794;image.height=320;
+   const c=image.getContext('2d');
+   c.lineCap=c.lineJoin='round';c.font='20px system-ui';
+   for(const a of n.pages[index])paint(a,c);
+   return image.toDataURL();
+  });
+  return;
+ }
  $('[data-paper]').value=n.paper;
  $('[data-pages]').hidden=!size();
  fit();
@@ -101,7 +128,8 @@ function open(n){
 function sync(){
  const id=account();
  if(owner!==id){
-  owner=id;$('dialog')?.close();book.close();note=null;reset();failed=false;
+  document.querySelector('#hblMinutesPrint')?.remove();
+  owner=id;$('[data-minutes]').replaceChildren();$('dialog')?.close();book.close();note=null;reset();failed=false;
   title.value=folder.value=$('[type=search]').value='';
   ctx.clearRect(0,0,canvas.width,canvas.height);
  }
@@ -113,6 +141,7 @@ function sync(){
  if(!failed)$('small').textContent=window.hblSyncState?.message||'';
  const tile=document.querySelector('.hbl-notes');
  if(!tile)return;
+ tile.querySelector('[data-protocol]').onclick=()=>create('minutes');
  tile.querySelector('[data-book]').onclick=()=>open(null);
  const form=tile.querySelector('form');
  if(form.dataset.owner!==String(id)){form.reset();form.dataset.owner=String(id);}
@@ -123,9 +152,9 @@ function sync(){
  };
  list();
 }
-book.onclose=()=>{if(book.open)return;note=null;reset();book.classList.remove('full');$('[data-full]').textContent='Vollbild';list();};
+book.onclose=()=>{if(book.open)return;$('[data-minutes]').replaceChildren();note=null;reset();book.classList.remove('full');$('[data-full]').textContent='Vollbild';list();};
 $('[data-close]').onclick=()=>book.close();
-$('[data-full]').onclick=()=>{const full=book.classList.toggle('full');$('[data-full]').textContent=full?'Fenster':'Vollbild';if(note)fit();};
+$('[data-full]').onclick=()=>{const full=book.classList.toggle('full');$('[data-full]').textContent=full?'Fenster':'Vollbild';if(note&&!$('[data-editor]').hidden)fit();};
 $('[data-back]').onclick=()=>open(null);
 $('[type=search]').oninput=list;
 book.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>create(b.dataset.new));
@@ -170,12 +199,12 @@ $('[data-minus]').onclick=()=>scale(.8);
 $('[data-plus]').onclick=()=>scale(1.25);
 new ResizeObserver(()=>{if(note&&book.open&&canvas.clientWidth)fit();}).observe(canvas);
 
-function lines(a){
+function lines(a,context=ctx){
  const result=[];
  for(const line of a.text.split('\n')){
   let part='';
   for(const ch of line){
-   if(ctx.measureText(part+ch).width>Math.max(20,(size()?.[0]??(a.x+710))-a.x-10)){
+   if(context.measureText(part+ch).width>Math.max(20,(size()?.[0]??(a.x+710))-a.x-10)){
     result.push(part);part='';
    }
    part+=ch;
@@ -184,10 +213,10 @@ function lines(a){
  }
  return result;
 }
-function paint(a){
+function paint(a,ctx){
  if(a.text){
   ctx.fillStyle=a.color;
-  lines(a).forEach((line,i)=>ctx.fillText(line,a.x,a.y+i*32));
+  lines(a,ctx).forEach((line,i)=>ctx.fillText(line,a.x,a.y+i*32));
   return;
  }
  ctx.strokeStyle=a.color;ctx.lineWidth=a.width;
@@ -226,7 +255,7 @@ function draw(){
   ctx.stroke();
  }
  ctx.lineCap=ctx.lineJoin='round';ctx.font='20px system-ui';
- items().forEach(paint);if(stroke)paint(stroke);
+ items().forEach(a=>paint(a,ctx));if(stroke)paint(stroke,ctx);
  ctx.restore();
  $('[data-fit]').textContent=Math.round(zoom*100)+' %';
  $('output').textContent=(page+1)+' / '+note.pages.length;

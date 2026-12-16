@@ -1,3 +1,7 @@
+## v10.6.0 – 16.12.2026 · Codex
+
+Private Protokolle im Notizbuch mit einklappbarem Kopf, fortlaufendem Text, Handschrift und A4-Druck über den Browser. TOPs, Beschlüsse, Aufgaben und Abstimmungen lassen sich direkt im Dokument ergänzen.
+
 ## v10.5.1 – 16.12.2026 · Codex
 
 Nach verlorener Speicherbestätigung erkennt der nächste Abgleich identische Inhalte und bestätigt sie ohne erneutes Schreiben. Abweichende lokale Daten bleiben gesichert.

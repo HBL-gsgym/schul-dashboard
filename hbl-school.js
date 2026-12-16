@@ -229,7 +229,10 @@
    overview=data;adminData=administration;render();
   }catch(error){if(stillCurrent())element.append(node('p',error.message));}
  }
- window.HblSchool={mount(admin){
+ let personalSchool=null;
+ window.HblSchool={
+ currentName(){return personalSchool?.id===window.hblCloudUser?.()?.id?personalSchool?.name:'';},
+ mount(admin){
   epoch++;overview=null;adminData=null;screen=admin?'admin':'self';view='overview';
   hblSetView('school','<main id="hblSchoolPage"></main>');host=document.getElementById('hblSchoolPage');render();void load();
  },async accountAccess(){
@@ -238,10 +241,11 @@
  }};
  async function sessionChanged(){
   const account=window.hblCloudUser?.()?.id;
-  if(!account){epoch++;overview=null;adminData=null;render();return;}
+  if(!account){personalSchool=null;epoch++;overview=null;adminData=null;render();return;}
   if(document.documentElement.dataset.access!=='ready')return;
   const data=await window.HblSchool.accountAccess();
   if(account!==window.hblCloudUser?.()?.id||!data?.available)return;
+  personalSchool={id:account,name:data.membership==='active'?data.school?.name:''};
   if(data.membership==='invited'){try{await call('accept_existing_invitation');}catch(_){}}
   if(host?.isConnected)void load();
   if(data.onboarding&&new URLSearchParams(location.search).size===0&&!document.getElementById('hblProfileOverlay')?.matches(':not([hidden])')){

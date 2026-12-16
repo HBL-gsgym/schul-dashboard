@@ -301,6 +301,13 @@
   host.append(legend);
  }
  window.HblCalendar={
+  ongoingMeeting(){
+   if(!available||owner!==window.hblCloudUser?.()?.id)return;
+   const today=M.berlinToday(),now=Date.now();
+   const matches=M.occurrences(events,today,today,rules).filter(e=>!e.allDay&&e.workActivity==='conference'&&
+    M.berlinInstant(e.start,e.startTime)<=now&&now<M.berlinInstant(e.end,e.endTime));
+   if(matches.length===1)return {title:matches[0].title,place:matches[0].place};
+  },
   workOccurrences(first,last){
    return owner===window.hblCloudUser?.()?.id?M.workOccurrences(events,first,last,rules):[];
   },

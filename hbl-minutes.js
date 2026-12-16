@@ -1,0 +1,200 @@
+(()=>{
+'use strict';
+const kinds={text:'Text',topic:'TOP',decision:'Beschluss',task:'Aufgabe',vote:'Abstimmung',ink:'Handschrift'};
+const meta={school:'Schule',date:'Datum',start:'Beginn',end:'Ende',place:'Ort',author:'Protokollführung',people:'Teilnehmende'};
+const fields={task:{who:'Verantwortlich',due:'Frist'},vote:{yes:'Ja',no:'Nein',abstain:'Enthaltungen'}};
+const clock=()=>new Date().toLocaleTimeString('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit'});
+const day=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'});
+const block=kind=>({kind,text:''});
+function init(n){
+ const event=window.HblCalendar?.ongoingMeeting?.();
+ n.title=event?.title||'';
+ n.minutes={school:window.HblSchool?.currentName?.()||'',date:day(),start:clock(),end:'',
+  author:window.hblCurrentUsername||'',place:event?.place||'',people:'',done:false,blocks:[block('text')]};
+}
+function node(tag,text){
+ const el=document.createElement(tag);
+ if(text!=null)el.textContent=text;
+ return el;
+}
+function button(text,action){
+ const el=node('button',text);
+ el.type='button';el.onclick=action;return el;
+}
+function heading(b,i,m){
+ return b.kind==='topic'?'TOP '+m.blocks.slice(0,i+1).filter(t=>t.kind==='topic').length:kinds[b.kind];
+}
+function grow(field){
+ field.style.height='auto';
+ field.style.height=(field.scrollHeight+4)+'px';
+}
+let resize;
+function mount(host,n,save,ink,show,preview){
+ resize?.disconnect();
+ let lastWidth=0;
+ resize=new ResizeObserver(()=>{
+  if(!host.clientWidth||lastWidth===host.clientWidth)return;
+  lastWidth=host.clientWidth;
+  host.querySelectorAll('[data-kind] textarea').forEach(grow);
+ });
+ resize.observe(host);
+ const m=n.minutes;
+ const bar=node('div'),sheet=node('article'),tools=node('div');
+ bar.className='minutes-bar';tools.className='minutes-tools';
+ host.append(bar,sheet);
+ const status=node('b',m.done?'Abgeschlossen':'Entwurf');
+ bar.append(status,button('Drucken / PDF',()=>printMinutes(n,preview)),button(m.done?'Bearbeiten':'Abschließen',()=>{
+  if(!m.done){
+   if(!n.title.trim()){document.querySelector('#hblNotebook [data-title]').focus();status.textContent='Bitte Titel eintragen';return;}
+   if(!m.end&&m.date===day())m.end=clock();
+  }
+  m.done=!m.done;save();show();
+ }));
+ const details=node('details'),head=node('div');
+ details.open=!m.done;
+ head.className='minutes-fields';
+ details.append(node('summary','Protokollkopf · '+(m.date?m.date.split('-').reverse().join('.'):'Datum wählen')),head);
+ const summary=node('label','Beschlüsse und Aufgaben im Ausdruck zusammenfassen');
+ const toggle=node('input');toggle.type='checkbox';toggle.checked=!!m.summary;
+ toggle.disabled=m.done;toggle.onchange=()=>{m.summary=toggle.checked;save();};
+ summary.prepend(toggle);details.append(summary);
+ sheet.append(details,tools);
+ function field(obj,key,label){
+  const wrap=node('label',label);
+  const el=node(key==='people'?'textarea':'input');
+  if(key!=='people'){
+   el.type=['date','due'].includes(key)?'date':['start','end'].includes(key)?'time':
+    ['yes','no','abstain'].includes(key)?'number':'text';
+   if(el.type==='number'){el.min='0';el.step='1';}
+  }
+  el.value=obj[key]??'';el.readOnly=m.done;
+  el.oninput=()=>{
+   if(!el.validity.valid)return;
+   obj[key]=el.value;
+   if(key==='date')details.firstChild.textContent='Protokollkopf · '+el.value.split('-').reverse().join('.');
+   save();
+  };
+  wrap.append(el);return wrap;
+ }
+ for(const [key,label] of Object.entries(meta))head.append(field(m,key,label));
+ const sections=node('div');sheet.append(sections);
+ let active=m.blocks.at(-1),cursor=null;
+ function insert(kind){
+  const i=m.blocks.indexOf(active);
+  const b=block(kind),added=[b];
+  if(kind==='ink'){b.page=n.pages.length;n.pages.push([]);}
+  if(cursor&&cursor.selectionStart<active.text.length){
+   // Split at the caret without dropping selected text.
+   const rest=active.text.slice(cursor.selectionStart);
+   active.text=active.text.slice(0,cursor.selectionStart);
+   added.push({...block('text'),text:rest});
+  }else if(kind!=='text'&&m.blocks[i+1]?.kind!=='text')added.push(block('text'));
+  const replace=active.kind==='text'&&!active.text&&kind!=='text';
+  const at=replace?i:i+1;
+  m.blocks.splice(at,replace?1:0,...added);
+  active=b;cursor=null;save();render();
+  const target=sections.children[at];
+  target.scrollIntoView({block:'nearest'});
+  if(kind==='ink')ink(b.page);
+  else target.querySelector('textarea').focus();
+ }
+ if(!m.done)for(const kind of ['topic','decision','task','vote','ink','text']){
+  const add=button('+ '+kinds[kind],()=>insert(kind));
+  add.dataset.insert=kind;tools.append(add);
+ }
+ function render(){
+  sections.replaceChildren();
+  m.blocks.forEach((b,i)=>{
+   const part=node('section'),top=node('div');
+   part.dataset.kind=b.kind;
+   top.className='minutes-heading';
+   top.append(node('b',heading(b,i,m)));
+   if(!m.done&&m.blocks.length>1){
+    const remove=button('×',()=>{
+     if(!confirm('Diesen Abschnitt entfernen?'))return;
+     if(b.kind==='ink'){
+      n.pages.splice(b.page,1);
+      for(const other of m.blocks)if(other.page>b.page)other.page--;
+     }
+     m.blocks.splice(i,1);active=m.blocks[Math.max(0,i-1)];cursor=null;save();render();
+    });
+    remove.setAttribute('aria-label',heading(b,i,m)+' entfernen');top.append(remove);
+   }
+   part.append(top);sections.append(part);
+   part.addEventListener('focusin',e=>{active=b;cursor=e.target.matches('textarea')?e.target:null;});
+   if(b.kind==='ink'){
+    const img=node('img');img.src=preview(b.page);img.alt='Handschriftlicher Abschnitt';
+    if(m.done)part.append(img);
+    else{
+     const edit=button('',()=>ink(b.page));edit.className='minutes-ink';
+     edit.append(img,node('span','Mit Stift bearbeiten'));part.append(edit);
+    }
+   }else{
+    const text=node('textarea');
+    text.placeholder=b.kind==='text'?'Hier schreiben …':kinds[b.kind]+' eintragen …';
+    text.setAttribute('aria-label',heading(b,i,m));text.value=b.text;text.readOnly=m.done;
+    const selectText=()=>{active=b;cursor=text;};
+    text.onfocus=text.onselect=text.onclick=selectText;
+    text.oninput=()=>{selectText();b.text=text.value;grow(text);save();};
+    part.append(text);grow(text);
+    if(fields[b.kind]){
+     const row=node('div');row.className='minutes-fields';
+     for(const [key,label] of Object.entries(fields[b.kind]))row.append(field(b,key,label));
+     part.append(row);
+    }
+   }
+  });
+ }
+ render();
+}
+function labelled(obj,labels){
+ return Object.entries(labels).filter(([k])=>obj[k]!==''&&obj[k]!=null).map(([k,label])=>{
+  const v=String(obj[k]);
+  return label+' '+(['date','due'].includes(k)?v.split('-').reverse().join('.'):v);
+ }).join('   ·   ');
+}
+function printMinutes(n,preview){
+ const m=n.minutes;
+ document.querySelector('#hblMinutesPrint')?.remove();
+ const frame=node('iframe');frame.id='hblMinutesPrint';frame.title='Druckansicht';
+ frame.style.cssText='position:fixed;left:-200vw;top:0;width:210mm;height:297mm;border:0';
+ document.body.append(frame);
+ const doc=frame.contentDocument;
+ doc.documentElement.lang='de';doc.title=n.title||'Protokoll';
+ doc.head.append(node('style',`
+ @page{size:A4;margin:18mm}
+ body{font:11pt/1.5 system-ui;color:#172e42;margin:0;overflow-wrap:anywhere}
+ h1,h2,h3{break-after:avoid;margin:1em 0 .25em;line-height:1.2}
+ h2{border-top:1pt solid #708396;padding-top:6pt;font-size:14pt}
+ h3{font-size:11pt;color:#24504b}
+ p{white-space:pre-wrap;margin:0 0 8pt;orphans:2;widows:2}
+ img{width:100%;break-inside:avoid}
+ small{font-size:10pt;letter-spacing:.04em}
+ `));
+ doc.body.append(node('small',[m.school,'PROTOKOLL',m.done?'':'ENTWURF'].filter(Boolean).join(' · ')),
+  node('h1',n.title||'Ohne Titel'),node('p',labelled({...m,school:''},meta)));
+ m.blocks.forEach((b,i)=>{
+  if(b.kind==='ink'){
+   const pic=node('img');pic.alt='Handschrift';pic.src=preview(b.page);doc.body.append(pic);
+  }else{
+   if(b.kind!=='text')doc.body.append(node(b.kind==='topic'?'h2':'h3',heading(b,i,m)));
+   if(b.text)doc.body.append(node('p',b.text));
+   if(fields[b.kind])doc.body.append(node('p',labelled(b,fields[b.kind])));
+  }
+ });
+ if(m.summary){
+  for(const kind of ['decision','task']){
+   const entries=m.blocks.filter(b=>b.kind===kind&&b.text.trim());
+   if(!entries.length)continue;
+   doc.body.append(node('h2',kind==='decision'?'Beschlüsse':'Aufgaben'));
+   for(const b of entries)doc.body.append(node('p',[b.text,kind==='task'?labelled(b,fields.task):''].filter(Boolean).join(' · ')));
+  }
+ }
+ const win=frame.contentWindow;
+ win.onafterprint=()=>frame.remove();
+ Promise.all([...doc.images].map(img=>img.decode())).then(()=>{
+  if(frame.isConnected)win.print();
+ }).catch(()=>{frame.remove();alert('Handschrift konnte nicht geladen werden. Bitte erneut versuchen.');});
+}
+window.HblMinutes={init,mount};
+})();

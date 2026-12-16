@@ -40,3 +40,34 @@
  #hblNotebook header small{order:5}
  #hblNotebook [data-pages]{flex-wrap:nowrap}
 }
+
+#hblNotebook [data-minutes]{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;background:#8597a612}
+#hblNotebook [data-minutes] article{max-width:794px;margin:12px auto;padding:clamp(10px,3vw,34px);background:var(--ws-panel,var(--panel));border:1px solid var(--ws-line);box-sizing:border-box}
+#hblNotebook .minutes-bar,#hblNotebook .minutes-tools,#hblNotebook .minutes-heading{
+ display:flex;align-items:center;gap:6px;flex-wrap:wrap
+}
+#hblNotebook .minutes-bar{padding:6px 12px;background:var(--panel)}
+#hblNotebook .minutes-bar b,#hblNotebook .minutes-heading b{margin-right:auto;font-size:14px}
+#hblNotebook .minutes-tools{position:sticky;top:0;z-index:2;background:var(--panel);padding:6px 0;border-bottom:1px solid var(--ws-line)}
+#hblNotebook .minutes-tools:empty{display:none}
+#hblNotebook [data-minutes] summary{font-weight:bold;cursor:pointer;padding:6px 0}
+#hblNotebook .minutes-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:8px 0}
+#hblNotebook .minutes-fields label{display:grid;min-width:0;gap:4px;font-size:13px}
+#hblNotebook details .minutes-fields label:last-child{grid-column:1/-1}
+#hblNotebook .minutes-fields input,#hblNotebook [data-minutes] textarea{width:100%;min-width:0;box-sizing:border-box}
+#hblNotebook [data-minutes] textarea{font:16px/1.6 system-ui;color:inherit;background:transparent;border:1px solid var(--ws-line);padding:8px;resize:vertical;border-radius:6px}
+#hblNotebook [data-kind]{padding:6px 0;scroll-margin-top:105px}
+#hblNotebook [data-kind]:not([data-kind=text]){padding-left:12px;border-left:3px solid var(--accent);margin-top:8px}
+#hblNotebook [data-kind=decision]{background:#56a88816}
+#hblNotebook [data-kind=task]{background:#edbd481a}
+#hblNotebook [data-kind] textarea{min-height:50px;resize:none}
+#hblNotebook [data-kind=text]:first-child textarea{min-height:160px}
+#hblNotebook [data-kind] img{width:100%;display:block;background:#fffef9}
+#hblNotebook .minutes-ink{width:100%}
+#hblNotebook .minutes-heading button{padding:0 10px;font-size:19px}
+@media(max-width:700px),(max-height:500px){
+ #hblNotebook .minutes-tools{flex-wrap:nowrap;overflow-x:auto}
+ #hblNotebook .minutes-tools button{flex:none}
+ #hblNotebook [data-minutes] article{margin:0 auto}
+ #hblNotebook .minutes-bar b{font-size:12px}
+}
