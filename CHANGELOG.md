@@ -1,3 +1,7 @@
+## v10.8.2 – 17.12.2026 · Codex
+
+Vektorlogo für App und Ladebildschirm. Dashboard, Kurse und Aufgaben greifen die Formen des Logos auf.
+
 ## v10.8.1 – 17.12.2026 · Codex
 
 Einheitliche SVG-Symbole in der Desktop-Navigation, der mobilen Schnellleiste, dem schwebenden Menü und der Sync-Anzeige.

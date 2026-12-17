@@ -1,10 +1,10 @@
 // One local, stroke-based icon set for all HBL navigation surfaces.
 (()=>{
  const paths={
-  home:'M2 11 12 2.5 22 11 M4.5 9v11a1 1 0 0 0 1 1H10v-7h4v7h4.5a1 1 0 0 0 1-1V9',
+  home:'M2 2h9v9H2zM13 2h9v9h-9zM2 13h9v9H2zM13 13h9v9h-9z',
   unterricht:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0 M12 6.5V12l4 2.5',
-  aufgaben:'M9 5h12M9 12h12M9 19h12M2 5l1.5 1.5L6 3.5M2 12l1.5 1.5L6 10.5M2 19l1.5 1.5L6 17.5',
-  mitarbeit:'M12 7.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M2 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1 M16 4.3a3.5 3.5 0 0 1 0 6.5M18 14.3a5 5 0 0 1 4 5V20',
+  aufgaben:'M1.5 6l4 4 5-7M1.5 16l4 4 5-7M14 7h8M14 17h8',
+  mitarbeit:'M0 9 12 3 24 9 12 15Z M5 14 12 17 19 14V18Q12 23 5 18Z M21 12h1.5v6H21Z',
   stundenplan:'M4 3.5h16a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 19V5A1.5 1.5 0 0 1 4 3.5Z M3 9h18M9 4v16M15 4v16M3 14.7h6M15 14.7h6',
   kalender:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z M7.5 2v5M16.5 2v5M3 10h18M8 14h.1M12 14h.1M16 14h.1M8 17.5h.1M12 17.5h.1',
   chat:'M21.5 11c0 4.6-4.1 8-9.5 8a12 12 0 0 1-3.5-.5L3 21l1.4-5C3.2 14.6 2.5 13 2.5 11c0-4.5 4-8 9.5-8s9.5 3.5 9.5 8Z M8 11h.1M12 11h.1M16 11h.1',
@@ -26,6 +26,10 @@
   for(const [name,value] of Object.entries({viewBox:'0 0 24 24',width:20,height:20,fill:'none',stroke:'currentColor',
    'stroke-width':key==='grip'?3.4:1.9,'stroke-linecap':'round','stroke-linejoin':'round',
    'aria-hidden':'true',focusable:'false','data-nav-icon':key}))svg.setAttribute(name,value);
+  if(key==='home'||key==='mitarbeit'){
+   svg.setAttribute('fill','currentColor');
+   svg.setAttribute('stroke','none');
+  }
   path.setAttribute('d',paths[key]);svg.append(path);return svg;
  };
 })();

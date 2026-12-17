@@ -386,3 +386,13 @@ html[data-dock=top]{--fold-angle:90deg}
 html[data-dock=bottom]{--fold-angle:-90deg}
 html[data-dock=right]{--fold-angle:180deg}
 #workspaceNav [aria-expanded=false] [data-nav-icon=fold]{transform:rotate(calc(var(--fold-angle,0deg) + 180deg))}
+/* Brand accents leave the icon and label contrast intact. */
+[data-action=home]{--hbl-mark:#a89aff}
+[data-action=mitarbeit],[data-tile-link=mitarbeit]{--hbl-mark:#3dcf9d}
+[data-action=aufgaben],[data-tile-link=aufgaben]{--hbl-mark:#ffbf26}
+[data-action=kalender],#hblMobileNav button:has([data-nav-icon=kalender]){--hbl-mark:#56afff}
+html[data-platform=desktop] #workspaceNav button[aria-current],
+#hblMobileNav [data-tile-link]:active,
+#hblMobileNav[data-nav-mode=calendar] button:has([data-nav-icon=kalender]){
+ box-shadow:inset 0 -3px var(--hbl-mark,var(--accent));
+}
