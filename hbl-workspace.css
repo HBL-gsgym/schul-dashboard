@@ -442,3 +442,51 @@ html[data-platform=desktop] #workspaceNav button[aria-current],
  #hblWorkDetails{flex:1}
  #hblWorkDetails button{flex:1}
 }
+
+/* Text actions only. Grid cells, chart points, tools and navigation keep their own geometry. */
+html[data-world] body{
+ --action-height:38px;
+ --action-ink:#fff;
+ --action-danger:#a32133;
+}
+html[data-world] body.dark{--action-ink:#10223a;--action-danger:#ffabb2}
+@media(any-pointer:coarse){
+ html[data-world] body{--action-height:44px}
+}
+html[data-world] body :is(
+ button.taskadd,button.hbl-plan-manage,button.hbl-plan-primary,button.part-button,
+ button.course-person-edit,button.hbl-link-delete,button.hbl-admin-delete,
+ button.hbl-chat-push-primary,button.music-save,
+ :is(.taskformactions,.prepactions,.hbl-links-actions,.nb-actions,.hbl-plan-manager-actions,
+ .hbl-v56-form-actions,.hbl-cloud-actions,.hbl-chat-group-buttons,.hbl-push-actions,
+ .personal-calendar-actions,.personal-calendar-toolbar,.seat-pdf-actions,.grade-actions,
+ .course-roster-import-actions,.hbl-work-entries,.hbl-work-secondary) button,
+ #hblSchoolPage button,.mein-hbl button[type=submit],dialog button.primary,dialog button.danger
+){
+ box-sizing:border-box;min-height:var(--action-height);max-width:100%;
+ padding:6px 12px;border-radius:var(--ws-control-radius);
+ font:700 13px/1.3 var(--ws-font);overflow-wrap:anywhere;
+ cursor:pointer;touch-action:manipulation;
+ &:disabled{cursor:not-allowed;opacity:.6}
+ &:focus-visible{outline:2px solid var(--ws-action);outline-offset:2px}
+ @media(hover:hover){
+  &:enabled:hover:not(:focus-visible){outline:1px solid currentColor;outline-offset:-3px}
+ }
+}
+html[data-world] body :is(.taskadd,.taskformactions button:first-child,.hbl-plan-primary,.part-button.primary,
+ .hbl-v56-form-actions .primary,.hbl-chat-push-primary,.nb-actions button:not(.danger),
+ .music-save,dialog button.primary,.mein-hbl button[type=submit]):not(.danger){
+ background:var(--ws-action);color:var(--action-ink);border:1px solid var(--ws-action);
+}
+html[data-world] body :is(.taskformactions button:not(:first-child),.hbl-links-actions button,.hbl-plan-manage,.course-person-edit,
+ .personal-calendar-toolbar button,.hbl-work-secondary button,.part-button:not(.primary,.part-ma-entered,.part-ma-update)):not(.danger){
+ background:var(--ws-soft);color:var(--ws-ink);border:1px solid var(--ws-line);
+}
+html[data-world] body :is(button.danger,button.hbl-link-delete,button.hbl-admin-delete){
+ color:var(--action-danger);background:color-mix(in srgb,var(--action-danger) 8%,var(--ws-panel));
+ border:1px solid color-mix(in srgb,var(--action-danger) 45%,var(--ws-panel));
+}
+html[data-world] body :is(#hblSchoolPage button[aria-current],.hbl-links-actions button[aria-expanded=true],
+ .personal-calendar-toolbar button[aria-pressed=true]){
+ box-shadow:inset 0 0 0 2px var(--ws-action);
+}
