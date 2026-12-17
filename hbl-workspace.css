@@ -418,3 +418,27 @@ html[data-platform=desktop] #workspaceNav button[aria-current],
 }
 #dashboardBoard .searchbar .tile-heading{padding-inline-start:2.2em}
 #dashboardBoard .searchbar .tile-symbol{inset-inline-start:.6em;color:inherit;background:none}
+
+/* Hero: group time controls by available space, including side docks. */
+.wrapper header .hero .hero-intro{min-width:0;container-type:inline-size}
+.wrapper header .hero .hero-headline{align-items:center;gap:4px 12px}
+.wrapper header .hero #hblGreeting{margin:0;line-height:1.15;overflow-wrap:anywhere;font-size:clamp(21px,3vw,31px)}
+.wrapper header .hero .demo-alert{margin:6px 0 0;padding:4px 8px;line-height:1.35}
+.wrapper header .hero .dashboard-creator{margin-top:5px}
+#hblWorkControls{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:9px 0 0}
+#hblWorkControls .hbl-work-actions{gap:5px;max-width:100%;margin:0}
+#hblWorkControls button{border-radius:9px}
+#hblWorkControls #hblWorkStatus{flex-basis:100%}
+.wrapper header .hero .clockbox .time{font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+@media(min-width:1100px) and (min-height:601px){
+ .wrapper > header > .hero > .clockbox .time{font-size:26px;font-weight:750}
+}
+@container (max-width:650px){
+ #hblWorkStarts:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+ #hblWorkStarts button{padding-inline:3px;overflow-wrap:anywhere}
+}
+@container (max-width:465px){
+ #hblWorkStarts:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #hblWorkDetails{flex:1}
+ #hblWorkDetails button{flex:1}
+}

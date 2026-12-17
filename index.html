@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="hbl-version" content="10.8.3">
-<title>Schul-Dashboard HBL · v10.8.3</title>
+<meta name="hbl-version" content="10.8.4">
+<title>Schul-Dashboard HBL · v10.8.4</title>
 <style>
 #hblStartup{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:24px;background:var(--start-bg,#f4f6f8);color:var(--start-ink,#18202a);text-align:center;font-family:system-ui,sans-serif}
 html[data-startup-world=organic]{--start-bg:#f5ecdf;--start-ink:#183c2b}
@@ -1452,7 +1452,7 @@ body.dark .hbl-slot-item.shared{background:#253247;color:#ecf2fa}
 <script defer src="./hbl-v59.js?v=6.0.7"></script>
 <script defer src="./hbl-pwa-update.js?v=8.1.0"></script>
 <script defer src="./hbl-quickbar.js?v=10.8.2"></script>
-<style>#dashboardBoard>.dashboard-tile[hidden],#hblMobileNav button[hidden]{display:none!important}.mein-hbl fieldset{min-width:0;border:1px solid var(--line);border-radius:8px}.mein-hbl fieldset label{display:flex;align-items:center;min-height:40px}.mein-hbl{box-sizing:border-box;width:min(28rem,94vw);max-height:85dvh;overflow:auto;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.2rem}.mein-hbl::backdrop{background:#10182077}.mein-hbl header{display:flex;align-items:center;justify-content:space-between}.mein-hbl section:not([hidden]),.mein-hbl label{display:grid;gap:.5rem}.mein-hbl button,.mein-hbl select{min-height:44px;padding:.5rem .8rem;border:1px solid var(--line);border-radius:8px;color:inherit;background:var(--panel2);font:inherit}.mein-hbl button:disabled{opacity:.6}.mein-hbl footer{border-top:1px solid var(--line);padding-top:.75rem}.mein-hbl a{color:var(--accent)}</style><style>#hblAppRoot{display:contents}</style><link rel="stylesheet" href="./hbl-workspace.css?v=10.8.3"><script defer src="./hbl-workspace.js?v=10.8.2"></script><script defer src="./hbl-sync-indicator.js?v=10.8.2"></script><style>
+<style>#dashboardBoard>.dashboard-tile[hidden],#hblMobileNav button[hidden]{display:none!important}.mein-hbl fieldset{min-width:0;border:1px solid var(--line);border-radius:8px}.mein-hbl fieldset label{display:flex;align-items:center;min-height:40px}.mein-hbl{box-sizing:border-box;width:min(28rem,94vw);max-height:85dvh;overflow:auto;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.2rem}.mein-hbl::backdrop{background:#10182077}.mein-hbl header{display:flex;align-items:center;justify-content:space-between}.mein-hbl section:not([hidden]),.mein-hbl label{display:grid;gap:.5rem}.mein-hbl button,.mein-hbl select{min-height:44px;padding:.5rem .8rem;border:1px solid var(--line);border-radius:8px;color:inherit;background:var(--panel2);font:inherit}.mein-hbl button:disabled{opacity:.6}.mein-hbl footer{border-top:1px solid var(--line);padding-top:.75rem}.mein-hbl a{color:var(--accent)}</style><style>#hblAppRoot{display:contents}</style><link rel="stylesheet" href="./hbl-workspace.css?v=10.8.4"><script defer src="./hbl-workspace.js?v=10.8.2"></script><script defer src="./hbl-sync-indicator.js?v=10.8.2"></script><style>
 html:not([data-access=ready]) body > :not(#hblStartup):not(#hblCloudModal):not(#hblProfileOverlay):not(#hblUpdateNotice):not(script):not(style){display:none!important}
 html:not([data-access=ready]) #hblCloudClose{display:none}
 html:not([data-access=ready]) body{padding:0!important}
@@ -1549,6 +1549,14 @@ function weekInfo(date){
 function updateClock(){
   if(!document.getElementById("time"))return;
   const now=new Date();
+  const greeting=document.getElementById("hblGreeting");
+  if(greeting){
+    const hour=now.getHours();
+    const salutation=hour<5||hour>=18?"Guten Abend":hour<11?"Guten Morgen":"Guten Tag";
+    const name=window.hblCurrentUsername?.trim();
+    const message=salutation+(name&&!name.includes("@")?", "+name:"")+"!";
+    if(greeting.textContent!==message)greeting.textContent=message;
+  }
   const info=weekInfo(now);
   const compact=window.matchMedia("(max-width:710px)").matches;
   const t=now.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
@@ -2837,8 +2845,8 @@ function renderHome(){
       <section class="hero">
         <div class="hero-content">
           <div class="hero-intro">
-            <div class="hero-headline"><h1>Schul-Dashboard HBL</h1><span class="dashboard-version" title="Dashboard-Version vom 17. Dezember 2026">v10.8.3 Pre-Alpha<span class="dashboard-version-date"> · GitHub Pages</span></span></div>
-            <p>Alles Wichtige für den Schulalltag an einem Ort.</p><div class="demo-alert">TESTVERSION · Nur Beispieldaten verwenden · Persönliches Konto mit Cloud-Synchronisierung</div>
+            <div class="hero-headline"><h1 id="hblGreeting">Schul-Dashboard HBL</h1><span class="dashboard-version" title="Dashboard-Version vom 17. Dezember 2026">v10.8.4 Pre-Alpha<span class="dashboard-version-date"> · GitHub Pages</span></span></div>
+            <div class="demo-alert">TESTVERSION · Nur Beispieldaten verwenden · Persönliches Konto mit Cloud-Synchronisierung</div>
             <div id="hblWorkControls" class="hbl-work-controls" role="group" aria-label="Arbeitszeit">
               <div class="hbl-work-actions" id="hblWorkSimple" hidden>
                 <button type="button" id="hblWorkSimpleToggle" role="switch" aria-checked="false" disabled>Ich arbeite <span aria-hidden="true">Aus</span></button>

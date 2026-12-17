@@ -1,3 +1,7 @@
+## v10.8.4 – 17.12.2026 · Codex
+
+Persönliche Begrüßung nach Tageszeit, ruhigere Uhranzeige und kompakte Arbeitszeitsteuerung im Hero.
+
 ## v10.8.3 – 17.12.2026 · Codex
 
 Kompakte Kachelköpfe mit farblich gruppierten Vektorsymbolen, auch im minimierten Zustand.
