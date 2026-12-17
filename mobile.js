@@ -8,7 +8,7 @@
   function createButton(icon,label,callback){
     const button=document.createElement('button');
     button.type='button';button.setAttribute('aria-label',label);
-    const pict=document.createElement('span');pict.className='hbl-mobile-icon';pict.textContent=icon;
+    const pict=document.createElement('span');pict.className='hbl-mobile-icon';pict.append(window.hblNavIcon(icon));
     const text=document.createElement('span');text.textContent=label;
     button.append(pict,text);button.addEventListener('click',callback);
     return button;
@@ -39,15 +39,15 @@
       return;
     }
     if(secondaryPage){
-      nav.append(createButton('⌂','Dashboard',()=>window.hblNavigate('./')),createButton('▧','Kalender',()=>window.hblNavigate('?kalender')),createButton('⚙','Mein HBL',()=>window.openMeinHbl()));
+      nav.append(createButton('home','Dashboard',()=>window.hblNavigate('./')),createButton('kalender','Kalender',()=>window.hblNavigate('?kalender')),createButton('settings','Mein HBL',()=>window.openMeinHbl()));
       nav.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';
     }else if(onCourse){
       const link=document.createElement('a');link.href='./';
-      const icon=document.createElement('span');icon.className='hbl-mobile-icon';icon.textContent='⌂';
+      const icon=document.createElement('span');icon.className='hbl-mobile-icon';icon.append(window.hblNavIcon('home'));
       const txt=document.createElement('span');txt.textContent='Start';link.append(icon,txt);nav.appendChild(link);
-      nav.appendChild(createButton('▦','Kurse',()=>jumpTo(document.querySelector('.part-tabs'))));
-      nav.appendChild(createButton('✎','Bewerten',()=>jumpTo(document.getElementById('participationTableHost'))));
-      nav.appendChild(createButton('⇧','Import',()=>{
+      nav.appendChild(createButton('mitarbeit','Kurse',()=>jumpTo(document.querySelector('.part-tabs'))));
+      nav.appendChild(createButton('rate','Bewerten',()=>jumpTo(document.getElementById('participationTableHost'))));
+      nav.appendChild(createButton('import','Import',()=>{
         if(typeof toggleParticipationRoster==='function')toggleParticipationRoster(true);
         jumpTo(document.getElementById('participationRoster'));
       }));
@@ -58,9 +58,9 @@
         table.parentNode.insertBefore(hint,table);
       }
     }else if(onWorkspace){
-      const link=document.createElement('a');link.href='./';link.textContent='⌂ Start';nav.appendChild(link);
-      nav.appendChild(createButton('▦','Kurse',()=>jumpTo(document.querySelector('.hbl-course-picker'))));
-      for(const [icon,label,view] of [['▣','Übersicht','kurs'],['✎','Mitarbeit','mitarbeit'],['★','Noten','noten']]){
+      const link=document.createElement('a');link.href='./';const icon=document.createElement('span');icon.className='hbl-mobile-icon';icon.append(window.hblNavIcon('home'));link.append(icon,'Start');nav.appendChild(link);
+      nav.appendChild(createButton('mitarbeit','Kurse',()=>jumpTo(document.querySelector('.hbl-course-picker'))));
+      for(const [icon,label,view] of [['overview','Übersicht','kurs'],['rate','Mitarbeit','mitarbeit'],['grades','Noten','noten']]){
         nav.appendChild(createButton(icon,label,()=>{
           const id=document.getElementById('hblCourseTabs')?.dataset.courseId;
           if(id)window.hblNavigate?.('?'+view+'='+encodeURIComponent(id));
@@ -70,7 +70,7 @@
     }else if(onDashboard){
       // Frühere Kachel-Schnellzugriffe bleiben erhalten. Konto und Chat sind
       // unabhängig von ausgeblendeten Kacheln immer über die Leiste erreichbar.
-      const items=[['⌂','Heute','unterricht'],['☑','Aufgaben','aufgaben'],['▦','Kurse','mitarbeit'],['▦','Plan','stundenplan']];
+      const items=[['unterricht','Heute','unterricht'],['aufgaben','Aufgaben','aufgaben'],['mitarbeit','Kurse','mitarbeit'],['stundenplan','Plan','stundenplan']];
       for(const [icon,label,id] of items){
         const shortcut=createButton(icon,label,()=>{
           const tile=document.querySelector('.dashboard-tile[data-tile="'+id+'"]');
@@ -80,7 +80,7 @@
         });
         shortcut.dataset.tileLink=id;nav.appendChild(shortcut);
       }
-      const chatButton=createButton('💬','Chat',()=>{
+      const chatButton=createButton('chat','Chat',()=>{
         const original=document.getElementById('hblChatToggle');
         if(original&&!original.hidden){original.click();return;}
         if(!window.hblCloudUser?.())document.getElementById('hblCloudLogin')?.click();
@@ -89,14 +89,14 @@
       chatButton.id='hblMobileChat';
       const unread=document.createElement('span');unread.className='hbl-mobile-chat-badge';unread.hidden=true;
       chatButton.appendChild(unread);nav.appendChild(chatButton);
-      const accountButton=createButton('👤','Anmelden',()=>{
+      const accountButton=createButton('account','Anmelden',()=>{
         if(!window.hblCloudUser?.()){document.getElementById('hblCloudLogin')?.click();return;}
         window.openMeinHbl?.();
         document.querySelector('dialog.mein-hbl [data-account]')?.click();
       });
       accountButton.id='hblMobileAccount';nav.appendChild(accountButton);
-      nav.appendChild(createButton('▧','Kalender',()=>window.hblNavigate('?kalender')));
-      nav.appendChild(createButton('⚙','Mein HBL',()=>window.openMeinHbl()));
+      nav.appendChild(createButton('kalender','Kalender',()=>window.hblNavigate('?kalender')));
+      nav.appendChild(createButton('settings','Mein HBL',()=>window.openMeinHbl()));
       function syncAccount(){
         const user=window.hblCloudUser?.();
         const name=user?String(window.hblCurrentUsername||user.email?.split('@')[0]||'Konto').trim():'Anmelden';

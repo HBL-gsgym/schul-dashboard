@@ -1,3 +1,7 @@
+## v10.8.1 – 17.12.2026 · Codex
+
+Einheitliche SVG-Symbole in der Desktop-Navigation, der mobilen Schnellleiste, dem schwebenden Menü und der Sync-Anzeige.
+
 ## v10.8.0 – 17.12.2026 · Codex
 
 Notizen und Protokolle werden separat geladen und gespeichert. Lokale Entwürfe bleiben bei Verbindungsabbrüchen erhalten. Bei parallelen Bearbeitungen entsteht eine Konfliktkopie. Nach dem Update ältere App-Versionen vor dem Weiterschreiben aktualisieren.

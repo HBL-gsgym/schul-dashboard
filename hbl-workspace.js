@@ -36,9 +36,9 @@
  const nav=document.createElement("nav");
  nav.id="workspaceNav";nav.setAttribute("aria-label","Hauptnavigation");
  const items=[
-  ["home","⌂","Dashboard"],["unterricht","◷","Heute"],["aufgaben","☑","Aufgaben"],
-  ["mitarbeit","▦","Kurse"],["stundenplan","▤","Stundenplan"],["kalender","▧","Kalender"],
-  ["chat","✉","Chat"],["account","◎","Konto"],["settings","⚙","Einstellungen"],["fold","⇄","Menü"]
+  ["home","Dashboard"],["unterricht","Heute"],["aufgaben","Aufgaben"],
+  ["mitarbeit","Kurse"],["stundenplan","Stundenplan"],["kalender","Kalender"],
+  ["chat","Chat"],["account","Konto"],["settings","Einstellungen"],["fold","Menü"]
  ];
  function active(key){
   for(const button of nav.children){
@@ -47,10 +47,10 @@
   }
  }
  function route(){active(new URLSearchParams(location.search).has("kalender")?"kalender":/[?&](kurs|mitarbeit|noten)=/.test(location.search)?"mitarbeit":"home");}
- for(const [key,icon,label] of items){
+ for(const [key,label] of items){
   const button=document.createElement("button");button.type="button";button.title=label;
   button.dataset.action=key;button.setAttribute("aria-label",label);
-  const glyph=document.createElement("span");glyph.textContent=icon;glyph.setAttribute("aria-hidden","true");
+  const glyph=document.createElement("span");glyph.append(window.hblNavIcon(key));glyph.setAttribute("aria-hidden","true");
   const text=document.createElement("span");text.className="workspace-label";text.textContent=label;
   button.append(glyph,text);nav.append(button);
   button.onclick=()=>{

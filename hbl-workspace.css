@@ -375,3 +375,14 @@ html[data-world] #hblMobileNav #hblSyncNotice{grid-column:1/-1;display:flex;min-
   column-gap:14px;row-gap:6px;border-inline-start:1px solid var(--line)!important;
  }
 }
+
+/* Consistent optical size without changing the controls' hit areas. */
+#hblMobileNav #hblSyncNotice{flex-direction:row;gap:6px}
+svg[data-nav-icon]{display:block;flex:none;margin:auto;pointer-events:none;color:inherit}
+#hblMobileNav svg[data-nav-icon]{width:21px;height:21px}
+#hblQChat svg[data-nav-icon],#hblSyncNotice svg[data-nav-icon]{width:18px;height:18px}
+#workspaceNav [data-nav-icon=fold]{transform:rotate(var(--fold-angle,0deg))}
+html[data-dock=top]{--fold-angle:90deg}
+html[data-dock=bottom]{--fold-angle:-90deg}
+html[data-dock=right]{--fold-angle:180deg}
+#workspaceNav [aria-expanded=false] [data-nav-icon=fold]{transform:rotate(calc(var(--fold-angle,0deg) + 180deg))}

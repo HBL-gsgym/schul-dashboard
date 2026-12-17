@@ -25,7 +25,11 @@ function openChat(){const button=get("hblChatToggle");if(button&&!button.hidden)
 function mount(){
  if(get("hblQuickbar"))return;
  box=document.createElement("aside");box.id="hblQuickbar";box.className="hbl-quickbar";box.setAttribute("aria-label","HBL-Schnellleiste");
- box.innerHTML='<div class="hbl-q-head"><button id="hblQGrip" type="button" aria-label="Schnellzugriff verschieben" title="Ziehen · Pfeiltasten: verschieben · Doppelklick: Position zurücksetzen">⠿</button></div><div class="hbl-q-links"><button id="hblQChat" type="button" title="Kollegium-Chat"><span aria-hidden="true">💬</span><span>Chat</span><span id="hblQCount" class="hbl-q-badge" hidden></span></button><button id="hblQCalendar" type="button" title="Kalender" aria-label="Kalender">▧</button><button id="hblQSettings" type="button" aria-label="Einstellungen und Konto" title="Einstellungen · Konto">⚙</button></div>';
+ box.innerHTML='<div class="hbl-q-head"><button id="hblQGrip" type="button" aria-label="Schnellzugriff verschieben" title="Ziehen · Pfeiltasten: verschieben · Doppelklick: Position zurücksetzen"></button></div><div class="hbl-q-links"><button id="hblQChat" type="button" title="Kollegium-Chat"><span aria-hidden="true"></span><span>Chat</span><span id="hblQCount" class="hbl-q-badge" hidden></span></button><button id="hblQCalendar" type="button" title="Kalender" aria-label="Kalender"></button><button id="hblQSettings" type="button" aria-label="Einstellungen und Konto" title="Einstellungen · Konto"></button></div>';
+ for(const [id,key] of [['Grip','grip'],['Calendar','kalender'],['Settings','settings'],['Chat','chat']]){
+  const target=box.querySelector('#hblQ'+id+(id==='Chat'?' span:first-child':''));
+  target.append(window.hblNavIcon(key));
+ }
  document.body.append(box);handle=get("hblQGrip");
  get("hblQCalendar").onclick=()=>window.hblNavigate("?kalender");
  get("hblQChat").onclick=openChat;get("hblQSettings").onclick=()=>window.openMeinHbl?.();
