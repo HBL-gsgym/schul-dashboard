@@ -29,7 +29,7 @@ function grow(field){
  field.style.height=(field.scrollHeight+4)+'px';
 }
 let resize;
-function mount(host,n,save,ink,show,preview){
+function mount(host,n,save,ink,show,preview,dock=()=>{}){
  resize?.disconnect();
  let lastWidth=0;
  resize=new ResizeObserver(()=>{
@@ -51,9 +51,13 @@ function mount(host,n,save,ink,show,preview){
   m.done=!m.done;save();show();
  }));
  const details=node('details'),head=node('div');
- details.open=!m.done;
+ details.open=false;
  head.className='minutes-fields';
- details.append(node('summary','Protokollkopf · '+(m.date?m.date.split('-').reverse().join('.'):'Datum wählen')),head);
+ const caption=node('summary');
+ function updateCaption(){
+  caption.textContent=['Protokollkopf',m.date?m.date.split('-').reverse().join('.'):'Datum wählen',[m.start,m.end].filter(Boolean).join(' – '),m.place,m.author].filter(Boolean).join(' · ');
+ }
+ updateCaption();details.append(caption,head);
  const summary=node('label','Zusammenfassung ab zwei Einträgen (Beschlüsse, Aufgaben, Abstimmungen)');
  const toggle=node('input');toggle.type='checkbox';toggle.checked=!!m.summary;
  toggle.disabled=m.done;toggle.onchange=()=>{m.summary=toggle.checked;save();};
@@ -71,7 +75,7 @@ function mount(host,n,save,ink,show,preview){
   el.oninput=el.onchange=()=>{
    if(!el.validity.valid||obj[key]===el.value)return;
    obj[key]=el.value;
-   if(key==='date')details.firstChild.textContent='Protokollkopf · '+el.value.split('-').reverse().join('.');
+   if(obj===m)updateCaption();
    save();
   };
   wrap.append(el);return wrap;
@@ -95,15 +99,22 @@ function mount(host,n,save,ink,show,preview){
   active=b;cursor=null;save();render();
   const target=sections.children[at];
   target.scrollIntoView({block:'nearest'});
-  if(kind==='ink')ink(b.page);
+  if(kind==='ink')ink(b.page,target);
   else target.querySelector('textarea').focus();
  }
+ const toggleTools=button('＋ Einfügen',()=>{
+  const visible=tools.classList.toggle('expanded');
+  toggleTools.setAttribute('aria-expanded',String(visible));
+  toggleTools.textContent=visible?'× Schließen':'＋ Einfügen';
+ });
+ toggleTools.className='minutes-toggle';toggleTools.setAttribute('aria-expanded','false');
+ if(!m.done)tools.append(toggleTools);
  if(!m.done)for(const kind of ['topic','decision','task','vote','ink','text']){
-  const add=button('+ '+kinds[kind],()=>insert(kind));
+  const add=button('+ '+kinds[kind],()=>{if(tools.classList.contains('expanded'))toggleTools.click();insert(kind);});
   add.dataset.insert=kind;tools.append(add);
  }
  function render(){
-  sections.replaceChildren();
+  dock();sections.replaceChildren();
   m.blocks.forEach((b,i)=>{
    const part=node('section'),top=node('div');
    part.dataset.kind=b.kind;
@@ -126,7 +137,7 @@ function mount(host,n,save,ink,show,preview){
     const img=node('img');img.src=preview(b.page);img.alt='Handschriftlicher Abschnitt';
     if(m.done)part.append(img);
     else{
-     const edit=button('',()=>ink(b.page));edit.className='minutes-ink';
+     const edit=button('',()=>ink(b.page,part));edit.className='minutes-ink';
      edit.append(img,node('span','Mit Stift bearbeiten'));part.append(edit);
     }
    }else{
@@ -146,6 +157,34 @@ function mount(host,n,save,ink,show,preview){
      const row=node('div');row.className='minutes-fields';
      for(const [key,label] of Object.entries(fields[b.kind]))row.append(field(b,key,label));
      part.append(row);
+     if(b.kind==='vote'){
+      const total=node('output');
+      const inputs=[...row.querySelectorAll('input')];
+      const count=()=>{
+       const valid=inputs.every(input=>input.validity.valid);
+       const votes=inputs.reduce((sum,input)=>sum+Number(input.value),0);
+       total.textContent=valid?(votes===1?'1 Stimme':votes+' Stimmen'):'Bitte nur ganze Zahlen ab 0 eintragen.';
+      };
+      for(const input of inputs){
+       const label=input.parentElement;
+       const name=label.firstChild.textContent;
+       input.setAttribute('aria-label',name);
+       input.addEventListener('input',count);input.addEventListener('change',count);
+       if(m.done)continue;
+       const controls=node('div');controls.className='vote-controls';
+       const adjust=delta=>{
+        const current=input.valueAsNumber||0;
+        input.value=String(Math.max(0,Math.floor(current)+delta));
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+       };
+       const minus=button('−',()=>adjust(-1)),plus=button('+',()=>adjust(1));
+       minus.setAttribute('aria-label',name+' verringern');plus.setAttribute('aria-label',name+' erhöhen');
+       label.replaceWith(controls);
+       const caption=node('span',name);
+       controls.append(caption,minus,input,plus);
+      }
+      count();part.append(total);
+     }
     }
    }
   });

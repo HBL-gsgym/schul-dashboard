@@ -31,7 +31,7 @@
 #hblNotebook label{display:flex;align-items:center;font-size:13px}
 #hblNotebook button:disabled{opacity:.5}
 #hblNotebook button:hover,.hbl-notes [data-recent] button:hover{border-color:var(--accent)}
-#hblNotebook [data-new],.hbl-notes [data-book]{background:var(--accent);color:white}
+#hblNotebook [data-new],.hbl-notes .nb-actions button{background:var(--accent);color:white}
 @media(max-width:760px),(max-height:540px){
  #hblNotebook :is(header,[data-tools],footer){flex-wrap:nowrap;overflow-x:auto;padding:4px;justify-content:start}
  #hblNotebook :is(header,[data-tools],footer)>*{flex:none;white-space:nowrap}
@@ -66,7 +66,7 @@
 #hblNotebook .minutes-ink{width:100%}
 #hblNotebook .minutes-heading button{padding:0 10px;font-size:19px}
 @media(max-width:700px),(max-height:500px){
- #hblNotebook .minutes-tools:not(:empty){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #hblNotebook .minutes-tools.expanded{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
  #hblNotebook .minutes-tools button{font-size:13px;padding:4px 1px;min-width:0;overflow-wrap:anywhere}
  #hblNotebook [data-kind=vote] .minutes-fields{grid-template-columns:1fr 1fr 1.4fr}
  #hblNotebook [data-kind=vote] label{min-width:0;overflow-wrap:anywhere}
@@ -76,4 +76,42 @@
  #hblNotebook .minutes-tools:not(:empty){grid-template-columns:repeat(6,minmax(0,1fr))}
  #hblNotebook [data-minutes] article{margin:0 auto}
  #hblNotebook .minutes-bar b{font-size:12px}
+}
+.hbl-notes .nb-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr));gap:6px}
+.hbl-notes [data-recent] small{display:block;font-weight:400;margin-top:3px}
+.hbl-notes [data-formats]:not([hidden]){display:flex;flex-wrap:wrap;gap:4px;padding-top:6px}
+.hbl-notes [data-book]{margin-top:8px;width:100%}
+#hblNotebook .nb-document{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start}
+#hblNotebook .nb-document summary{list-style:none;padding:14px 10px;cursor:pointer}
+#hblNotebook .nb-document details[open]{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+#hblNotebook .nb-document:has(details[open])>button{grid-column:1/-1}
+#hblNotebook [data-colors]{display:flex;gap:5px}
+#hblNotebook [data-colors] button{min-height:28px;width:28px;padding:0;border-radius:50%;border:2px solid var(--ws-line)}
+#hblNotebook [data-undo],#hblNotebook [data-redo]{font-size:20px;line-height:1}
+#hblNotebook [data-minutes] summary{font-size:14px;overflow-wrap:anywhere}
+#hblNotebook [data-kind=vote] .minutes-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+#hblNotebook .vote-controls{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;gap:2px}
+#hblNotebook .vote-controls span{grid-column:1/-1;text-align:center;font-size:13px}
+#hblNotebook .vote-controls button{font-size:19px;padding:2px}
+#hblNotebook .vote-controls input{text-align:center;padding:2px;appearance:textfield}
+#hblNotebook .vote-controls input::-webkit-inner-spin-button{appearance:none}
+#hblNotebook [data-kind=vote] output{display:block;text-align:right;font-size:14px;font-weight:bold}
+#hblNotebook .minutes-toggle{display:none}
+#hblNotebook [data-kind=ink] [data-editor]{height:clamp(280px,54dvh,520px);border:1px solid var(--ws-line);border-radius:10px;overflow:hidden}
+#hblNotebook [data-kind=ink] [data-tools]{flex-wrap:nowrap;overflow-x:auto}
+#hblNotebook [data-kind=ink] [data-tools]>*{flex:none}
+#hblNotebook.full header [data-folder]{display:none}
+#hblNotebook.full header small[role=status]{display:block;max-width:22ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hblNotebook [data-return]{position:sticky;left:0;background:var(--panel);z-index:1}
+#hblNotebook [data-kind=ink] [data-tools] [data-colors]{gap:3px}
+@media(max-width:610px){
+ #hblNotebook [data-kind=vote] .minutes-fields{grid-template-columns:1fr}
+ #hblNotebook .vote-controls{grid-template-columns:minmax(0,1fr) 42px 54px 42px}
+ #hblNotebook .vote-controls span{grid-column:auto;text-align:left;overflow-wrap:anywhere}
+ #hblNotebook [data-return]{position:sticky;left:0;background:var(--panel);z-index:1}
+ #hblNotebook .minutes-toggle{display:block;grid-column:1/-1;background:var(--accent);color:white}
+ #hblNotebook .minutes-tools:not(.expanded) [data-insert]{display:none}
+ #hblNotebook .minutes-tools:not(.expanded){justify-content:end}
+ #hblNotebook [data-library]{padding:10px}
+ #hblNotebook [data-library] :is(select,input){margin:3px 0}
 }

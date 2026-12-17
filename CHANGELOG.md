@@ -1,3 +1,7 @@
+## v10.7.0 – 16.12.2026 · Codex
+
+Notizbuch mit direkter Auswahl, Favoriten, Dokumentaktionen und Filtern. Kompakter Protokollkopf, Stimmenzähler, mobiles Einfügen, Stiftfarben und Wiederholen.
+
 ## v10.6.1 – 16.12.2026 · Codex
 
 Protokolldruck mit gegliedertem Kopf und ohne leere Abschnitte. Aufgaben mit Zuständigkeit oder Frist bleiben sichtbar. Die optionale Zusammenfassung erscheint ab zwei Einträgen. Abstimmungen sind auf schmalen Displays direkt erreichbar und werden mit Ja, Nein und Enthaltungen gedruckt.
