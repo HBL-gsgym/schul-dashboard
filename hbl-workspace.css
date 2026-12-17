@@ -396,3 +396,25 @@ html[data-platform=desktop] #workspaceNav button[aria-current],
 #hblMobileNav[data-nav-mode=calendar] button:has([data-nav-icon=kalender]){
  box-shadow:inset 0 -3px var(--hbl-mark,var(--accent));
 }
+
+/* Tile headings share the navigation motifs without changing control hit areas. */
+#dashboardBoard > .dashboard-tile{--tile-accent:#7152b7}
+#dashboardBoard > :is([data-tile=mitarbeit],[data-tile=faecher],[data-tile=notenschluessel]){--tile-accent:#11835e}
+#dashboardBoard > :is([data-tile=unterricht],[data-tile=kalender],[data-tile=stundenplan]){--tile-accent:#2469ce}
+#dashboardBoard > :is([data-tile=aufgaben],[data-tile^=vorbereitung-]){--tile-accent:#ad6900}
+#dashboardBoard :is(.tile-heading,.tile-collapse-title){
+ position:relative;min-width:0;overflow-wrap:anywhere;padding-inline-start:1.55em;
+}
+#dashboardBoard h2.tile-heading{margin-block:0;line-height:1.25}
+#dashboardBoard :is(.todayhead,.section-title,.hbl-plan-heading,.card-title,.schoolyear-heading):has(.tile-heading){
+ margin-block:0 6px;gap:6px;flex-wrap:wrap;
+}
+#dashboardBoard > h2.tile-heading,#dashboardBoard .dashboard-tile > h2.tile-heading{margin-bottom:6px}
+#dashboardBoard .tile-symbol{
+ position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%);
+ width:1.25em;height:1.25em;box-sizing:border-box;padding:.12em;border-radius:30%;
+ color:color-mix(in srgb,var(--tile-accent) 72%,var(--text));
+ background:color-mix(in srgb,var(--tile-accent) 12%,transparent);
+}
+#dashboardBoard .searchbar .tile-heading{padding-inline-start:2.2em}
+#dashboardBoard .searchbar .tile-symbol{inset-inline-start:.6em;color:inherit;background:none}

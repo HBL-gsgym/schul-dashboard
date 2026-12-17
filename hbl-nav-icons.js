@@ -1,6 +1,13 @@
 // One local, stroke-based icon set for all HBL navigation surfaces.
 (()=>{
  const paths={
+  preparation:'M4 20V4h16v16zM8 2v4M16 2v4M4 9h16M8 14l3 3 5-5',
+  nextWeek:'M4 20V4h16v16zM8 2v4M16 2v4M4 9h16M9 14.5h6M13 12l2.5 2.5L13 17',
+  search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',
+  links:'M10 6l2-2a5.66 5.66 0 0 1 8 8l-3 3M14 18l-2 2a5.66 5.66 0 0 1-8-8l3-3M8 16l8-8',
+  subjects:'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
+  notebook:'M5 2h15v20H5zM3 7h4M3 12h4M3 17h4M11 7h5M11 11h4',
+  scale:'M4 3h16v18H4zM4 9h16M10 9v12M4 15h16',
   home:'M2 2h9v9H2zM13 2h9v9h-9zM2 13h9v9H2zM13 13h9v9h-9z',
   unterricht:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0 M12 6.5V12l4 2.5',
   aufgaben:'M1.5 6l4 4 5-7M1.5 16l4 4 5-7M14 7h8M14 17h8',
@@ -32,4 +39,26 @@
   }
   path.setAttribute('d',paths[key]);svg.append(path);return svg;
  };
+const hblTileSymbols={
+ unterricht:'unterricht',aufgaben:'aufgaben','vorbereitung-diese':'preparation',
+ 'vorbereitung-naechste':'nextWeek',kalender:'kalender',suche:'search',links:'links',
+ stundenplan:'stundenplan',faecher:'subjects',mitarbeit:'mitarbeit',notizen:'notebook',notenschluessel:'scale'
+};
+window.hblDecorateTiles=board=>{
+ for(const tile of board.querySelectorAll(':scope > .dashboard-tile')){
+  const id=tile.dataset.tile;
+  const title=tile.querySelector('.tile-collapse-title');
+  const heading=tile.querySelector(id==='kalender'?'.schoolyear-title':id==='suche'?'.searchbar button':'h2');
+  if(heading && !heading.classList.contains("tile-heading") && hblTileSymbols[id]){
+   const symbol=window.hblNavIcon(hblTileSymbols[id]);
+   symbol.classList.add('tile-symbol');
+   heading.classList.add('tile-heading');
+   heading.prepend(symbol);
+   title.prepend(symbol.cloneNode(true));
+  }
+
+ }
+};
+const board=document.getElementById('dashboardBoard');
+if(board)window.hblDecorateTiles(board);
 })();

@@ -1,3 +1,7 @@
+## v10.8.3 – 17.12.2026 · Codex
+
+Kompakte Kachelköpfe mit farblich gruppierten Vektorsymbolen, auch im minimierten Zustand.
+
 ## v10.8.2 – 17.12.2026 · Codex
 
 Vektorlogo für App und Ladebildschirm. Dashboard, Kurse und Aufgaben greifen die Formen des Logos auf.
