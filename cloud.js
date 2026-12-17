@@ -47,17 +47,31 @@ function controls(){
 function rememberPending(snapshot){
  try{localStorage.setItem(userKey(),JSON.stringify({content:snapshot,expectedRevision:revision,at:Date.now()}));pendingBackupFailed=false;}catch(e){pendingBackupFailed=true;status("Lokale Sicherung fehlgeschlagen – App offen lassen und Daten exportieren!",true);throw e;}
 }
-function downloadLocalBackup(){
+async function downloadLocalBackup(){
  try{
   const pending=getPending();
   const content=pendingBackupFailed?prepDone:(pending?pending.content:prepDone);
   if(!validDemoData(content))throw Error("Lokale Sicherung ist ungültig.");
-  const blob=new Blob([JSON.stringify(content,null,2)],{type:"application/json"});
+  const session=sessionVersion;
+  const full={...content};
+  if(window.HblDocuments){
+   try{
+    const docs=await window.HblDocuments.backup();
+    if(full.__notesV1)full.__legacyNotesBackup=full.__notesV1;
+    full.__notesV1=docs;
+   }catch{
+    if(session!==sessionVersion)return;
+    full.__partialDocumentBackup=await window.HblDocuments.localBackup();
+   }
+   if(session!==sessionVersion)return;
+  }
+  const blob=new Blob([JSON.stringify(full,null,2)],{type:"application/json"});
   const url=window.URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download="HBL-Lokale-Sicherung-"+new Date().toISOString().slice(0,10)+".json";
   document.body.appendChild(a);
   try{a.click();}finally{a.remove();setTimeout(()=>window.URL.revokeObjectURL(url),2000);}
-  status("Download der vollständigen lokalen Sicherung gestartet");
+  if(full.__partialDocumentBackup)alert("Teilsicherung: Nur lokal verfügbare Dokumente enthalten. Für alle Dokumente bitte online erneut sichern.");
+  else status("Download der vollständigen lokalen Sicherung gestartet");
  }catch(e){status("Sicherung fehlgeschlagen: "+e.message,true);}
 }
 function clearPending(){
@@ -73,6 +87,7 @@ function sameJSON(a,b){
  const keys=Object.keys(a);
  return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&sameJSON(a[k],b[k]));
 }
+window.hblDocumentEqual=sameJSON;
 function acknowledgeMatchingSnapshot(remote,pending){
  if(!pending||!active||loggingOut||!validDemoData(remote?.content))return false;
  const next=Number(remote.revision);
@@ -129,23 +144,7 @@ async function cloudWrite(snapshot){
  lastError="";
  status(dirty?"Weitere Änderungen werden gespeichert …":"Cloud synchronisiert · Stand "+revision+" ✓",false,dirty?"pending":"synced");
 }
-let noteTimer;
-window.hblQueueNotes=function(){
- if(!active||loggingOut||restoring)throw Error("Keine aktive Sitzung");
- changeVersion++;
- dirty=true;
- rememberPending(prepDone);
- status(paused?"Konflikt · Notizen lokal gesichert":"Notizen lokal gesichert",paused);
- if(noteTimer)return;
- const session=sessionVersion;
- noteTimer=setTimeout(()=>{
-  noteTimer=null;
-  if(session===sessionVersion&&dirty&&!paused)void window.savePrepFile().catch(()=>{});
- },4000);
-};
 window.savePrepFile=function(){
- if(noteTimer)clearTimeout(noteTimer);
- noteTimer=null;
  if(loggingOut)return Promise.reject(Error("Abmeldung läuft. Bitte kurz warten."));
  if(restoring)return Promise.resolve();
  if(!active)return Promise.reject(Error("Bitte zuerst anmelden."));
@@ -200,6 +199,11 @@ async function startSession(session){
   const pending=getPending();
   if(pending){
    if(!validDemoData(pending.content)||!Number.isFinite(pending.expectedRevision))throw Error("Lokale Sicherung ist ungültig. Bitte nicht überschreiben.");
+   if(Object.hasOwn(pending.content,'__notesV1')&&window.HblDocuments){
+    await window.HblDocuments.stageLegacy(user.id,pending.content.__notesV1);
+    if(version!==sessionVersion)return;
+    delete pending.content.__notesV1;
+   }
    revision=pending.expectedRevision;active=true;paused=true;dirty=true;
    restoring=true;
    try{applyPrepData(pending.content);}finally{restoring=false;}
@@ -213,7 +217,8 @@ async function startSession(session){
 }
 window.hblLogout=async function(){
  if(loggingOut||!client)return false;
- if((dirty||getPending())&&!confirm("Auf diesem Gerät liegen ungesicherte Änderungen. Wirklich abmelden? Die lokale Sicherung bleibt erhalten."))return false;
+ if(window.HblDocuments?.pending)await window.HblDocuments.flush();
+ if((dirty||getPending()||window.HblDocuments?.pending)&&!confirm("Auf diesem Gerät liegen ungesicherte Änderungen. Wirklich abmelden? Die lokale Sicherung bleibt erhalten."))return false;
  loggingOut=true;
  try{
   await queue.catch(()=>{});
@@ -230,7 +235,7 @@ window.hblLogout=async function(){
   const {error}=await client.auth.signOut();
   if(error)throw error;
   access(false);
-  if(noteTimer)clearTimeout(noteTimer);noteTimer=null;sessionVersion++;user=null;active=false;paused=false;revision=0;dirty=false;
+  sessionVersion++;user=null;active=false;paused=false;revision=0;dirty=false;
   if(pushWarning)alert("Du bist abgemeldet. Die Push-Abmeldung konnte nicht vollständig bestätigt werden. Auf diesem Gerät können noch Mitteilungen erscheinen; deaktiviere sie bei Bedarf in den Browsereinstellungen.");
   location.reload();
   return true;
@@ -271,9 +276,12 @@ async function initializeAuth(){
  el("hblLocalBackup").onclick=downloadLocalBackup;
  el("hblCloudLogout").onclick=()=>window.hblLogout();
  el("hblCloudRefresh").onclick=async()=>{
-  try{await loadRemote({force:true});}catch(e){status("Abgleich fehlgeschlagen: "+e.message,true);}
+  try{await loadRemote({force:true});await window.HblDocuments?.refresh();}catch(e){status("Abgleich fehlgeschlagen: "+e.message,true);}
  };
- el("hblCloudRetry").onclick=retryPending;
+ el("hblCloudRetry").onclick=async()=>{
+  await retryPending();
+  await window.HblDocuments?.flush();
+ };
  el("hblCloudImport").onclick=async()=>{
   if(!active||paused)return;
   let saved;
@@ -305,7 +313,7 @@ async function initializeAuth(){
   }
  };
  client.auth.onAuthStateChange((event,session)=>{
-  if(event==="SIGNED_OUT"){bootVersion++;if(noteTimer)clearTimeout(noteTimer);noteTimer=null;sessionVersion++;user=null;active=false;access(false);controls();window.hblStartup?.finish("login");showModal(true);window.dispatchEvent(new Event("hbl-cloud-status"));}
+  if(event==="SIGNED_OUT"){bootVersion++;sessionVersion++;user=null;active=false;access(false);controls();window.hblStartup?.finish("login");showModal(true);window.dispatchEvent(new Event("hbl-cloud-status"));}
   if(document.documentElement.dataset.startup!=="error"&&(event==="SIGNED_IN"||event==="PASSWORD_RECOVERY")&&session?.user&&session.user.id!==user?.id){
    setTimeout(()=>{if(document.documentElement.dataset.startup!=="error"&&session?.user&&session.user.id!==user?.id)void startSession(session);},0);
   }

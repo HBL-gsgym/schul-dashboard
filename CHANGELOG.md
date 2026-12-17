@@ -1,3 +1,7 @@
+## v10.8.0 – 17.12.2026 · Codex
+
+Notizen und Protokolle werden separat geladen und gespeichert. Lokale Entwürfe bleiben bei Verbindungsabbrüchen erhalten. Bei parallelen Bearbeitungen entsteht eine Konfliktkopie. Nach dem Update ältere App-Versionen vor dem Weiterschreiben aktualisieren.
+
 ## v10.7.0 – 16.12.2026 · Codex
 
 Notizbuch mit direkter Auswahl, Favoriten, Dokumentaktionen und Filtern. Kompakter Protokollkopf, Stimmenzähler, mobiles Einfügen, Stiftfarben und Wiederholen.

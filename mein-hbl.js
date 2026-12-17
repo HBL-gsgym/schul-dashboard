@@ -103,7 +103,7 @@ window.openMeinHbl=function(){
  };
  function syncStatus(){
   const output=extra.querySelector('[data-sync-status]');
-  if(output)output.textContent=(navigator.onLine?'':'Offline · ')+(byId('hblCloudState')?.textContent||byId('prepStorageStatus')?.textContent||'Speicherstatus noch nicht verfügbar');
+  if(output)output.textContent=(navigator.onLine?'':'Offline · ')+(byId('hblCloudState')?.textContent||byId('prepStorageStatus')?.textContent||'Speicherstatus noch nicht verfügbar')+(window.HblDocuments?.status?' · '+window.HblDocuments.status.message:'');
  }
  get('[data-sync]').onclick=()=>{
   openSection(get('[data-sync]'));
@@ -118,9 +118,11 @@ window.openMeinHbl=function(){
  if(byId('prepStorageStatus'))observer.observe(byId('prepStorageStatus'),{childList:true,subtree:true,characterData:true});
  function accountChanged(){if(accountId()!==initialId&&dialog.open)dialog.close();}
  window.addEventListener('hbl-cloud-status',accountChanged);
+ window.addEventListener('hbl-sync-state',syncStatus);
  window.addEventListener('online',syncStatus);window.addEventListener('offline',syncStatus);
  dialog.addEventListener('close',()=>{
   observer.disconnect();window.removeEventListener('hbl-cloud-status',accountChanged);
+  window.removeEventListener('hbl-sync-state',syncStatus);
   window.removeEventListener('online',syncStatus);window.removeEventListener('offline',syncStatus);
  },{once:true});
  get('[data-version]').textContent=document.querySelector('.dashboard-version')?.firstChild.textContent.trim()||'';
