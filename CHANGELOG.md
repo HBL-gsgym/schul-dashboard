@@ -1,3 +1,7 @@
+## v10.8.6 – 17.12.2026 · Codex
+
+Kurskarten mit Fachsymbolen, farbigem Planfortschritt und einem Raster, das sich der Kachelbreite anpasst.
+
 ## v10.8.5 – 17.12.2026 · Codex
 
 Einheitliche Textbuttons mit größeren Touchflächen und abgestimmten Haupt-, Neben- und Löschaktionen in den drei Designs.
