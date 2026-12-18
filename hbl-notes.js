@@ -249,7 +249,7 @@ function sync(){
  showStatus();
  const tile=document.querySelector('.hbl-notes');
  if(!tile)return;
- for(const el of tile.querySelectorAll('[data-quick] button,[data-protocol],[data-note-new]'))el.disabled=!store.ready;
+ for(const el of tile.querySelectorAll('[data-protocol],[data-note-new]'))el.disabled=!store.ready;
  tile.querySelector('[data-protocol]').onclick=()=>create('minutes');
  const formats=tile.querySelector('[data-formats]'),add=tile.querySelector('[data-note-new]');
  function toggle(visible){formats.hidden=!visible;add.setAttribute('aria-expanded',String(visible));}
@@ -263,7 +263,8 @@ function sync(){
  add.onclick=()=>toggle(formats.hidden);
  tile.querySelector('[data-book]').textContent=window.hblIsBasic()?'Alle Notizen →':'Alle Dokumente →';
  tile.querySelector('[data-book]').onclick=()=>{toggle(false);open(null);store.acknowledge();void store.refresh();};
- const form=tile.querySelector('form');
+ const form=document.querySelector('form[data-quick]');
+ form.querySelector('button').disabled=!store.ready;
  if(form.dataset.owner!==String(id)){form.reset();form.dataset.owner=String(id);}
  form.onsubmit=e=>{
   e.preventDefault();

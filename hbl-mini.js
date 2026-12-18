@@ -43,7 +43,10 @@
   const grid=document.createElement('div');grid.id='hblMiniGrid';
   const back=document.createElement('button');back.type='button';back.id='hblMiniBack';back.textContent='‹  Dashboard';
   back.onclick=()=>history.state?.miniFromHome?history.back():hblNavigate('./');
-  board.before(grid,back);
+  const toolbar=document.createElement('div');toolbar.id='hblArrange';toolbar.hidden=true;
+  toolbar.append('Am Griff verschieben');
+  const done=document.createElement('button');done.type='button';done.textContent='Fertig';done.onclick=()=>HblActions.edit(false);
+  toolbar.append(done);board.before(toolbar,grid,back);
   for(const [id,title,icon,color] of specs){
    const el=document.createElement('div');el.dataset.mini=id;
    const button=document.createElement('button'),grip=document.createElement('button');
@@ -52,7 +55,7 @@
    if(['mitarbeit','termine','aufgaben','chat'].includes(id))badge.classList.add('mini-logo');
    else badge.append(hblNavIcon(icon));
    const name=document.createElement('b');name.textContent=title;
-   button.append(badge,name,document.createElement('small'));button.onclick=()=>open(id);
+   button.append(badge,name,document.createElement('small'));grip.hidden=true;HblActions.bind(button,id,title,grid);
    grip.append(hblNavIcon('grip'));grip.setAttribute('aria-label',title+' verschieben');
    grip.onpointerdown=e=>hblPointerDown(e,el,grip,grid);
    grip.onkeydown=e=>{
@@ -98,6 +101,7 @@
  // Keep one live control group and one sync indicator across cached views.
  let nav;
  function park(){
+  if(by('hblMiniGrid')?.hasAttribute('data-arrange'))HblActions.edit(false);
   if(nav?.isConnected&&by('hblAppRoot')?.contains(nav))by('hblAppRoot').before(nav);
  }
  function navigation(){
@@ -132,6 +136,7 @@
   const active=preference(),id=new URLSearchParams(location.search).get('mini');
   const target=active&&id&&hblTileById(id);
   const detail=target&&!target.hidden?target:null;
+  if(!active||detail)HblActions.edit(false);
   grid.hidden=!active||!!detail;by('hblMiniBack').hidden=!detail;
   board.classList.toggle('mini-away',active&&!detail);
   board.classList.toggle('mini-detail',!!detail);

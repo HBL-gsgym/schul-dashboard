@@ -13,6 +13,7 @@ window.openMeinHbl=function(){
     <small id="hblModeInfo"></small><small role="status" data-mode-status hidden></small>
     <button data-design>Design</button>
     <button data-tiles>Dashboard anpassen</button>
+    <button data-arrange-mini hidden>Kacheln anordnen</button>
     <label><span data-tracking-label>Arbeitszeiterfassung</span>
      <select data-work-tracking><option value="detailed">Detailliert</option><option value="simple">Einfach (An/Aus)</option></select>
     </label>
@@ -32,7 +33,7 @@ window.openMeinHbl=function(){
  function mark(entry,key){
   if(window.hblNavIcon)entry.prepend(window.hblNavIcon(key));
  }
- for(const [field,key] of Object.entries({design:'palette',tiles:'home','tracking-label':'unterricht',account:'account',notifications:'bell',sync:'refresh'})){
+ for(const [field,key] of Object.entries({design:'palette',tiles:'home','arrange-mini':'grip','tracking-label':'unterricht',account:'account',notifications:'bell',sync:'refresh'})){
   mark(get('[data-'+field+']'),key);
  }
  const notifications=get('[data-notifications]');
@@ -100,6 +101,9 @@ window.openMeinHbl=function(){
  const accountId=()=>window.hblCloudUser?.()?.id;
  const initialId=accountId();
  let handedOff=false;
+ const arrange=get('[data-arrange-mini]');
+ arrange.hidden=!document.querySelector('#hblMiniGrid:not([hidden])');
+ arrange.onclick=()=>{handedOff=true;dialog.close();HblActions.edit(true);};
  function launch(id,leave=true){
   const target=byId(id);
   if(!target||target.hidden||target.disabled||accountId()!==initialId)return;

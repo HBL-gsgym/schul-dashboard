@@ -302,6 +302,12 @@
   host.append(legend);
  }
  window.HblCalendar={
+  quickAdd(){
+   if(!available||loading||owner!==window.hblCloudUser?.()?.id){
+    alert('Bitte die Kalendersynchronisierung abwarten oder den Kalender öffnen.');return;
+   }
+   openEntry(null,M.berlinToday());
+  },
   preview(){
    if(!available||owner!==window.hblCloudUser?.()?.id)return '';
    const day=M.berlinToday(),now=Date.now();
