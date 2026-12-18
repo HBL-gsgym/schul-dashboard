@@ -522,3 +522,36 @@ html[data-world] body :is(#hblSchoolPage button[aria-current],.hbl-links-actions
 #participationOverview .pcourse-action{font-size:12px;padding:3px 0;color:var(--ws-action)}
 #participationOverview .pcourse-action::after{border-radius:var(--ws-radius)}
 @media(any-pointer:coarse){#participationOverview .pcourse-note{min-height:44px}}
+
+/* Mein HBL: shared settings list, including optional chat and admin entries. */
+html[data-world] body dialog.mein-hbl{padding:0 16px 14px;max-height:90dvh;overscroll-behavior:contain}
+html[data-world] body dialog.mein-hbl > header{
+ position:sticky;top:0;z-index:2;margin:0;padding:10px 0;
+ flex-direction:row!important;flex-wrap:nowrap;justify-content:space-between;gap:8px!important;
+ background:var(--ws-panel);border-bottom:1px solid var(--ws-line);
+}
+.mein-hbl #meinHblTitle{margin:0;font-size:1.18rem;overflow-wrap:anywhere}
+.mein-hbl [data-home] .settings-group{min-width:0;display:grid;grid-template-columns:minmax(0,1fr)}
+.mein-hbl .settings-group h3{margin:4px 0 6px;font:750 .76rem var(--ws-font);color:var(--ws-muted);letter-spacing:.055em;text-transform:uppercase}
+html[data-world] body .mein-hbl .settings-group > :is(button,label){
+ display:flex;align-items:center;text-align:left;gap:10px;min-height:44px;
+ font:650 .9rem var(--ws-font);padding:7px 10px;border:0;border-bottom:1px solid var(--ws-line);
+ border-radius:0;background:var(--ws-soft);color:var(--ws-ink);overflow-wrap:anywhere;
+}
+html[data-world] body .mein-hbl .settings-group > :nth-child(2){border-radius:var(--ws-control-radius) var(--ws-control-radius) 0 0}
+html[data-world] body .mein-hbl .settings-group > :is(button:last-child,label){border-radius:0 0 var(--ws-control-radius) var(--ws-control-radius);border-bottom:0}
+.mein-hbl .settings-group [data-tracking-label]{display:flex;align-items:center;gap:10px}
+.mein-hbl .settings-group label{flex-wrap:wrap}
+.mein-hbl .settings-group [data-work-tracking]{max-width:100%;margin-left:auto;font:inherit;min-height:38px;padding:4px}
+html[data-world] body .mein-hbl .settings-group svg{margin:0;color:var(--ws-action)}
+.mein-hbl .settings-group button::after{content:"";flex:none;width:7px;height:7px;border:solid var(--ws-muted);border-width:2px 2px 0 0;transform:rotate(45deg);margin:0 4px 0 auto}
+.mein-hbl .settings-group button{cursor:pointer}
+.mein-hbl .settings-group button:is(:hover,:focus-visible){box-shadow:inset 3px 0 var(--ws-action)}
+.mein-hbl [data-home] footer{margin-top:5px;font-size:.81rem}
+.mein-hbl [data-home] footer p{margin:4px 0}
+.mein-hbl [data-home] [data-version]{white-space:nowrap}
+@media(max-width:440px){
+ .mein-hbl .settings-group [data-work-tracking]{width:100%;margin:0;min-height:44px}
+ .mein-hbl #meinHblTitle{font-size:1.04rem}
+ .mein-hbl [data-close]{padding-inline:8px}
+}

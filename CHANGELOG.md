@@ -1,3 +1,7 @@
+## v10.8.7 – 18.12.2026 · Codex
+
+Mein HBL gruppiert Einstellungen in Arbeitsplatz und Konto & Dienste. Symbole erleichtern die Auswahl. Der Schließen-Button bleibt beim Scrollen erreichbar.
+
 ## v10.8.6 – 17.12.2026 · Codex
 
 Kurskarten mit Fachsymbolen, farbigem Planfortschritt und einem Raster, das sich der Kachelbreite anpasst.

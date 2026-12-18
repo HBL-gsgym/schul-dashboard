@@ -4,9 +4,35 @@ window.openMeinHbl=function(){
  dialog.className='mein-hbl';
  dialog.setAttribute('aria-labelledby','meinHblTitle');
  const opener=document.activeElement;
- dialog.innerHTML='<header><h2 id="meinHblTitle">Einstellungen</h2><button type="button" data-close>Schließen</button></header><section data-home><button data-account>Mein Konto</button><button data-notifications>Benachrichtigungen</button><button data-design>Design</button><button data-tiles>Dashboard anpassen</button><label>Arbeitszeiterfassung<select data-work-tracking><option value="detailed">Detailliert</option><option value="simple">Einfach (An/Aus)</option></select></label><small data-work-tracking-status role="status" hidden></small><button data-sync>Daten &amp; Synchronisierung</button><p></p><footer><strong>Über HBL</strong><p>Persönlicher Arbeitsplatz für Lehrkräfte · <span data-version></span></p><a href="https://github.com/HBL-gsgym/schul-dashboard/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Änderungsprotokoll</a></footer></section><section data-detail hidden><button data-back>← Zurück</button><label>Designwelt<select data-world-choice><option value="organic">Organic</option><option value="professional">Professional</option><option value="glass">Glass</option></select></label><label>Desktop-Navigation<select data-position><option value="top">Oben</option><option value="bottom">Unten</option><option value="left">Links</option><option value="right">Rechts</option></select></label><label>Darstellung<select data-mode><option value="light">Hell</option><option value="dark">Dunkel</option></select></label><label>Fachdesign<select data-scene-choice><option value="none">Neutral</option><option value="astro">Astronomie</option><option value="math">Mathematik</option><option value="physics">Physik</option></select></label></section>';
+ dialog.innerHTML=`
+  <header><h2 id="meinHblTitle">Einstellungen</h2><button type="button" data-close>Schließen</button></header>
+  <section data-home>
+   <div class="settings-group" role="group" aria-labelledby="workspaceGroup">
+    <h3 id="workspaceGroup">Arbeitsplatz</h3>
+    <button data-design>Design</button>
+    <button data-tiles>Dashboard anpassen</button>
+    <label><span data-tracking-label>Arbeitszeiterfassung</span>
+     <select data-work-tracking><option value="detailed">Detailliert</option><option value="simple">Einfach (An/Aus)</option></select>
+    </label>
+    <small data-work-tracking-status role="status" hidden></small>
+   </div>
+   <div class="settings-group" data-services role="group" aria-labelledby="servicesGroup">
+    <h3 id="servicesGroup">Konto &amp; Dienste</h3>
+    <button data-account>Mein Konto</button>
+    <button data-notifications>Benachrichtigungen</button>
+    <button data-sync>Daten &amp; Synchronisierung</button>
+   </div>
+   <footer><strong>Über HBL</strong><p>Persönlicher Arbeitsplatz für Lehrkräfte · <span data-version></span></p><a href="https://github.com/HBL-gsgym/schul-dashboard/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Änderungsprotokoll</a></footer>
+  </section>
+  <section data-detail hidden><button data-back>← Zurück</button><label>Designwelt<select data-world-choice><option value="organic">Organic</option><option value="professional">Professional</option><option value="glass">Glass</option></select></label><label>Desktop-Navigation<select data-position><option value="top">Oben</option><option value="bottom">Unten</option><option value="left">Links</option><option value="right">Rechts</option></select></label><label>Darstellung<select data-mode><option value="light">Hell</option><option value="dark">Dunkel</option></select></label><label>Fachdesign<select data-scene-choice><option value="none">Neutral</option><option value="astro">Astronomie</option><option value="math">Mathematik</option><option value="physics">Physik</option></select></label></section>`;
  const get=selector=>dialog.querySelector(selector);
  const byId=id=>document.getElementById(id);
+ function mark(entry,key){
+  if(window.hblNavIcon)entry.prepend(window.hblNavIcon(key));
+ }
+ for(const [field,key] of Object.entries({design:'palette',tiles:'home','tracking-label':'unterricht',account:'account',notifications:'bell',sync:'refresh'})){
+  mark(get('[data-'+field+']'),key);
+ }
  const notifications=get('[data-notifications]');
  notifications.onclick=()=>{
   if(!window.hblCloudUser?.()){
@@ -75,10 +101,10 @@ window.openMeinHbl=function(){
   if(byId(id)&&!byId(id).hidden)action(label,()=>launch(id,leave));
  }
  const chatEntry=document.createElement('button');
- chatEntry.type='button';chatEntry.textContent='Kollegium-Chat';
+ chatEntry.type='button';chatEntry.textContent='Kollegium-Chat';mark(chatEntry,'chat');
  chatEntry.onclick=()=>launch('hblChatToggle');
  const chatTarget=byId('hblChatToggle');
- if(chatTarget&&!chatTarget.hidden)get('[data-home] p').before(chatEntry);
+ if(chatTarget&&!chatTarget.hidden)get('[data-services]').append(chatEntry);
  get('[data-account]').onclick=()=>{
   openSection(get('[data-account]'));
   const info=document.createElement('p'),user=window.hblCloudUser?.();
@@ -127,7 +153,7 @@ window.openMeinHbl=function(){
  },{once:true});
  get('[data-version]').textContent=document.querySelector('.dashboard-version')?.firstChild.textContent.trim()||'';
  const admin=document.createElement('button');
- admin.type='button';admin.textContent='Administration';
+ admin.type='button';admin.textContent='Administration';mark(admin,'shield');
  let schoolAdmin=false;
  const school= document.createElement('button');school.type='button';school.textContent='Schulzugehörigkeit';
  school.onclick=()=>{handedOff=true;dialog.close();window.hblNavigate('?schule');};
@@ -153,7 +179,7 @@ window.openMeinHbl=function(){
  };
  function syncAdminAccess(){
   const allowed=schoolAdmin||!!window.hblCanManageUsers?.();
-  if(allowed&&!admin.isConnected)get('[data-home] p').before(admin);
+  if(allowed&&!admin.isConnected)get('[data-services]').append(admin);
   else if(!allowed&&admin.isConnected)admin.remove();
  }
  syncAdminAccess();

@@ -1,6 +1,10 @@
 // One local, stroke-based icon set for all HBL navigation surfaces.
 (()=>{
  const paths={
+  palette:'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 2 2 0 0 1 1-3.7h3a3 3 0 0 0 3-3C21 6 17 3 12 3ZM7 12h.2M9 8h.2M13 7h.2M17 9h.2',
+  bell:'M5 10a7 7 0 0 1 14 0v3l2 4H3l2-4ZM10 20q2 2 4 0',
+  refresh:'M21 5v6h-6M3 19v-6h6M4 9a8.5 8.5 0 0 1 16-1l1 3M20 15a8.5 8.5 0 0 1-16 1l-1-3',
+  shield:'M12 2 3.5 5.5V11Q4 18 12 22q8-4 8.5-11V5.5ZM8.5 12l2.5 2.5 5-5',
   preparation:'M4 20V4h16v16zM8 2v4M16 2v4M4 9h16M8 14l3 3 5-5',
   nextWeek:'M4 20V4h16v16zM8 2v4M16 2v4M4 9h16M9 14.5h6M13 12l2.5 2.5L13 17',
   search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',
