@@ -175,15 +175,21 @@
   const current=getActive(),simple=simpleMode();
   if(currentActivity?.id!==current?.id)showStarts=false;
   currentActivity=current;
+  const menu=byId('hblWorkMenu');
+  if(simple&&menu.open)menu.close();
+  byId('hblWorkIdle').hidden=simple||!!current;
+  byId('hblWorkContext').hidden=simple||!current;
+  byId('hblWorkMenuTitle').textContent=current&&!simple?labels[current.kind]:'Arbeit starten';
   starts.hidden=simple||!!current&&!showStarts;
   running.hidden=simple||!current;
   byId('hblWorkDetails').hidden=simple;
   byId('hblWorkSimple').hidden=!simple;
   const disabled=!!pending||!account()||!navigator.onLine;
   const switchButton=byId('hblWorkSimpleToggle');
+  byId('hblWorkChoose').disabled=disabled||!state;
   switchButton.disabled=disabled||!state;
   switchButton.setAttribute('aria-checked',String(!!current&&simple));
-  switchButton.firstElementChild.textContent=current&&simple?'An':'Aus';
+  switchButton.firstElementChild.textContent=current&&simple?'Stopp':'▶ Arbeit starten';
   for(const button of starts.querySelectorAll('[data-work-start]'))button.disabled=disabled||!state;
   byId('hblWorkOverview').disabled=!!pending||!state?.activated;
   byId('hblWorkStop').disabled=disabled;
@@ -191,7 +197,8 @@
   const cancel=byId('hblWorkCancel'),toggle=byId('hblWorkSwitch');
   cancel.hidden=current?.source!=='plan'||current.kind!=='lesson';
   cancel.disabled=disabled;
-  toggle.hidden=!current||current.source==='manual';
+  toggle.hidden=!current;
+  toggle.textContent=current?.source==='manual'?'Stoppen und wechseln':showStarts?'Auswahl schließen':'Tätigkeit wechseln';
   toggle.disabled=disabled;toggle.setAttribute('aria-expanded',String(showStarts));
   const hero=starts.closest('.hero');
   if(hero){
@@ -215,7 +222,7 @@
  async function load(){
   const user=account();
   if(owner!==user){
-   owner=user;state=null;issue='';projectionKey='';blockedKey='';retryAfter=0;version++;
+   byId('hblWorkMenu')?.close();owner=user;state=null;issue='';projectionKey='';blockedKey='';retryAfter=0;version++;
    document.querySelector('.hbl-work-edit[open]')?.close();render();
   }
   if(!user||!root.hblCloudClient||document.documentElement.dataset.access!=='ready'||pending||!navigator.onLine)return;
@@ -424,17 +431,30 @@
  function mount(){
   const stop=byId('hblWorkStop');
   if(!stop||stop.onclick)return;
+  const menu=byId('hblWorkMenu');
+  const choose=()=>{showStarts=false;render();menu.showModal();};
+  byId('hblWorkChoose').onclick=byId('hblWorkOptions').onclick=choose;
+  menu.querySelector('.work-menu-head button').onclick=()=>menu.close();
+  menu.onclose=()=>{showStarts=false;render();};
   stop.onclick=()=>change();
   byId('hblWorkSimpleToggle').onclick=toggleSimple;
   for(const button of byId('hblWorkStarts').querySelectorAll('[data-work-start]'))
-   button.onclick=()=>change(button.dataset.workStart);
-  byId('hblWorkRetro').onclick=()=>openRetro();
-  byId('hblWorkSwitch').onclick=()=>{showStarts=!showStarts;render();};
+   button.onclick=()=>{menu.close();void change(button.dataset.workStart);};
+  byId('hblWorkRetro').onclick=()=>{menu.close();openRetro();};
+  byId('hblWorkSwitch').onclick=async()=>{
+   const current=getActive();
+   if(current?.source==='manual'){
+    if(!await change()){menu.close();return;}
+    if(!menu.open)return;
+    showStarts=!!getActive();
+   }else showStarts=!showStarts;
+   render();
+  };
   byId('hblWorkCancel').onclick=()=>{
    const current=getActive();
-   if(current?.kind==='lesson'&&current.source==='plan'&&confirm('Diesen Unterrichtsblock als ausgefallen markieren?'))void adjust('cancel_auto',current);
+   if(current?.kind==='lesson'&&current.source==='plan'&&confirm('Diesen Unterrichtsblock als ausgefallen markieren?')){menu.close();void adjust('cancel_auto',current);}
   };
-  byId('hblWorkOverview').onclick=()=>root.hblNavigate('?arbeitszeit');
+  byId('hblWorkOverview').onclick=()=>{menu.close();root.hblNavigate('?arbeitszeit');};
   render();
  }
  root.hblMiniWork=()=>{

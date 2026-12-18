@@ -10,9 +10,9 @@
   ['vorbereitung-diese','Vorbereitung','preparation',2],['vorbereitung-naechste','Nächste Woche','nextWeek',2],
   ['notizen','Notizen','notebook',3],['links','Meine Links','links',2],
   ['notenschluessel','Notenschlüssel','scale',0],['arbeitszeit','Arbeitszeit','unterricht',3],
-  ['kalender','Schuljahr','kalender',1],['faecher','Fächer','subjects',0],['suche','Websuche','search',1],['konto','Mein HBL','settings',3]
+  ['kalender','Schuljahr','kalender',1],['faecher','Fächer','subjects',0],['suche','Websuche','search',1]
  ];
- const extra=new Set(['termine','chat','arbeitszeit','konto']);
+ const extra=new Set(['termine','chat','arbeitszeit']);
  const key=()=>[profile(),hblIsBasic()?'basic':hblWorkLayoutMode||'expert'].join('-');
  const txt=(el,value)=>{if(el.textContent!==value)el.textContent=value;};
  function lesson(){
@@ -26,7 +26,6 @@
  }
  function open(id,smart=true){
   if(!preference())return false;
-  if(id==='konto'){openMeinHbl();return true;}
   if(id==='chat'){const b=by('hblChatToggle');if(b&&!b.hidden)b.click();return true;}
   if(id==='termine')return hblNavigate('?kalender');
   if(id==='arbeitszeit')return hblNavigate('?arbeitszeit');
@@ -83,7 +82,6 @@
   const n=document.querySelector('.hbl-notes [data-recent] button');
   const links=Number(by('hblLinksRoot')?.dataset.count||0)+document.querySelectorAll('#hblMusicLinks a').length;
   return {late,count,values:{
-   konto:'Konto und Einstellungen',
    mitarbeit:current?'Jetzt · '+current.label:document.querySelectorAll('.pcourse-action').length+' Kurse',
    termine:window.HblCalendar?.preview()||'Kalender öffnen',
    chat:count?count+' ungelesen':'Zum Chat',
@@ -149,7 +147,7 @@
    const tile=entries.get(name);if(!tile)continue;
    if(grid.children[i]!==tile)grid.insertBefore(tile,grid.children[i]);i++;
    const chat=by('hblChatToggle');
-   tile.hidden=name==='konto'?profile()!=='app':name==='chat'?(!chat||chat.hidden):!extra.has(name)&&hblTileById(name)?.hidden;
+   tile.hidden=name==='chat'?(!chat||chat.hidden):!extra.has(name)&&hblTileById(name)?.hidden;
    tile.classList.toggle('mini-late',name==='aufgaben'&&late>0);
    tile.classList.toggle('mini-new',name==='chat'&&!!count);
    txt(tile.querySelector('small'),values[name]);

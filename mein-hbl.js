@@ -175,7 +175,8 @@ window.openMeinHbl=function(){
   window.removeEventListener('hbl-sync-state',syncStatus);
   window.removeEventListener('online',syncStatus);window.removeEventListener('offline',syncStatus);
  },{once:true});
- get('[data-version]').textContent=document.querySelector('.dashboard-version')?.firstChild.textContent.trim()||'';
+ get('[data-version]').textContent='v'+document.querySelector('meta[name="hbl-version"]').content+' Pre-Alpha';
+ get('footer').append(document.getElementById('hblCreator').content.cloneNode(true));
  const admin=document.createElement('button');
  admin.type='button';admin.textContent='Administration';mark(admin,'shield');
  let schoolAdmin=false;

@@ -117,3 +117,28 @@ body .hero[data-work-activity] :is(.demo-alert,.hbl-hero-settings){
 #hblWorkSimpleToggle span{min-width:2.4em;padding:.1rem .25rem;border-radius:.35rem;background:var(--panel);text-align:center}
 #hblWorkSimpleToggle[aria-checked=true]{background:var(--hbl-work-preparation);border-color:transparent;color:#fff}
 #hblWorkSimpleToggle[aria-checked=true] span{background:#ffffff28}
+
+/* Keep the primary action and timer in the hero. All secondary actions share one dialog. */
+.wrapper header .hero #hblWorkControls{margin:4px 0 0;gap:4px 8px;align-items:center}
+.wrapper header .hero #hblWorkControls .demo-alert{font-size:11px;line-height:1.25;margin:0;padding:3px 6px;max-width:100%;width:auto}
+#hblWorkControls :is(#hblWorkIdle,#hblWorkRunning,#hblWorkSimple,#hblWorkContext)[hidden]{display:none!important}
+#hblWorkControls :is(#hblWorkChoose,#hblWorkSimpleToggle){background:#216447;border:0;color:white;min-height:42px;padding:6px 12px;font-size:13px}
+#hblWorkControls #hblWorkSimpleToggle span{padding:0;background:none;color:inherit}
+#hblWorkControls #hblWorkSimpleToggle[aria-checked=true]{background:#aa2530}
+#hblWorkControls #hblWorkRunning{flex-wrap:nowrap;min-width:0}
+#hblWorkOptions{display:flex;align-items:center;gap:5px;min-width:0;max-width:100%;text-align:left}
+#hblWorkOptions #hblWorkActivity{overflow-wrap:anywhere;line-height:1.2;padding:4px}
+#hblWorkOptions #hblWorkClock{font-size:14px}
+#hblWorkControls :is(#hblWorkOptions,#hblWorkStop,#hblWorkMenu button){min-height:42px;cursor:pointer}
+#hblWorkMenu{box-sizing:border-box;width:min(94vw,420px);max-height:88dvh;overflow:auto;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);text-align:left}
+#hblWorkMenu::backdrop{background:#121c3066}
+#hblWorkMenu .work-menu-head{display:flex;align-items:center;justify-content:space-between;font-size:17px}
+#hblWorkMenu .work-menu-head button{width:42px;background:transparent;color:inherit;border:0;font:inherit}
+#hblWorkControls #hblWorkMenu .hbl-work-actions:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;width:100%}
+#hblWorkControls #hblWorkMenu button{overflow-wrap:anywhere;white-space:normal;line-height:1.25}
+#hblWorkMenu #hblWorkSource,#hblWorkMenu #hblWorkContext button:only-of-type,#hblWorkContext:has(#hblWorkCancel[hidden]) #hblWorkSwitch{grid-column:1/-1}
+#hblWorkMenu #hblWorkDetails{border-top:1px solid var(--line);padding-top:12px}
+#hblWorkMenu #hblWorkCancel[hidden]{display:none!important}
+.mein-hbl footer .dashboard-creator{display:flex;align-items:center;gap:8px;margin:12px 0 0}
+.mein-hbl footer .creator-signature{max-width:60%;min-width:0}
+.mein-hbl footer .creator-logo{width:100%;height:auto}
