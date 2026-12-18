@@ -1,3 +1,7 @@
+## v10.8.10 – 18.12.2026 · Codex
+
+Ungenutzte Hintergrundgrafiken und die frühere Linkdarstellung aus der Startseite entfernt. Persönliche Links und Fachdesigns bleiben erhalten.
+
 ## v10.8.9 – 18.12.2026 · Codex
 
 Gleichzeitige identische Speicherungen werden gebündelt. Bei Versionskonflikten prüft HBL den Inhalt, ohne abweichende Entwürfe zu überschreiben. Die Arbeitszeitplanung prüft zwischenzeitliche Änderungen erneut. Doppelte Profilabfragen entfallen.
