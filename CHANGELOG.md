@@ -1,3 +1,7 @@
+## v10.10.0 – 18.12.2026 · Codex
+
+Mini-Kacheln zeigen aktuelle Informationen aus dem Dashboard. In der App starten sie automatisch, am Desktop bleibt die klassische Ansicht voreingestellt. Unter Mein HBL → Design → Dashboard-Ansicht lässt sich beides wechseln. Am Griff verschieben, zum Öffnen antippen und mit Zurück zur Übersicht wechseln. Bei zugeordnetem Unterricht führt die Kurskachel direkt zum Kurs.
+
 ## v10.9.0 – 18.12.2026 · Codex
 
 Mein HBL startet bei fehlender Moduswahl in Basis mit einfacher Zeiterfassung. Vorbereitung, Notenschlüssel, Kurznotizen und Klassenstundenplan sind einzeln zuschaltbar. Experte zeigt wieder die bisherigen Layouts, Aktivitätsansichten, Handschrift und Protokolle. Beide Modi verwenden dieselben persönlichen Inhalte.

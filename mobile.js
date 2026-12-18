@@ -75,6 +75,7 @@
         const shortcut=createButton(icon,label,()=>{
           const tile=document.querySelector('.dashboard-tile[data-tile="'+id+'"]');
           if(!tile)return;
+          if(window.HblMini?.open(id,false))return;
           if(tile.classList.contains('tile-collapsed') && typeof hblSetTileFold==='function')hblSetTileFold(tile,false,true);
           jumpTo(tile);
         });

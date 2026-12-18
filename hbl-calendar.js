@@ -301,6 +301,16 @@
   host.append(legend);
  }
  window.HblCalendar={
+  preview(){
+   if(!available||owner!==window.hblCloudUser?.()?.id)return '';
+   const day=M.berlinToday(),now=Date.now();
+   const event=M.occurrences(events,day,M.add(day,14),rules)
+    .filter(e=>e.allDay||M.berlinInstant(e.end,e.endTime)>now)
+    .sort((a,b)=>(a.start+a.startTime).localeCompare(b.start+b.startTime))[0];
+   if(!event)return 'Keine Termine in 15 Tagen';
+   const label=event.start>day?event.start.slice(5).split('-').reverse().join('.')+'.':event.allDay?'Heute':event.start<day?'Jetzt':event.startTime;
+   return label+' · '+event.title;
+  },
   ongoingMeeting(){
    if(!available||owner!==window.hblCloudUser?.()?.id)return;
    const today=M.berlinToday(),now=Date.now();

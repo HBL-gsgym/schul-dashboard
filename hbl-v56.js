@@ -135,6 +135,7 @@ function categoryLinks(id){
 }
 function renderLinks(){
  const root=byId("hblLinksRoot");if(!root)return;
+ root.dataset.count=categories.reduce((n,c)=>n+categoryLinks(c.id).length,0);
  const group=categories.find(c=>c.id===linkCategory)||categories[0],links=categoryLinks(group.id);
  const music=group.id==="music";
  const musicPanel=byId("hblMusicPanel");

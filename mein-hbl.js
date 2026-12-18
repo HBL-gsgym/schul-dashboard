@@ -26,7 +26,7 @@ window.openMeinHbl=function(){
    </div>
    <footer><strong>Über HBL</strong><p>Persönlicher Arbeitsplatz für Lehrkräfte · <span data-version></span></p><a href="https://github.com/HBL-gsgym/schul-dashboard/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Änderungsprotokoll</a></footer>
   </section>
-  <section data-detail hidden><button data-back>← Zurück</button><label>Designwelt<select data-world-choice><option value="organic">Organic</option><option value="professional">Professional</option><option value="glass">Glass</option></select></label><label>Desktop-Navigation<select data-position><option value="top">Oben</option><option value="bottom">Unten</option><option value="left">Links</option><option value="right">Rechts</option></select></label><label>Darstellung<select data-mode><option value="light">Hell</option><option value="dark">Dunkel</option></select></label><label>Fachdesign<select data-scene-choice><option value="none">Neutral</option><option value="astro">Astronomie</option><option value="math">Mathematik</option><option value="physics">Physik</option></select></label></section>`;
+  <section data-detail hidden><button data-back>← Zurück</button><label>Dashboard-Ansicht<select data-mini-view><option value="mini">Mini-Kacheln</option><option value="classic">Klassisch</option></select></label><label>Designwelt<select data-world-choice><option value="organic">Organic</option><option value="professional">Professional</option><option value="glass">Glass</option></select></label><label>Desktop-Navigation<select data-position><option value="top">Oben</option><option value="bottom">Unten</option><option value="left">Links</option><option value="right">Rechts</option></select></label><label>Darstellung<select data-mode><option value="light">Hell</option><option value="dark">Dunkel</option></select></label><label>Fachdesign<select data-scene-choice><option value="none">Neutral</option><option value="astro">Astronomie</option><option value="math">Mathematik</option><option value="physics">Physik</option></select></label></section>`;
  const get=selector=>dialog.querySelector(selector);
  const byId=id=>document.getElementById(id);
  function mark(entry,key){
@@ -237,6 +237,7 @@ window.openMeinHbl=function(){
   get('h2').textContent=detail?'Design':'Einstellungen';
   get('[data-world-choice]').value=document.documentElement.dataset.world;
   get('[data-position]').parentElement.hidden=document.documentElement.dataset.platform!=='desktop';
+  get('[data-mini-view]').value=HblMini.preference()?'mini':'classic';
   get('[data-position]').value=document.documentElement.dataset.dock;
   get('[data-mode]').value=document.body.classList.contains('dark')?'dark':'light';
   get('[data-scene-choice]').value=document.body.dataset.backdrop||'none';
@@ -246,6 +247,7 @@ window.openMeinHbl=function(){
   showDesign(true);
  };
  get('[data-world-choice]').onchange=e=>window.hblWorkspace.change({theme:e.target.value});
+ get('[data-mini-view]').onchange=e=>HblMini.choose(e.target.value==='mini');
  get('[data-position]').onchange=e=>window.hblWorkspace.change({position:e.target.value});
  get('[data-back]').onclick=()=>showDesign(false);
  get('[data-mode]').onchange=event=>{

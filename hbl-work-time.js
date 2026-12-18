@@ -437,6 +437,13 @@
   byId('hblWorkOverview').onclick=()=>root.hblNavigate('?arbeitszeit');
   render();
  }
+ root.hblMiniWork=()=>{
+  if(!state?.activated||owner!==account())return '';
+  const now=serverNow(),day=dateFormat.format(new Date(now));
+  const parts=resolve(intervals(day,day,now),midnight(day),now,Date.parse(state.smartFrom));
+  const minutes=Math.floor(parts.reduce((sum,p)=>sum+p.end-p.start,0)/60000);
+  return 'Heute · '+Math.floor(minutes/60)+' h '+(minutes%60)+' min';
+ };
  root.HblWorkHistory={
   account:()=>document.documentElement.dataset.access==='ready'?account():null,
   history,openRetro,renderAdjustments,duration,error:()=>issue,ready:()=>!!state?.activated,

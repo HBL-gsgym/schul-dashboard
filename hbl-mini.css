@@ -1,0 +1,33 @@
+#hblMiniGrid[hidden],#hblMiniBack[hidden],#dashboardBoard.mini-away,#dashboardBoard.mini-detail>:not(.mini-selected),#dashboardBoard.mini-detail>.mini-selected>:is(.tile-controls,.tile-resize){display:none!important}
+#dashboardBoard.mini-detail{grid-template-columns:minmax(0,1fr)!important}
+#dashboardBoard.mini-detail>.mini-selected{grid-column:1/-1!important;height:auto!important;max-height:none!important;min-width:0;overflow:auto}
+#hblMiniBack{display:flex;align-items:center;margin:8px 0;min-height:44px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:0 16px;font:inherit;font-weight:700}
+#hblMiniGrid{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(9px,1.4vw,18px);margin:14px 0 24px;overflow-anchor:none}
+@media(min-width:660px){#hblMiniGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:960px){#hblMiniGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#hblMiniGrid>[data-mini]{min-width:0;position:relative;isolation:isolate;border-radius:20px;background:var(--panel);border:1px solid var(--line);box-shadow:0 3px 10px #18264110}
+html[data-world=professional] #hblMiniGrid>[data-mini]{border-radius:10px}
+html[data-world=glass] #hblMiniGrid>[data-mini]:not(.tile-dragging){backdrop-filter:blur(14px);background:color-mix(in srgb,var(--panel) 83%,transparent);border-color:#ffffff70}
+#hblMiniGrid button{border:0;background:transparent;color:var(--text);font:inherit;cursor:pointer}
+#hblMiniGrid .mini-open{width:100%;height:100%;padding:clamp(12px,1.6vw,20px);display:flex;flex-direction:column;align-items:start;gap:4px;text-align:left;border-radius:inherit;overflow-wrap:anywhere}
+#hblMiniGrid .mini-open:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+#hblMiniGrid button:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+#hblMiniGrid b{font-size:clamp(14px,1.6vw,18px);line-height:1.2}
+#hblMiniGrid small{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;opacity:.85}
+#hblMiniGrid .mini-late small,#hblMiniGrid .mini-new small{background:#ffe5e1;color:#90231e;border-radius:8px;padding:2px 6px;opacity:1;font-weight:700}
+#hblMiniGrid .mini-new small{background:#ece7ff;color:#40219a}
+#hblMiniGrid .mini-grip{position:absolute;right:0;top:0;width:44px;height:44px;touch-action:none;cursor:grab;user-select:none;opacity:.62;display:grid;place-items:center}
+.mini-badge{display:grid;place-items:center;border-radius:10px;color:white;width:44px;height:38px;margin-bottom:6px}
+#hblMiniGrid .mini-badge svg{width:26px;height:26px;color:white}
+.mini-badge.tone-0{background:linear-gradient(135deg,#65dc90,#008778)}
+.mini-badge.tone-1{background:linear-gradient(135deg,#22a9e3,#0045cc)}
+.mini-badge.tone-2{background:linear-gradient(135deg,#ffcf19,#f28a00)}
+.mini-badge.tone-3{background:linear-gradient(135deg,#7466ee,#3822b7)}
+#hblMiniGrid .tile-dragging{position:fixed;top:0;left:0;z-index:1000;width:var(--drag-width);pointer-events:none;transform:translate3d(var(--drag-x),var(--drag-y),0)}
+#hblMiniGrid .tile-placeholder{height:var(--drag-height);border:2px dashed var(--accent);border-radius:18px}
+
+/* Four 192 × 165 marks from the 512 × 512 app icon, scaled to 44px. */
+#hblMiniGrid .mini-logo{background:transparent url("./hbl-icon.svg?v=10.8.2") no-repeat -12.83px -18.79px/117.33px 117.33px;border-radius:0}
+#hblMiniGrid .mini-logo.tone-1{background-position:-60.5px -18.79px}
+#hblMiniGrid .mini-logo.tone-2{background-position:-12.83px -60.73px}
+#hblMiniGrid .mini-logo.tone-3{background-position:-60.5px -60.73px}

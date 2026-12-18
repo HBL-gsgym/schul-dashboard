@@ -63,6 +63,7 @@
    requestAnimationFrame(()=>{
     if(key==="home"){window.scrollTo({top:0,behavior:"instant"});active(key);return;}
     const tile=hblTileById(key);
+    if(tile&&!tile.hidden&&window.HblMini?.open(key,false)){active(key);return;}
     if(!tile||tile.hidden){window.openMeinHbl();document.querySelector(".mein-hbl [data-tiles]")?.click();return;}
     if(tile.classList.contains("tile-collapsed"))hblSetTileFold(tile,false,true);
     tile.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth"});
