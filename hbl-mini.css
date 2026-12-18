@@ -46,3 +46,33 @@ html:not([data-mini-nav]) #hblMiniNav,#hblMiniNav[hidden],#hblMiniNav button[hid
 #hblMiniNav button:focus-visible{outline:2px solid var(--accent)}
 @media(max-width:350px){#hblAppRoot>#hblMiniNav{gap:3px;padding-inline:0}#hblMiniNav [data-mini-action=home]{padding-inline:6px}}
 @media print{#hblMiniNav{display:none!important}}
+
+/* Keep the two navigation targets together. Status messages get a full row. */
+html[data-mini-nav] .wrapper header .hero #hblWorkControls{
+ display:grid;grid-template-columns:minmax(0,1fr) max-content max-content;gap:4px 6px;align-items:center
+}
+html[data-mini-nav] #hblWorkControls #hblWorkStatus{grid-column:1/-1}
+html[data-mini-nav] #hblWorkControls #hblMiniNav{gap:4px}
+html[data-mini-nav] .wrapper header .hero #hblWorkControls .demo-alert{
+ display:block;line-height:1.2;font-size:11px;letter-spacing:0;padding:4px;text-align:center
+}
+@container (max-width:400px){
+ html[data-mini-nav] #hblWorkControls .demo-alert span{display:block;font-size:10px}
+ html[data-mini-nav] #hblWorkControls :is(#hblWorkChoose,#hblWorkSimpleToggle){padding-inline:7px}
+}
+@container (max-width:470px){
+ html[data-mini-nav] #hblWorkControls #hblWorkOptions{flex-direction:column;justify-content:center;gap:1px;padding:3px;flex:1}
+ html[data-mini-nav] #hblWorkOptions .work-chevron{display:none}
+ html[data-mini-nav] #hblWorkOptions #hblWorkClock{font-size:12px}
+ html[data-mini-nav] #hblWorkOptions #hblWorkActivity{font-size:11px;padding:1px 3px;text-align:center;max-width:100%}
+ html[data-mini-nav] #hblWorkControls #hblWorkRunning{gap:3px}
+ html[data-mini-nav] #hblWorkControls #hblWorkStop{padding-inline:4px}
+}
+@container (max-width:350px){
+ html[data-mini-nav] .wrapper header .hero #hblWorkControls{column-gap:3px}
+ html[data-mini-nav] #hblWorkControls:has(#hblWorkRunning:not([hidden])) .demo-alert span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ html[data-mini-nav] #hblWorkControls #hblMiniNav{gap:2px}
+}
+@container (max-width:314px){
+ html[data-mini-nav] #hblWorkControls .demo-alert span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}

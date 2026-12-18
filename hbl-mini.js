@@ -118,10 +118,10 @@
    add('settings','Mein HBL',()=>openMeinHbl());
   }
   nav.hidden=false;
-  const intro=host.querySelector('.hero-headline');
+  const intro=host.querySelector('#hblWorkControls');
   const home=!!intro&&!by('dashboardBoard')?.classList.contains('mini-detail');
   const parent=home?intro:host;
-  if(nav.parentElement!==parent){if(home)parent.append(nav);else parent.prepend(nav);}
+  if(nav.parentElement!==parent){if(home)parent.insertBefore(nav,by('hblWorkStatus'));else parent.prepend(nav);}
   nav.querySelector('[data-mini-action=home]').hidden=home;
   const chat=by('hblChatToggle');
   nav.querySelector('[data-mini-action=chat]').hidden=home||!chat||chat.hidden;

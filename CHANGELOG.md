@@ -1,3 +1,7 @@
+## v10.10.3 – 18.12.2026 · Codex
+
+In der mobilen Mini-Ansicht stehen Arbeitszeit, Testversionshinweis, Sync-Ampel und Einstellungen in einer Zeile unter der Begrüßung. Statusmeldungen behalten eine eigene Zeile.
+
 ## v10.10.2 – 18.12.2026 · Codex
 
 Kompakter Dashboard-Kopf ohne doppelte Mein-HBL-Kachel. Das Zahnrad öffnet die Einstellungen mit Version und Signatur. Im einfachen Modus startet die Zeit direkt. Bei detaillierter Erfassung öffnet „Arbeit starten“ die sechs Tätigkeiten. Tippen auf die laufende Tätigkeit öffnet Wechsel, Nachtrag und Übersicht sowie bei geplantem Unterricht die Ausfalloption.
