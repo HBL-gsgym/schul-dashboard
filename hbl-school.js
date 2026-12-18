@@ -212,7 +212,8 @@
  }
  function render(){
   if(!host?.isConnected)return;
-  host.replaceChildren(node('h1',screen==='admin'?'Administration':'Schulzugehörigkeit'),button('Zum Dashboard',()=>hblNavigate('./')));
+  const back=button('Zum Dashboard',()=>hblNavigate('./'));back.classList.add('hbl-page-return');
+  host.replaceChildren(node('h1',screen==='admin'?'Administration':'Schulzugehörigkeit'),back);
   if(!overview){host.append(node('p','Schuldaten werden geladen …'));return;}
   if(!overview.available){host.append(node('p','Die Schulorganisation ist derzeit nicht verfügbar.'));return;}
   if(screen==='admin')renderAdmin();else renderSelf();

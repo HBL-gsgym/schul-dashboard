@@ -224,7 +224,8 @@
   const views=node('select');views.setAttribute('aria-label','Kalenderansicht');
   for(const [value,text] of Object.entries({month:'Monat',week:'Woche',day:'Tag'})){const option=node('option',text);option.value=value;views.append(option);}
   views.value=mode;views.onchange=()=>{mode=views.value;render();};
-  head.append(btn('Dashboard',()=>hblNavigate('./')),previous,btn('Heute',()=>selectDate(M.berlinToday())),next,input,views,btn('+ Termin',()=>openEntry()),btn('Aktualisieren',load));
+  const back=btn('Dashboard',()=>hblNavigate('./'));back.classList.add('hbl-page-return');
+  head.append(back,previous,btn('Heute',()=>selectDate(M.berlinToday())),next,input,views,btn('+ Termin',()=>openEntry()),btn('Aktualisieren',load));
   const output=node('p',status,'personal-calendar-status');output.setAttribute('role','status');
   const prefs=prepDone.__calendarFilters||{};
   const filters=node('div',null,'personal-calendar-filters');

@@ -10,9 +10,9 @@
   ['vorbereitung-diese','Vorbereitung','preparation',2],['vorbereitung-naechste','Nächste Woche','nextWeek',2],
   ['notizen','Notizen','notebook',3],['links','Meine Links','links',2],
   ['notenschluessel','Notenschlüssel','scale',0],['arbeitszeit','Arbeitszeit','unterricht',3],
-  ['kalender','Schuljahr','kalender',1],['faecher','Fächer','subjects',0],['suche','Websuche','search',1]
+  ['kalender','Schuljahr','kalender',1],['faecher','Fächer','subjects',0],['suche','Websuche','search',1],['konto','Mein HBL','settings',3]
  ];
- const extra=new Set(['termine','chat','arbeitszeit']);
+ const extra=new Set(['termine','chat','arbeitszeit','konto']);
  const key=()=>[profile(),hblIsBasic()?'basic':hblWorkLayoutMode||'expert'].join('-');
  const txt=(el,value)=>{if(el.textContent!==value)el.textContent=value;};
  function lesson(){
@@ -26,6 +26,7 @@
  }
  function open(id,smart=true){
   if(!preference())return false;
+  if(id==='konto'){openMeinHbl();return true;}
   if(id==='chat'){const b=by('hblChatToggle');if(b&&!b.hidden)b.click();return true;}
   if(id==='termine')return hblNavigate('?kalender');
   if(id==='arbeitszeit')return hblNavigate('?arbeitszeit');
@@ -82,6 +83,7 @@
   const n=document.querySelector('.hbl-notes [data-recent] button');
   const links=Number(by('hblLinksRoot')?.dataset.count||0)+document.querySelectorAll('#hblMusicLinks a').length;
   return {late,count,values:{
+   konto:'Konto und Einstellungen',
    mitarbeit:current?'Jetzt · '+current.label:document.querySelectorAll('.pcourse-action').length+' Kurse',
    termine:window.HblCalendar?.preview()||'Kalender öffnen',
    chat:count?count+' ungelesen':'Zum Chat',
@@ -95,8 +97,39 @@
    arbeitszeit:window.hblMiniWork?.()||'Übersicht öffnen',kalender:'Ferien und Schultage',faecher:'Materialien',suche:'Im Web suchen'
   }};
  }
+ // Keep one live control group and one sync indicator across cached views.
+ let nav;
+ function park(){
+  if(nav?.isConnected&&by('hblAppRoot')?.contains(nav))by('hblAppRoot').before(nav);
+ }
+ function navigation(){
+  const root=document.documentElement,host=by('hblAppRoot');
+  const enabled=profile()==='app'&&preference()&&root.dataset.access==='ready'&&!!host;
+  root.toggleAttribute('data-mini-nav',enabled);
+  if(!enabled){if(nav)nav.hidden=true;return;}
+  if(!nav){
+   nav=document.createElement('nav');nav.id='hblMiniNav';nav.setAttribute('aria-label','App-Navigation');
+   const add=(icon,label,action)=>{
+    const b=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);
+    b.dataset.miniAction=icon;b.append(hblNavIcon(icon));b.onclick=action;nav.append(b);return b;
+   };
+   add('home','Dashboard',()=>{
+    if(history.state?.miniFromHome)history.back();else hblNavigate('./');
+   }).append('Dashboard');
+   add('chat','Chat',()=>open('chat'));
+   add('settings','Mein HBL',()=>openMeinHbl());
+  }
+  nav.hidden=false;
+  const intro=host.querySelector('.hero-headline');
+  const home=!!intro&&!by('dashboardBoard')?.classList.contains('mini-detail');
+  const parent=home?intro:host;
+  if(nav.parentElement!==parent){if(home)parent.append(nav);else parent.prepend(nav);}
+  nav.querySelector('[data-mini-action=home]').hidden=home;
+  const chat=by('hblChatToggle');
+  nav.querySelector('[data-mini-action=chat]').hidden=home||!chat||chat.hidden;
+ }
  function sync(){
-  const board=by('dashboardBoard');if(!board||hblPointerDrag)return;
+  const board=by('dashboardBoard');if(!board){navigation();return;}if(hblPointerDrag)return;
   const grid=by('hblMiniGrid')||build(board);
   const active=preference(),id=new URLSearchParams(location.search).get('mini');
   const target=active&&id&&hblTileById(id);
@@ -105,6 +138,7 @@
   board.classList.toggle('mini-away',active&&!detail);
   board.classList.toggle('mini-detail',!!detail);
   for(const tile of board.children)tile.classList.toggle('mini-selected',tile===detail);
+  navigation();
   if(grid.hidden||document.documentElement.dataset.access!=='ready')return;
   const entries=new Map(Array.from(grid.children,t=>[t.dataset.mini,t]));
   const saved=prepDone.__miniOrdersV1?.[key()];
@@ -115,7 +149,7 @@
    const tile=entries.get(name);if(!tile)continue;
    if(grid.children[i]!==tile)grid.insertBefore(tile,grid.children[i]);i++;
    const chat=by('hblChatToggle');
-   tile.hidden=name==='chat'?(!chat||chat.hidden):!extra.has(name)&&hblTileById(name)?.hidden;
+   tile.hidden=name==='konto'?profile()!=='app':name==='chat'?(!chat||chat.hidden):!extra.has(name)&&hblTileById(name)?.hidden;
    tile.classList.toggle('mini-late',name==='aufgaben'&&late>0);
    tile.classList.toggle('mini-new',name==='chat'&&!!count);
    txt(tile.querySelector('small'),values[name]);
@@ -123,7 +157,7 @@
  }
  let frame;
  function refresh(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;sync();});}
- window.HblMini={open,save,sync,refresh,preference,choose(value){
+ window.HblMini={park,open,save,sync,refresh,preference,choose(value){
   hblWorkspace.change({mini:{...prepDone.__workspace?.mini,[profile()]:value}});sync();
  }};
  for(const event of ['hbl-route-changed','hbl-cloud-status','hbl-work-calendar-changed','hbl-work-mode-changed','pageshow','resize'])window.addEventListener(event,refresh);

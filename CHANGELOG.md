@@ -1,3 +1,7 @@
+## v10.10.1 – 18.12.2026 · Codex
+
+In der mobilen Mini-Ansicht ersetzen die Kacheln die untere und die schwebende Leiste. Mein HBL ist über eine eigene Kachel und das Zahnrad im Kopf erreichbar. Funktionsseiten verwenden denselben Dashboard-Button mit Sync-Status, Einstellungen und freigeschaltetem Chat. Desktop und klassische Ansicht behalten ihre Navigation.
+
 ## v10.10.0 – 18.12.2026 · Codex
 
 Mini-Kacheln zeigen aktuelle Informationen aus dem Dashboard. In der App starten sie automatisch, am Desktop bleibt die klassische Ansicht voreingestellt. Unter Mein HBL → Design → Dashboard-Ansicht lässt sich beides wechseln. Am Griff verschieben, zum Öffnen antippen und mit Zurück zur Übersicht wechseln. Bei zugeordnetem Unterricht führt die Kurskachel direkt zum Kurs.

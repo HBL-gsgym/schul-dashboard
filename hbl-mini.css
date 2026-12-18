@@ -31,3 +31,18 @@ html[data-world=glass] #hblMiniGrid>[data-mini]:not(.tile-dragging){backdrop-fil
 #hblMiniGrid .mini-logo.tone-1{background-position:-60.5px -18.79px}
 #hblMiniGrid .mini-logo.tone-2{background-position:-12.83px -60.73px}
 #hblMiniGrid .mini-logo.tone-3{background-position:-60.5px -60.73px}
+
+/* App-only compact navigation. The same buttons travel with the active view. */
+html[data-platform=app][data-mini-nav] body{padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}
+html[data-platform=app][data-mini-nav] body :is(#hblQuickbar,#hblMobileNav,#hblMiniBack,.hbl-page-return,.part-nav:has(.part-back),a.back[href="./"]),
+html[data-mini-nav] .wrapper:has(.mini-detail)>header,
+html:not([data-mini-nav]) #hblMiniNav,#hblMiniNav[hidden],#hblMiniNav button[hidden]{display:none!important}
+#hblMiniNav{display:flex;align-items:center;gap:6px;max-width:100%;margin-inline-start:auto}
+#hblAppRoot>#hblMiniNav{margin:0 auto 10px;width:min(100%,1440px);box-sizing:border-box;padding:4px 8px;position:relative;z-index:2}
+#hblMiniNav button{display:inline-flex;justify-content:center;align-items:center;gap:7px;min-width:42px;min-height:42px;padding:8px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:13px;font:700 14px/1.2 var(--ws-font,system-ui)}
+#hblMiniNav [data-mini-action=home]{order:-1;margin-inline-end:auto;padding-inline:12px}
+#hblMiniNav #hblSyncNotice{width:42px;height:42px;min-width:42px;padding:0;gap:0;display:inline-flex;justify-content:center;align-items:center}
+#hblMiniNav #hblSyncNotice .sync-label{display:none}
+#hblMiniNav button:focus-visible{outline:2px solid var(--accent)}
+@media(max-width:350px){#hblAppRoot>#hblMiniNav{gap:3px;padding-inline:0}#hblMiniNav [data-mini-action=home]{padding-inline:6px}}
+@media print{#hblMiniNav{display:none!important}}

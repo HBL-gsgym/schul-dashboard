@@ -25,7 +25,9 @@
     // Kein Austausch derselben Leiste bei Kurs- oder Tabwechseln.
     if(previous?.dataset.navMode===mode)return;
     const nav=previous||document.createElement('nav');
-    if(previous)groups.set(previous.dataset.navMode,[...previous.childNodes]);
+    if(previous)groups.set(previous.dataset.navMode,[...previous.childNodes].filter(n=>n.id!=='hblSyncNotice'));
+    const sync=previous?.querySelector('#hblSyncNotice');
+    if(sync)document.body.append(sync);
     nav.replaceChildren();
     nav.hidden=mode==='none';
     nav.style.gridTemplateColumns='';

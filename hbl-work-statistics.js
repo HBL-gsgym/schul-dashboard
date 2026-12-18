@@ -328,7 +328,7 @@
   const nextHost=document.getElementById('hblWorkPage');
   if(host!==nextHost||!host.firstChild){
    host=nextHost;
-   host.innerHTML='<header class="card"><a href="./">‹ Dashboard</a><h1>Meine Arbeitszeit</h1><div class="hbl-work-periods" role="group" aria-label="Auswertungszeitraum"></div><div class="hbl-work-periods"><button type="button" data-work-previous aria-label="Vorheriger Zeitraum">‹</button><strong data-work-range></strong><button type="button" data-work-next aria-label="Nächster Zeitraum">›</button><button type="button" data-work-today>Heute</button><label>Datum <input type="date" data-work-date></label><button type="button" data-work-retro>Nachtragen</button></div><p data-work-status role="status"></p></header><div data-work-report></div>';
+   host.innerHTML='<header class="card"><a class="hbl-page-return" href="./">‹ Dashboard</a><h1>Meine Arbeitszeit</h1><div class="hbl-work-periods" role="group" aria-label="Auswertungszeitraum"></div><div class="hbl-work-periods"><button type="button" data-work-previous aria-label="Vorheriger Zeitraum">‹</button><strong data-work-range></strong><button type="button" data-work-next aria-label="Nächster Zeitraum">›</button><button type="button" data-work-today>Heute</button><label>Datum <input type="date" data-work-date></label><button type="button" data-work-retro>Nachtragen</button></div><p data-work-status role="status"></p></header><div data-work-report></div>';
    const controls=host.querySelector('.hbl-work-periods');
    for(const [key,label] of Object.entries(modes)){
     const tab=button(label,()=>{mode=key;void refresh();});tab.dataset.workMode=key;controls.append(tab);
