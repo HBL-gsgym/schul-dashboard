@@ -555,3 +555,45 @@ html[data-world] body .mein-hbl .settings-group svg{margin:0;color:var(--ws-acti
  .mein-hbl #meinHblTitle{font-size:1.04rem}
  .mein-hbl [data-close]{padding-inline:8px}
 }
+
+/* Keep the existing sticky columns and scrolling containers. */
+@media screen{
+ html[data-world] body{
+  --table-heading:color-mix(in srgb,var(--ws-action) 10%,var(--ws-panel));
+  --table-band:color-mix(in srgb,var(--ws-action) 4%,var(--ws-panel));
+  --table-active:color-mix(in srgb,var(--ws-action) 13%,var(--ws-panel));
+  --table-rule:color-mix(in srgb,var(--ws-action) 24%,var(--ws-line));
+ }
+ :is(.grade-scroll,.part-table-scroll){
+  border-radius:var(--ws-control-radius);border-color:var(--table-rule);
+  font-variant-numeric:tabular-nums;
+ }
+ :is(.grade-scroll,.part-table-scroll) thead tr>th,
+ #weeklyTimetable .dayhead{
+  color:var(--ws-ink);background-color:var(--table-heading);
+  font-family:var(--ws-font);font-weight:750;
+  box-shadow:inset 0 -2px var(--table-rule);
+ }
+ #weeklyTimetable .dayhead{border-radius:var(--ws-control-radius)}
+ .grade-scroll thead tr:nth-child(2)>th{background-color:var(--ws-soft)}
+ :is(.grade-scroll,.part-table-scroll) tbody tr{
+  --row-surface:var(--ws-panel);
+ }
+ :is(.grade-scroll,.part-table-scroll) tbody tr:nth-child(even){--row-surface:var(--table-band)}
+ @media(hover:hover){
+  :is(.grade-scroll,.part-table-scroll) tbody tr:hover{--row-surface:var(--table-active)}
+ }
+ :is(.grade-scroll,.part-table-scroll) tbody tr:focus-within{--row-surface:var(--table-active)}
+ :is(.grade-scroll,.part-table-scroll) tbody tr>:is(th,td):not(.grade-mean,.grade-ma-cell){
+  background-color:var(--row-surface);
+ }
+ :is(.grade-scroll,.part-table-scroll) tbody tr>:nth-child(2){
+  box-shadow:inset -2px 0 var(--table-rule);
+ }
+ :is(.grade-scroll,.part-table-scroll) tbody tr:focus-within>:first-child{
+  box-shadow:inset 3px 0 var(--ws-action);
+ }
+ :is(.grade-scroll,.part-table-scroll) tbody tr>td:nth-child(2){font-weight:650}
+ :is(.grade-scroll,.part-table-scroll) :is(input,select,button):focus-visible,
+ #weeklyTimetable button:focus-visible{outline:2px solid var(--ws-action);outline-offset:-2px}
+}

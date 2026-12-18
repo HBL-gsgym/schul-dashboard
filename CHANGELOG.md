@@ -1,3 +1,9 @@
+## v10.8.8 – 18.12.2026 · Codex
+
+Neue Dateinamen für die aus dem Vektorlogo erzeugten App-Symbole. Das PWA-Manifest wird online auf Aktualität geprüft und bleibt offline verfügbar.
+
+Einheitliche Kopfzeilen in Noten, Mitarbeit und Wochenstundenplan. Dezente Zeilenstreifen und Hervorhebung der aktiven Schülerzeile beim Bearbeiten.
+
 ## v10.8.7 – 18.12.2026 · Codex
 
 Mein HBL gruppiert Einstellungen in Arbeitsplatz und Konto & Dienste. Symbole erleichtern die Auswahl. Der Schließen-Button bleibt beim Scrollen erreichbar.

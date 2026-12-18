@@ -1,8 +1,8 @@
 /* HBL v5.5 – Offline-App-Shell & Push-Empfang. Keine Nutzerdaten im SW-Cache. */
-const CACHE="hbl-pwa-shell-v1087-settings";
-const ASSETS=["./hbl-nav-icons.js?v=10.8.7","./hbl-documents.js?v=10.8.0","./hbl-minutes.js?v=10.7.0","./hbl-notes.js?v=10.8.0","./hbl-notes.css?v=10.7.0","./hbl-grade-key.js?v=10.2.1","./hbl-grade-key.css?v=10.2.2","./hbl-work-time.js?v=10.3.8","./hbl-work-statistics.js?v=10.3.2","./hbl-work-time.css?v=10.3.1","./hbl-school.js?v=10.6.0","./hbl-school.css?v=10.0.3","./hbl-school-calendar.js?v=9.1.0","./hbl-calendar.css?v=10.2.0","./hbl-calendar-model.js?v=10.1.0","./hbl-calendar.js?v=10.6.0","./hbl-icon-192.png?v=10.8.2","./hbl-icon-180.png?v=10.8.2","./hbl-icon-48.png?v=10.8.2","./hbl-icon.svg?v=10.8.2","./hbl-sync-indicator.js?v=10.8.2","./hbl-workspace.js?v=10.8.2","./hbl-workspace.css?v=10.8.7","./hbl-pwa-update.js?v=8.1.0","./hbl-quickbar.css?v=9.0.0","./hbl-quickbar.js?v=10.8.2","./hbl-music.js?v=10.0.4","./supabase/functions/hbl-push-dispatch/push-policy.mjs?v=6.0.0","./mein-hbl.js?v=10.8.7","./hbl-grades.js?v=5.9.20","./hbl-participation-grades.js?v=7.4.0","./hbl-class-rosters.js?v=10.0.5","./hbl-seating.js?v=5.9.21","./hbl-seat-rating.js?v=7.6.0","./hbl-seat-view.js?v=10.2.3","./hbl-course-page.js?v=10.0.5","./hbl-course-page.css?v=10.2.3","./hbl-courses.js?v=10.0.10","./hbl-course-ids.js?v=5.9.10","./","./index.html","./mobile.css?v=10.4.2","./cloud.css?v=10.3.4",
+const CACHE="hbl-pwa-shell-v1088-tables-icons";
+const ASSETS=["./hbl-nav-icons.js?v=10.8.7","./hbl-documents.js?v=10.8.0","./hbl-minutes.js?v=10.7.0","./hbl-notes.js?v=10.8.0","./hbl-notes.css?v=10.7.0","./hbl-grade-key.js?v=10.2.1","./hbl-grade-key.css?v=10.2.2","./hbl-work-time.js?v=10.3.8","./hbl-work-statistics.js?v=10.3.2","./hbl-work-time.css?v=10.3.1","./hbl-school.js?v=10.6.0","./hbl-school.css?v=10.0.3","./hbl-school-calendar.js?v=9.1.0","./hbl-calendar.css?v=10.2.0","./hbl-calendar-model.js?v=10.1.0","./hbl-calendar.js?v=10.6.0","./hbl-icon-180.png?v=10.8.2","./hbl-icon-48.png?v=10.8.2","./hbl-icon.svg?v=10.8.2","./hbl-sync-indicator.js?v=10.8.2","./hbl-workspace.js?v=10.8.2","./hbl-workspace.css?v=10.8.8","./hbl-pwa-update.js?v=8.1.0","./hbl-quickbar.css?v=9.0.0","./hbl-quickbar.js?v=10.8.2","./hbl-music.js?v=10.0.4","./supabase/functions/hbl-push-dispatch/push-policy.mjs?v=6.0.0","./mein-hbl.js?v=10.8.7","./hbl-grades.js?v=5.9.20","./hbl-participation-grades.js?v=7.4.0","./hbl-class-rosters.js?v=10.0.5","./hbl-seating.js?v=5.9.21","./hbl-seat-rating.js?v=7.6.0","./hbl-seat-view.js?v=10.2.3","./hbl-course-page.js?v=10.0.5","./hbl-course-page.css?v=10.2.3","./hbl-courses.js?v=10.0.10","./hbl-course-ids.js?v=5.9.10","./","./index.html","./mobile.css?v=10.4.2","./cloud.css?v=10.3.4",
  "./hbl-v55.css?v=6.0.6","./hbl-v56.css?v=10.0.4","./hbl-v57.css?v=5.9.7-chat","./hbl-v58.css?v=5.8","./hbl-v59.css?v=10.0.10","./mobile.js?v=10.8.2","./cloud.js?v=10.8.0",
- "./hbl-v55.js?v=10.3.0","./hbl-v56.js?v=10.3.8","./hbl-v57.js?v=10.3.9","./hbl-v58.js?v=5.9.5","./hbl-v59.js?v=6.0.7","./manifest.webmanifest?v=10.8.2","./hbl-icon-512.png?v=10.8.2","./hbl-icon-maskable-512.png?v=10.8.2","./manifest.webmanifest","./hbl-icon.svg","./hbl-icon-192.png","./hbl-icon-512.png","./hbl-icon-180.png","./hbl-icon-48.png","./hbl-icon-maskable-512.png"];
+ "./hbl-v55.js?v=10.3.0","./hbl-v56.js?v=10.3.8","./hbl-v57.js?v=10.3.9","./hbl-v58.js?v=5.9.5","./hbl-v59.js?v=6.0.7","./manifest.webmanifest?v=10.8.2","./manifest.webmanifest","./hbl-icon.svg","./hbl-app-vector-192.png","./hbl-app-vector-512.png","./hbl-icon-180.png","./hbl-icon-48.png","./hbl-app-vector-maskable-512.png"];
 self.addEventListener("install",event=>{
  // Auch die beiden Shell-URLs "./" und "./index.html" müssen beim Update
  // frisch bezogen werden: sonst kann der neue Cache alte HTML-Versionen enthalten.
@@ -21,6 +21,21 @@ self.addEventListener("fetch",event=>{
  if(req.method!=="GET")return;
  const url=new URL(req.url);
  if(url.origin!==self.location.origin||!url.pathname.startsWith(new URL(self.registration.scope).pathname))return;
+ // Android may still request the manifest URL from an older installation.
+ if(url.pathname===new URL("manifest.webmanifest",self.registration.scope).pathname){
+  event.respondWith((async()=>{
+   const cache=await caches.open(CACHE);
+   try{
+    const response=await fetch(req,{cache:"no-cache"});
+    if(response.ok){
+     await cache.put("./manifest.webmanifest",response.clone()).catch(()=>{});
+     return response;
+    }
+   }catch{}
+   return await cache.match("./manifest.webmanifest")||Response.error();
+  })());
+  return;
+ }
  if(req.mode==="navigate"){
   // Ein Seitenwechsel ("?kurs=…" -> "./") darf NICHT die veraltete
   // HTTP-Cache-Version der Startseite liefern. Nur offline ist der PWA-Cache erlaubt.
@@ -47,7 +62,7 @@ self.addEventListener("push",event=>{
  const body=typeof data.body==="string"?data.body.slice(0,180):"Du hast eine Erinnerung.";
  const tag=typeof data.tag==="string"?data.tag.slice(0,180):"hbl-unterricht";
  event.waitUntil(self.registration.showNotification(title,{
-  body,tag,icon:"./hbl-icon-192.png",badge:"./hbl-icon-192.png",data:{url:"./"},timestamp:Date.now()
+  body,tag,icon:"./hbl-app-vector-192.png",badge:"./hbl-app-vector-192.png",data:{url:"./"},timestamp:Date.now()
  }));
 });
 self.addEventListener("notificationclick",event=>{
