@@ -122,6 +122,18 @@ async function loadRemote({force=false}={}){
  status("Cloud synchronisiert · Stand "+revision+" ✓",false,"synced");
  controls();
 }
+// A rejected revision can also mean that another client already saved this exact state.
+// Check once, read-only. Never replay a write or replace a local draft here.
+async function verifyConflict(session,changes){
+ const pending=getPending();
+ if(!pending||!user||loggingOut||retrying)return;
+ try{
+  const {data,error}=await client.from("hbl_dashboard_snapshots").select("content,revision").eq("user_id",user.id).maybeSingle();
+  if(error||session!==sessionVersion||changes!==changeVersion||!paused||loggingOut||retrying)return;
+  if(acknowledgeMatchingSnapshot(data,pending))return;
+  if(validDemoData(data?.content)&&sameJSON(pending,getPending()))comparedConflict=[session,changes,data.revision].join("/");
+ }catch{ /* Keep the original error and local backup until the next regular check. */ }
+}
 async function cloudWrite(snapshot){
  if(!active||!client||!user)throw Error("Nicht angemeldet");
  if(paused){
@@ -134,7 +146,8 @@ async function cloudWrite(snapshot){
  changeVersion++;
  if(error){
   paused=true;lastError=error.message||"Synchronisierung fehlgeschlagen";
-  status(/VERSION_CONFLICT/.test(lastError)?"Anderes Gerät hat neuere Daten – bitte prüfen":("Cloud nicht gespeichert: "+lastError),true);
+  if(/VERSION_CONFLICT/.test(lastError))void verifyConflict(session,changeVersion);
+  status(/VERSION_CONFLICT/.test(lastError)?"Cloud-Stand geändert · lokale Änderungen bleiben gesichert" :("Cloud nicht gespeichert: "+lastError),true);
   throw error;
  }
  revision=Number(data);
@@ -144,12 +157,14 @@ async function cloudWrite(snapshot){
  lastError="";
  status(dirty?"Weitere Änderungen werden gespeichert …":"Cloud synchronisiert · Stand "+revision+" ✓",false,dirty?"pending":"synced");
 }
+let queuedSave=null;
 window.savePrepFile=function(){
  if(loggingOut)return Promise.reject(Error("Abmeldung läuft. Bitte kurz warten."));
  if(restoring)return Promise.resolve();
  if(!active)return Promise.reject(Error("Bitte zuerst anmelden."));
  const snapshot=JSON.parse(JSON.stringify(prepDone));
  const session=sessionVersion;
+ if(!paused&&queuedSave?.session===session&&sameJSON(queuedSave.snapshot,snapshot))return queuedSave.promise;
  changeVersion++;
  dirty=true;
  try{rememberPending(snapshot);}catch(e){return Promise.reject(e);}
@@ -158,6 +173,10 @@ window.savePrepFile=function(){
   if(session!==sessionVersion)throw Error("Sitzung wurde gewechselt. Lokale Sicherung bleibt erhalten.");
   return cloudWrite(snapshot);
  });
+ const entry={session,snapshot,promise:queue};
+ queuedSave=entry;
+ const release=()=>{if(queuedSave===entry)queuedSave=null;};
+ queue.then(release,release);
  return queue;
 };
 function beginStartup(){
@@ -351,7 +370,11 @@ async function retryPending(){
   await queue.catch(()=>{});
   if(session!==sessionVersion||changes!==changeVersion)return;
   if(dirty){
-   try{rememberPending(JSON.parse(JSON.stringify(prepDone)));}
+   try{
+    const local=JSON.parse(JSON.stringify(prepDone));
+    const backup=getPending();
+    if(!backup||pendingBackupFailed||!sameJSON(backup.content,local))rememberPending(local);
+   }
    catch(e){return;}
   }
   const pending=getPending();

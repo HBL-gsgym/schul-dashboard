@@ -271,14 +271,16 @@
   if(result.error||!result.data?.now)throw Error('Arbeitszeitverlauf konnte nicht geladen werden. Bitte erneut versuchen.');
   return result.data;
  }
+ let projectionRequested=false;
  let projectionKey='',projectionPending=false,blockedKey='',retryAfter=0;
  function notifyProjection(){
   root.dispatchEvent(new Event('hbl-work-sync-changed'));
  }
  root.hblWorkSyncConflict=()=>!!blockedKey&&owner===account();
- async function project(){
+ async function project(followUp=false){
   const user=account(),snapshot=root.hblWorkSnapshotRevision?.(),revision=root.HblCalendar?.workRevision?.();
-  if(projectionPending||!state?.activated||!user||owner!==user||snapshot==null||revision==null||root.hblScheduleWriting||!navigator.onLine)return;
+  if(projectionPending){projectionRequested=true;return;}
+  if(!state?.activated||!user||owner!==user||snapshot==null||revision==null||root.hblScheduleWriting||!navigator.onLine)return;
   const now=serverNow(),date=dateFormat.format(new Date(now)),until=calendar.add(date,90);
   const key=[user,date,snapshot,revision].join('|');
   if(key===projectionKey||key===blockedKey||Date.now()<retryAfter)return;
@@ -305,6 +307,7 @@
      const refresh=[root.hblCheckWorkSnapshot?.()];
      if(!document.querySelector('.personal-calendar-dialog[open]'))refresh.push(root.HblCalendar?.refreshWork());
      await Promise.allSettled(refresh);
+     projectionRequested=true;
     }else retryAfter=Date.now()+60000;
     return;
    }
@@ -313,7 +316,12 @@
    root.dispatchEvent(new Event('hbl-work-history-changed'));
   }catch(_){
    if(account()===user)retryAfter=Date.now()+60000;
-  }finally{projectionPending=false;}
+  }finally{
+   projectionPending=false;
+   // Refresh events can arrive while a previous revision is still being projected.
+   // Fold them into one check. The revision key prevents repeats for unchanged data.
+   if(projectionRequested){projectionRequested=false;if(!followUp)void project(true);}
+  }
  }
  function formatInstant(value){
   const instant=new Date(value);

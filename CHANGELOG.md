@@ -1,3 +1,7 @@
+## v10.8.9 – 18.12.2026 · Codex
+
+Gleichzeitige identische Speicherungen werden gebündelt. Bei Versionskonflikten prüft HBL den Inhalt, ohne abweichende Entwürfe zu überschreiben. Die Arbeitszeitplanung prüft zwischenzeitliche Änderungen erneut. Doppelte Profilabfragen entfallen.
+
 ## v10.8.8 – 18.12.2026 · Codex
 
 Neue Dateinamen für die aus dem Vektorlogo erzeugten App-Symbole. Das PWA-Manifest wird online auf Aktualität geprüft und bleibt offline verfügbar.

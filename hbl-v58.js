@@ -160,7 +160,7 @@ function init(){
   });
  }
  window.addEventListener("hbl-cloud-status",()=>void checkProfile());
- window.addEventListener("hbl-profile-changed",()=>{if(activeId)void checkProfile();});
+ // This module publishes hbl-profile-changed after loading or saving the profile.
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)void checkProfile();});
  void checkProfile();
 }
