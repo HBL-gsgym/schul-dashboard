@@ -1,3 +1,7 @@
+## v10.9.0 – 18.12.2026 · Codex
+
+Mein HBL startet bei fehlender Moduswahl in Basis mit einfacher Zeiterfassung. Vorbereitung, Notenschlüssel, Kurznotizen und Klassenstundenplan sind einzeln zuschaltbar. Experte zeigt wieder die bisherigen Layouts, Aktivitätsansichten, Handschrift und Protokolle. Beide Modi verwenden dieselben persönlichen Inhalte.
+
 ## v10.8.10 – 18.12.2026 · Codex
 
 Ungenutzte Hintergrundgrafiken und die frühere Linkdarstellung aus der Startseite entfernt. Persönliche Links und Fachdesigns bleiben erhalten.

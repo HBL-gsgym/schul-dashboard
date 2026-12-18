@@ -597,3 +597,13 @@ html[data-world] body .mein-hbl .settings-group svg{margin:0;color:var(--ws-acti
  :is(.grade-scroll,.part-table-scroll) :is(input,select,button):focus-visible,
  #weeklyTimetable button:focus-visible{outline:2px solid var(--ws-action);outline-offset:-2px}
 }
+
+/* Keep the mode switch and its impact together on narrow screens. */
+html[data-world] body .mein-hbl .settings-group .mode-choice{border-radius:var(--ws-control-radius) var(--ws-control-radius) 0 0}
+.mein-hbl [data-workspace-mode]{margin-left:auto;max-width:100%;font:inherit}
+.mein-hbl #hblModeInfo,.mein-hbl [data-mode-status]{padding:6px 10px;color:var(--ws-muted);line-height:1.35}
+.mein-hbl [data-extra]{width:19px;height:19px;accent-color:var(--ws-action);margin-right:10px}
+html[data-hbl-mode=basic] :is(#hblPlanSelect[hidden],.hbl-notes .nb-actions,.hbl-notes [data-formats]){display:none!important}
+
+html[data-hbl-mode=basic] #hblNotebook [data-library] :is(h2:first-child,.nb-row:has([data-new]),[data-new],[data-filter]){display:none!important}
+#hblNotebook [data-plain] textarea{width:100%;box-sizing:border-box;font:inherit;color:inherit;background:var(--panel);padding:.75rem}

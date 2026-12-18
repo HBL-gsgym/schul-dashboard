@@ -17,6 +17,7 @@ book.innerHTML=`
 <select aria-label="Dokumente filtern" data-filter><option value="">Alle</option><option value="pin">★ Favoriten</option><option value="draft">Entwürfe</option><option value="minutes">Protokolle</option><option value="notes">Notizen</option></select>
 <select aria-label="Ordner filtern" data-folders><option value="">Alle Ordner</option></select>
 <div data-list></div></section>
+<section data-plain hidden><p hidden>Diese Notiz kannst du im Expertenmodus öffnen.</p><textarea aria-label="Notiztext" rows="10"></textarea></section>
 <section data-minutes hidden></section>
 <section data-editor hidden>
 <div class="nb-row" data-tools><button data-return hidden>✓ Fertig</button>
@@ -64,8 +65,8 @@ function list(){
  if(!owner||document.documentElement.dataset.access!=='ready')return;
  const query=$('[type=search]').value.toLowerCase();
  const folders=new Set();
- const filter=$('[data-filter]').value,select=$('[data-folders]');
- const sorted=[...notes()].reverse().sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||b.time-a.time);
+ const filter=window.hblIsBasic()?'':$('[data-filter]').value,select=$('[data-folders]');
+ const sorted=[...notes()].filter(n=>!window.hblIsBasic()||(!n.minutes&&n.format==='portrait')).reverse().sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||b.time-a.time);
  for(const n of sorted)if(n.folder)folders.add(n.folder);
  const previous=select.value;
  select.replaceChildren(new Option('Alle Ordner',''));
@@ -138,6 +139,7 @@ function persist(n,deleted=false){
  catch{failed=true;$('small').textContent='Speicherung fehlgeschlagen – bitte geöffnet lassen und Daten sichern.';}
 }
 function create(format,text=''){
+ if(window.hblIsBasic()&&(!text||format!=='portrait'))return;
  if(!owner||owner!==account()||!serverReady||!store.ready)return;
  const n={id:crypto.randomUUID(),title:text.slice(0,60),folder:'',format,paper:'lines',pages:[[]]};
  if(format==='minutes')window.HblMinutes.init(n);
@@ -170,8 +172,23 @@ function open(n){
  $('[data-editor]').hidden=!n||!!n.minutes;
  for(const el of [title,folder,$('[data-back]')])el.hidden=!n;
  $('strong').hidden=!!n;
+ const plain=$('[data-plain]'),input=plain.querySelector('textarea');
+ plain.hidden=!n||!window.hblIsBasic();
+ input.oninput=null;input.value='';
  if(!n){list();return;}
  title.value=n.title;folder.value=n.folder;
+ if(!plain.hidden){
+  $('[data-editor]').hidden=host.hidden=true;
+  const item=n.pages?.[0]?.[0];
+  const editable=!n.minutes&&n.pages?.length===1&&n.pages[0].length===1&&typeof item?.text==='string';
+  plain.querySelector('p').hidden=editable;
+  title.disabled=folder.disabled=input.hidden=!editable;
+  if(editable){
+   input.value=item.text;
+   input.oninput=()=>{if(note===n&&owner===account()){item.text=input.value;save();}};
+  }
+  return;
+ }
  if(n.minutes){
   const show=()=>open(n);
   const ink=(index,part)=>{
@@ -220,7 +237,7 @@ function sync(){
  const id=account();
  if(owner!==id){
   document.querySelector('#hblMinutesPrint')?.remove();
-  dockEditor();owner=id;request++;hits=[];clearTimeout(searchTimer);$('[data-minutes]').replaceChildren();$('dialog')?.close();book.close();note=null;reset();failed=false;
+  dockEditor();$('[data-plain] textarea').value='';owner=id;request++;hits=[];clearTimeout(searchTimer);$('[data-minutes]').replaceChildren();$('dialog')?.close();book.close();note=null;reset();failed=false;
   title.value=folder.value=$('[type=search]').value=$('[data-filter]').value=$('[data-folders]').value='';
   ctx.clearRect(0,0,canvas.width,canvas.height);
  }
@@ -244,6 +261,7 @@ function sync(){
   }
  }
  add.onclick=()=>toggle(formats.hidden);
+ tile.querySelector('[data-book]').textContent=window.hblIsBasic()?'Alle Notizen →':'Alle Dokumente →';
  tile.querySelector('[data-book]').onclick=()=>{toggle(false);open(null);store.acknowledge();void store.refresh();};
  const form=tile.querySelector('form');
  if(form.dataset.owner!==String(id)){form.reset();form.dataset.owner=String(id);}

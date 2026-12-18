@@ -9,6 +9,8 @@ window.openMeinHbl=function(){
   <section data-home>
    <div class="settings-group" role="group" aria-labelledby="workspaceGroup">
     <h3 id="workspaceGroup">Arbeitsplatz</h3>
+    <label class="mode-choice"><span>Modus</span><select data-workspace-mode aria-describedby="hblModeInfo"><option value="basic">Basis</option><option value="expert">Experte</option></select></label>
+    <small id="hblModeInfo"></small><small role="status" data-mode-status hidden></small>
     <button data-design>Design</button>
     <button data-tiles>Dashboard anpassen</button>
     <label><span data-tracking-label>Arbeitszeiterfassung</span>
@@ -45,6 +47,28 @@ window.openMeinHbl=function(){
  const tilesButton=get('[data-tiles]');
  tilesButton.onclick=()=>{
   openSection(tilesButton);
+  if(window.hblIsBasic()){
+   const hint=document.createElement('p');
+   hint.textContent='Wähle deine Extras. Kacheln kannst du direkt auf dem Dashboard verschieben, minimieren und vergrößern.';
+   const group=document.createElement('fieldset');
+   const legend=document.createElement('legend');legend.textContent='Extras für Basis';group.append(legend);
+   const status=document.createElement('small');status.setAttribute('role','status');
+   for(const [key,name] of Object.entries(HBL_BASIC_EXTRAS)){
+    const label=document.createElement('label'),input=document.createElement('input');
+    input.type='checkbox';input.dataset.extra=key;input.checked=window.hblFeatureEnabled(key);
+    input.onchange=async()=>{
+     if(!window.hblIsBasic()){dialog.close();return;}
+     group.disabled=true;status.textContent='Speichert …';
+     try{await window.hblSaveWorkspaceMode('basic',{[key]:input.checked});status.textContent='Gespeichert';}
+     catch(error){status.textContent=error.message||'Bitte Synchronisierung prüfen.';}
+     finally{group.disabled=false;input.checked=window.hblFeatureEnabled(key);}
+    };
+    label.append(input,name);group.append(label);
+   }
+   extra.append(hint,group,status);
+   if(byId('dashboardBoard'))action('Basislayout zurücksetzen',()=>hblResetTileLayout());
+   return;
+  }
   if(!byId('dashboardBoard')){
    const p=document.createElement('p');p.textContent='Kacheln lassen sich auf dem Dashboard anpassen.';extra.append(p);
    action('Zum Dashboard',()=>{if(!window.hblNavigate?.('./'))location.href='./';});return;
@@ -158,7 +182,24 @@ window.openMeinHbl=function(){
  const school= document.createElement('button');school.type='button';school.textContent='Schulzugehörigkeit';
  school.onclick=()=>{handedOff=true;dialog.close();window.hblNavigate('?schule');};
  const tracking=get('[data-work-tracking]'),trackingStatus=get('[data-work-tracking-status]');
- tracking.value=window.hblWorkTrackingMode();
+ const mode=get('[data-workspace-mode]'),modeStatus=get('[data-mode-status]');
+ function paintMode(){
+  const basic=window.hblIsBasic();
+  mode.value=basic?'basic':'expert';
+  get('#hblModeInfo').textContent=basic?'Einfacher Zeitschalter und vier wählbare Extras.':'Alle Werkzeuge, Aktivitätslayouts und detaillierte Zeiterfassung verfügbar.';
+  tracking.parentElement.hidden=basic;
+  tracking.value=window.hblWorkTrackingMode();
+  tilesButton.lastChild.textContent=basic?'Extras auswählen':'Dashboard anpassen';
+ }
+ mode.onchange=async()=>{
+  mode.disabled=true;tilesButton.disabled=true;modeStatus.hidden=false;modeStatus.textContent='Speichert …';
+  try{await window.hblSaveWorkspaceMode(mode.value,{});modeStatus.hidden=true;}
+  catch(error){modeStatus.textContent=error.message||'Bitte Synchronisierung prüfen.';}
+  finally{mode.disabled=false;tilesButton.disabled=false;paintMode();}
+ };
+ paintMode();
+ window.addEventListener('hbl-work-mode-changed',paintMode);
+ dialog.addEventListener('close',()=>window.removeEventListener('hbl-work-mode-changed',paintMode),{once:true});
  tracking.onchange=async()=>{
   tracking.disabled=true;trackingStatus.hidden=true;
   try{await window.hblSaveWorkTrackingMode(tracking.value);}
