@@ -31,16 +31,15 @@ html[data-world=glass] body.dark{
  --ws-bg:#241820;--ws-panel:#34232edb;--ws-soft:#493241;--ws-ink:#fff5ee;--ws-muted:#e3c4ce;
  --ws-line:#755664;--ws-action:#ffb1be;--ws-nav:#301d2be8;--ws-nav-ink:#fff5ee;
 }
-html[data-world] body:is([data-backdrop],:not([data-backdrop])){
+html[data-world] body{
  --bg:var(--ws-bg);--text:var(--ws-ink);--panel:var(--ws-panel);--panel2:var(--ws-soft);
  --surface-solid:var(--ws-panel);--surface-elevated:var(--ws-soft);--surface-edge:var(--ws-line);
  --muted:var(--ws-muted);--line:var(--ws-line);--shadow:var(--ws-shadow);
  font-family:var(--ws-font);color:var(--text);
-}
-html[data-world] body:is([data-backdrop=none],:not([data-backdrop])){
+
  --accent:var(--ws-action);--hbl-highlight:var(--ws-detail,var(--ws-action));--design-title:var(--ws-ink);background:var(--ws-bg)!important;
 }
-html[data-world=glass] body:is([data-backdrop=none],:not([data-backdrop])){
+html[data-world=glass] body{
  background:radial-gradient(ellipse at 86% 0%,color-mix(in srgb,var(--ws-action) 15%,transparent),transparent 58%),var(--ws-bg)!important;
 }
 html[data-world] body .dashboard-board .dashboard-tile,
@@ -82,7 +81,7 @@ html[data-world] .course-workspace :is(.grade-scroll,.seat-section,.ma-table){
 }
 html[data-world] body .mein-hbl header{display:flex!important;align-items:center;gap:var(--ws-pad)!important}
 html[data-world] .mein-hbl::backdrop{background:rgba(14,23,38,.48)}
-html[data-world] body.dark[data-backdrop=none] .searchbar button{color:var(--ws-bg)!important}
+html[data-world] body.dark .searchbar button{color:var(--ws-bg)!important}
 #workspaceNav{display:none}
 @media screen{
  html[data-world][data-platform=desktop] {--dock-space:56px;scroll-padding-top:var(--dock-space)}
@@ -224,7 +223,6 @@ html[data-world=glass] .workspace-atmosphere span:nth-child(2){width:24vw;height
 html[data-world=glass] .workspace-atmosphere span:nth-child(3){width:41vw;height:41vw;right:-16vw;bottom:-18vw}
 html[data-world=glass] .workspace-atmosphere span:nth-child(4){width:12vw;height:12vw;left:28vw;bottom:3vh}
 html[data-world] body.dark .workspace-atmosphere{opacity:.52}
-html[data-world] body:not([data-backdrop=none]) .workspace-atmosphere{opacity:.35}
 html[data-world=organic] #workspaceNav{background:var(--ws-panel);color:var(--ws-ink);border-right:1px solid var(--ws-line)}
 html[data-world=organic] #workspaceNav button[aria-current]{background:#42694f;color:#fff}
 html[data-world=organic] #workspaceNav button:hover:not([aria-current]){background:var(--ws-soft)}
@@ -234,8 +232,6 @@ html[data-world=organic] #workspaceNav button:hover:not([aria-current]){backgrou
 }
 @media print{.workspace-atmosphere{display:none}}
 
-/* Decoration above the subject image, below the workspace. */
-html[data-world] body .dashboard-scene{z-index:-2!important}
 html[data-world=glass] body .workspace-atmosphere{opacity:1}
 html[data-world=glass] body.dark .workspace-atmosphere{opacity:.8}
 html[data-world=glass] .workspace-atmosphere span{
@@ -262,7 +258,7 @@ html[data-world=glass] .workspace-atmosphere span:nth-child(1){left:-4vw;top:18v
 html[data-world=glass] .workspace-atmosphere span:nth-child(3){right:-7vw;bottom:3vh}
 
 /* display:contents has no box: elevate the actual view containers instead. */
-html[data-world] #hblAppRoot > :not(.dashboard-scene){position:relative;z-index:1}
+html[data-world] #hblAppRoot > *{position:relative;z-index:1}
 
 .workspace-atmosphere{width:100vw}
 

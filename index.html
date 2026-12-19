@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="hbl-version" content="10.16.0">
-<title>Schul-Dashboard HBL · v10.16.0</title>
+<meta name="hbl-version" content="10.16.1">
+<title>Schul-Dashboard HBL · v10.16.1</title>
 <style>
 #hblStartup{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:24px;background:var(--start-bg,#f4f6f8);color:var(--start-ink,#18202a);text-align:center;font-family:system-ui,sans-serif}
 html[data-startup-world=organic]{--start-bg:#f5ecdf;--start-ink:#183c2b}
@@ -141,21 +141,10 @@ header{display:flex;gap:18px;align-items:stretch;margin-bottom:24px}
 
 /* HBL: selbstenthaltene Hintergrundmotive und klar abgesetzter Nachtmodus */
 body{position:relative;min-height:100vh;isolation:isolate}
-.dashboard-scene{position:fixed;inset:0;z-index:-1;pointer-events:none;background-position:center top;background-size:cover;background-repeat:no-repeat;opacity:.48;transition:background-image .3s,opacity .3s}
-body.dark .dashboard-scene{opacity:.28}
 .wrapper,.subject-page{position:relative;z-index:1}
 .hero{position:relative;overflow:hidden}
 .hero-content{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;min-height:74px}
 .hero-intro{min-width:250px}
-.background-controls{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex-shrink:0}
-.background-caption{color:var(--muted);font-size:10px;letter-spacing:.11em;text-transform:uppercase;font-weight:800}
-.background-options{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-.bg-option{border:1px solid var(--line);color:var(--muted);background:var(--panel);border-radius:999px;padding:8px 10px;font-size:11px;font-weight:750;cursor:pointer;transition:.15s}
-.bg-option:hover{border-color:var(--accent);color:var(--text)}
-.bg-option.selected{border-color:var(--accent);color:var(--accent2);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--accent)}
-body[data-backdrop="astro"] .hero{background:radial-gradient(ellipse at 85% 25%,rgba(141,129,232,.22),transparent 65%),linear-gradient(135deg,var(--panel),var(--panel2))}
-body[data-backdrop="math"] .hero{background:radial-gradient(ellipse at 85% 25%,rgba(95,185,144,.19),transparent 65%),linear-gradient(135deg,var(--panel),var(--panel2))}
-body[data-backdrop="physics"] .hero{background:radial-gradient(ellipse at 85% 25%,rgba(64,147,218,.18),transparent 65%),linear-gradient(135deg,var(--panel),var(--panel2))}
 .clocktop{gap:10px;min-width:0;flex-wrap:nowrap}
 .weekbadge{min-width:0;flex-shrink:1}.weektext{overflow:hidden;text-overflow:ellipsis}
 .clockbox .theme{flex:none;min-width:36px;min-height:36px;border-radius:11px;font-size:18px;display:grid;place-items:center}
@@ -222,7 +211,7 @@ body.dark .school-countdown{background:linear-gradient(115deg,var(--panel2),var(
 .milestone-pill.milestone-past{opacity:.4}.milestone-pill.milestone-current{border-color:#dfac53;background:rgba(223,172,83,.15)}
 .schoolyear-note{font-size:10px;color:var(--muted);margin-top:11px;opacity:.86}
 @media(max-width:1150px){.schoolyear-content{grid-template-columns:minmax(0,1.5fr) minmax(215px,.9fr)}.hero-content{align-items:flex-start}}
-@media(max-width:800px){.schoolyear-content{grid-template-columns:minmax(0,1fr)}.schoolyear-milestones{border-left:0;border-top:1px solid var(--line);padding:12px 0 0}.schooldot{height:8px;width:8px}.background-controls{align-items:flex-start}}
+@media(max-width:800px){.schoolyear-content{grid-template-columns:minmax(0,1fr)}.schoolyear-milestones{border-left:0;border-top:1px solid var(--line);padding:12px 0 0}.schooldot{height:8px;width:8px}}
 /* Smartphone quer: Kalender erhält die ganze Breite, Zusatzinfos folgen darunter. */
 @media (orientation:landscape) and (max-height:600px) and (max-width:1100px) and (hover:none){
   .schoolyear-content{grid-template-columns:minmax(0,1fr)}
@@ -230,10 +219,9 @@ body.dark .school-countdown{background:linear-gradient(115deg,var(--panel2),var(
   .schoolyear-gridpart{min-width:0}
 }
 
-@media(max-width:540px){.schoolyear-card{padding:14px}.schooldots{gap:1px}.schooldots-axis{gap:1px}.schooldot{width:5px;height:5px;border-width:1px}.schooldots-legend{gap:8px}.hero-content{flex-direction:column}.background-options{justify-content:flex-start}}
+@media(max-width:540px){.schoolyear-card{padding:14px}.schooldots{gap:1px}.schooldots-axis{gap:1px}.schooldot{width:5px;height:5px;border-width:1px}.schooldots-legend{gap:8px}.hero-content{flex-direction:column}}
 
 
-/* ===== Design-Modi: Neutral / Astro / Mathe / Physik ===== */
 body{
   --design-bg: radial-gradient(circle at top left, rgba(255,255,255,.55), rgba(255,255,255,0) 32%), linear-gradient(180deg,#eef3f8 0%, #e9eff4 100%);
   --design-card: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.82));
@@ -252,14 +240,6 @@ body.dark{
 }
 body{
   background: var(--design-bg) !important;
-}
-.dashboard-scene{
-  opacity:.72;
-  filter:saturate(1.15) contrast(1.02);
-}
-body.dark .dashboard-scene{
-  opacity:.40;
-  filter:saturate(1.28) brightness(.92);
 }
 .hero, .clockbox, .card, .todaybox, .subject, .subject-head{
   background: var(--design-card);
@@ -287,37 +267,6 @@ body.dark .hero, body.dark .clockbox, body.dark .card, body.dark .todaybox, body
 .hero h1, .time, .schoolyear-title h2, .todayhead h2, .card h2{
   color: var(--design-title);
 }
-.background-controls{
-  padding:10px 12px;
-  border-radius:16px;
-  background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.28));
-  border:1px solid var(--design-edge);
-}
-body.dark .background-controls{
-  background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
-}
-.background-caption{
-  font-size:9px;
-  letter-spacing:.18em;
-}
-.background-options{
-  gap:7px;
-}
-.bg-option{
-  border-radius:999px;
-  padding:8px 12px;
-  font-size:11px;
-  font-weight:800;
-  background: rgba(255,255,255,.68);
-  color: var(--muted);
-  border:1px solid rgba(126,145,167,.28);
-}
-body.dark .bg-option{
-  background: rgba(255,255,255,.04);
-}
-.bg-option.selected{
-  transform:translateY(-1px);
-}
 .hero p{max-width:50ch}
 .weekbadge{
   box-shadow:0 8px 18px rgba(0,0,0,.08);
@@ -342,101 +291,6 @@ body.dark .taskentry, body.dark .lessonrow, body.dark .prepitem, body.dark .bloc
 }
 .schoolyear-card{
   background: var(--design-card);
-}
-/* Neutral */
-body[data-backdrop="none"]{
-  --accent:#315fbe;
-  --design-glow: rgba(48,95,190,.15);
-}
-/* Astro */
-body[data-backdrop="astro"]{
-  --accent:#6d5efc;
-  --accent2:#4332c8;
-  --line:#d9d8f5;
-  --design-bg:
-    radial-gradient(circle at 12% 16%, rgba(98,87,255,.20), rgba(0,0,0,0) 24%),
-    radial-gradient(circle at 88% 22%, rgba(65,203,255,.18), rgba(0,0,0,0) 22%),
-    linear-gradient(180deg,#edf0ff 0%, #e8ebfa 56%, #edf1f9 100%);
-  --design-card: linear-gradient(180deg, rgba(255,255,255,.88), rgba(244,245,255,.80));
-  --design-card-strong: linear-gradient(180deg, rgba(255,255,255,.97), rgba(240,241,255,.90));
-  --design-edge: rgba(109,94,252,.18);
-  --design-glow: rgba(109,94,252,.22);
-  --design-title:#171a39;
-}
-body.dark[data-backdrop="astro"]{
-  --design-bg:
-    radial-gradient(circle at 12% 18%, rgba(115,100,255,.34), rgba(0,0,0,0) 25%),
-    radial-gradient(circle at 86% 16%, rgba(58,203,255,.20), rgba(0,0,0,0) 24%),
-    linear-gradient(180deg,#0f1322 0%, #12182a 58%, #0d111c 100%);
-  --design-card: linear-gradient(180deg, rgba(27,30,51,.90), rgba(19,22,39,.92));
-  --design-card-strong: linear-gradient(180deg, rgba(35,40,66,.96), rgba(22,26,45,.94));
-  --design-edge: rgba(128,115,255,.24);
-  --design-glow: rgba(124,113,255,.24);
-  --design-title:#f4f5ff;
-}
-body[data-backdrop="astro"] .dashboard-scene{
-  opacity:.88;
-  filter:saturate(1.25) contrast(1.06);
-}
-/* Mathe */
-body[data-backdrop="math"]{
-  --accent:#0f9f7b;
-  --accent2:#0b6b57;
-  --line:#d8ece6;
-  --design-bg:
-    radial-gradient(circle at 13% 18%, rgba(15,159,123,.17), rgba(0,0,0,0) 24%),
-    radial-gradient(circle at 84% 18%, rgba(18,112,176,.14), rgba(0,0,0,0) 20%),
-    linear-gradient(180deg,#eef8f5 0%, #eaf5f4 50%, #eef6fb 100%);
-  --design-card: linear-gradient(180deg, rgba(255,255,255,.90), rgba(241,250,247,.82));
-  --design-card-strong: linear-gradient(180deg, rgba(255,255,255,.98), rgba(237,250,246,.92));
-  --design-edge: rgba(15,159,123,.18);
-  --design-glow: rgba(15,159,123,.18);
-  --design-title:#14302a;
-}
-body.dark[data-backdrop="math"]{
-  --design-bg:
-    radial-gradient(circle at 14% 17%, rgba(16,181,136,.22), rgba(0,0,0,0) 23%),
-    radial-gradient(circle at 83% 16%, rgba(62,159,255,.16), rgba(0,0,0,0) 22%),
-    linear-gradient(180deg,#0f1d1c 0%, #102425 56%, #0f1820 100%);
-  --design-card: linear-gradient(180deg, rgba(24,41,38,.92), rgba(16,31,31,.92));
-  --design-card-strong: linear-gradient(180deg, rgba(28,49,44,.95), rgba(16,34,34,.94));
-  --design-edge: rgba(33,174,146,.20);
-  --design-glow: rgba(24,191,151,.18);
-  --design-title:#eefcf9;
-}
-body[data-backdrop="math"] .dashboard-scene{
-  opacity:.84;
-  filter:saturate(1.15);
-}
-/* Physik */
-body[data-backdrop="physics"]{
-  --accent:#1f80d7;
-  --accent2:#0f4aa0;
-  --line:#dce7f6;
-  --design-bg:
-    radial-gradient(circle at 14% 18%, rgba(31,128,215,.15), rgba(0,0,0,0) 26%),
-    radial-gradient(circle at 86% 20%, rgba(76,191,182,.17), rgba(0,0,0,0) 24%),
-    linear-gradient(180deg,#eef5fb 0%, #ebf3fa 46%, #eff8f9 100%);
-  --design-card: linear-gradient(180deg, rgba(255,255,255,.90), rgba(241,247,255,.82));
-  --design-card-strong: linear-gradient(180deg, rgba(255,255,255,.98), rgba(238,247,255,.92));
-  --design-edge: rgba(31,128,215,.18);
-  --design-glow: rgba(76,191,182,.22);
-  --design-title:#122e4e;
-}
-body.dark[data-backdrop="physics"]{
-  --design-bg:
-    radial-gradient(circle at 10% 16%, rgba(33,136,226,.25), rgba(0,0,0,0) 24%),
-    radial-gradient(circle at 86% 18%, rgba(80,200,190,.18), rgba(0,0,0,0) 24%),
-    linear-gradient(180deg,#0f1724 0%, #102031 54%, #101a22 100%);
-  --design-card: linear-gradient(180deg, rgba(22,34,49,.92), rgba(17,27,38,.92));
-  --design-card-strong: linear-gradient(180deg, rgba(28,42,60,.95), rgba(18,30,43,.94));
-  --design-edge: rgba(76,149,230,.20);
-  --design-glow: rgba(83,191,181,.18);
-  --design-title:#f1f8ff;
-}
-body[data-backdrop="physics"] .dashboard-scene{
-  opacity:.83;
-  filter:saturate(1.18);
 }
 
 
@@ -517,10 +371,6 @@ body.dark .creator-signature{
 .preptools{margin:0 0 20px;padding:0 2px;justify-content:flex-start}
 /* ---- Hoher Kontrast in allen dunklen Designs ---- */
 body.dark{color-scheme:dark;--line:#47566a;--muted:#b6c6d8;--text:#f1f6ff}
-body.dark[data-backdrop="none"]{--accent:#96b8ff;--accent2:#d0ddff}
-body.dark[data-backdrop="astro"]{--accent:#a9a0ff;--accent2:#dbd6ff}
-body.dark[data-backdrop="math"]{--accent:#63e4be;--accent2:#aaf2da}
-body.dark[data-backdrop="physics"]{--accent:#81c6ff;--accent2:#c7e7ff}
 body.dark .blockcell,
 body.dark .blockcell.shared,
 body.dark .blockcell.green,
@@ -550,7 +400,6 @@ body.dark .time,body.dark .kw{color:var(--text)}
 body.dark .searchbar button,body.dark .taskadd,
 body.dark .taskformactions button:first-child{color:#0e2233;background:#8fc6ff;border-color:#8fc6ff}
 body.dark .taskadd:hover,body.dark .searchbar button:hover{background:#b4dcff}
-body.dark .bg-option.selected{color:var(--accent2);background:rgba(141,164,214,.16);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 body.dark .theme,body.dark .folder-open,
 body.dark .taskedit,body.dark .taskrestore{color:var(--text)}
 body.dark .milestone-pill{border-color:var(--line);color:var(--text)}
@@ -690,9 +539,6 @@ header .dashboard-creator{margin-top:7px;align-items:center;gap:8px}
 header .creator-label{padding-top:4px;flex-shrink:0;font-size:9px}
 header .creator-signature{max-width:246px}
 header .creator-logo{max-height:48px}
-header .background-controls{padding:11px 13px;background:var(--panel2);border-radius:13px}
-header .background-caption{font-size:9px;letter-spacing:.14em}
-header .bg-option{font-size:11px;padding:7px 11px}
 header .banner-art{
   order:1;
   display:block;
@@ -753,49 +599,10 @@ header .date{font-size:12px}
 header .kw{font-size:12px;margin-top:5px}
 header .music-shortcut{font-size:11px;padding:7px 11px}
 header .music-caption{font-size:10px;letter-spacing:.10em}
-.dashboard-scene{opacity:.10!important;filter:blur(2px) saturate(.7)!important}
-body.dark .dashboard-scene{opacity:.08!important}
 /* Museumshaftes Design: Materialien und Fachakzente auf der ganzen Seite */
 body{
   --hbl-highlight:#9b7e4f;
   --hbl-tint:rgba(184,138,77,.11);
-}
-body[data-backdrop="astro"]{--hbl-highlight:#a58bec;--hbl-tint:rgba(117,105,228,.11)}
-body[data-backdrop="math"]{--hbl-highlight:#a276b9;--hbl-tint:rgba(137,83,159,.11)}
-body[data-backdrop="physics"]{--hbl-highlight:#57bde9;--hbl-tint:rgba(61,159,222,.10)}
-body[data-backdrop="none"]{
-  --design-bg:radial-gradient(ellipse at 10% 18%,rgba(196,168,120,.16),transparent 27%),linear-gradient(180deg,#f7f5f0 0%,#edf0f4 100%);
-  --design-edge:rgba(153,128,91,.20);
-  --accent:#966e36;--accent2:#705126;
-}
-body.dark[data-backdrop="none"]{
-  --design-bg:radial-gradient(ellipse at 10% 18%,rgba(192,153,96,.14),transparent 27%),linear-gradient(180deg,#101622 0%,#111a2a 100%);
-  --design-edge:rgba(170,151,121,.23);
-  --accent:#e2ba75;--accent2:#f0d3a5;
-}
-body[data-backdrop="astro"]{
-  --design-bg:radial-gradient(ellipse at 8% 12%,rgba(116,103,177,.16),transparent 27%),linear-gradient(180deg,#f4f5fc 0%,#ebeefa 100%);
-  --design-edge:rgba(105,93,169,.22);--accent:#6655af;--accent2:#48338a;
-}
-body.dark[data-backdrop="astro"]{
-  --design-bg:radial-gradient(ellipse at 9% 11%,rgba(103,80,190,.24),transparent 27%),linear-gradient(180deg,#0a1022 0%,#11182c 100%);
-  --design-edge:rgba(150,128,244,.24);--accent:#a99bfa;--accent2:#d3caff;
-}
-body[data-backdrop="math"]{
-  --design-bg:radial-gradient(ellipse at 10% 14%,rgba(140,91,156,.15),transparent 27%),linear-gradient(180deg,#f7f2f8 0%,#f0ecf4 100%);
-  --design-edge:rgba(145,93,149,.20);--accent:#8755a0;--accent2:#673d81;
-}
-body.dark[data-backdrop="math"]{
-  --design-bg:radial-gradient(ellipse at 10% 14%,rgba(162,85,173,.18),transparent 27%),linear-gradient(180deg,#1a1029 0%,#161627 100%);
-  --design-edge:rgba(177,116,192,.24);--accent:#cf9be4;--accent2:#e7c4f3;
-}
-body[data-backdrop="physics"]{
-  --design-bg:radial-gradient(ellipse at 10% 11%,rgba(52,135,204,.17),transparent 28%),linear-gradient(180deg,#edf5fd 0%,#edf1f9 100%);
-  --design-edge:rgba(67,124,186,.21);--accent:#286ba8;--accent2:#185088;
-}
-body.dark[data-backdrop="physics"]{
-  --design-bg:radial-gradient(ellipse at 10% 14%,rgba(27,112,191,.21),transparent 29%),linear-gradient(180deg,#0b1626 0%,#101d30 100%);
-  --design-edge:rgba(73,152,223,.22);--accent:#82c8ff;--accent2:#c0e2ff;
 }
 /* Sichtbare, aber ruhige Farbwelt auf Cards und Trennlinien */
 .planningpanel,.schoolyear-card,.timetablecard,.card,.subject,.subject-head{
@@ -816,14 +623,12 @@ body.dark .planningpanel h2,body.dark .card h2,body.dark .schoolyear-card h2,bod
 body.dark .searchbar button{color:#08121d}
 .taskadd{background:var(--accent);border-color:var(--accent);color:white}
 body.dark .taskadd{color:#08121d}
-.bg-option.selected{box-shadow:0 2px 11px var(--hbl-tint),inset 0 0 0 1px var(--accent)}
 .subject:hover,.card .btn:hover{border-color:var(--hbl-highlight)}
 .schoolyear-kicker{color:var(--accent)}
 @media(max-width:970px){
   header{grid-template-columns:1fr 250px}
   header .banner-art{height:210px}
   header .hero-content{gap:14px}
-  header .background-controls{align-items:flex-start}
   header>.music-shortcuts{gap:8px}
 }
 @media(max-width:700px){
@@ -841,41 +646,11 @@ body.dark .taskadd{color:#08121d}
   header .hero h1{font-size:24px}
   header .banner-art{height:130px}
   .banner-index{display:none}
-  header .background-options{justify-content:flex-start}
 }
 
 
 /* Harmonische Titel- und Textfarben für die vier Wissenschaftsdesigns */
-body[data-backdrop="none"]{--design-title:#2d2b2a}
-body[data-backdrop="astro"]{--design-title:#1b2043}
-body[data-backdrop="physics"]{--design-title:#17314e}
-body[data-backdrop="math"]{--design-title:#31203d}
-body.dark[data-backdrop="none"],body.dark[data-backdrop="astro"],body.dark[data-backdrop="physics"],body.dark[data-backdrop="math"]{--design-title:#f4f6fc}
 
-
-/* v2.6 – reine Bildhintergründe, gut lesbare, weitgehend deckende Oberflächen */
-body {
-  background:#e8edf4 !important;
-}
-body.dark{background:#101724 !important}
-.dashboard-scene,
-body.dark .dashboard-scene,
-body[data-backdrop] .dashboard-scene {
-  display:block !important;
-  position:fixed !important;
-  inset:0 !important;
-  z-index:-1 !important;
-  pointer-events:none;
-  opacity:1 !important;
-  background-position:center center !important;
-  background-size:cover !important;
-  background-repeat:no-repeat !important;
-  filter:none !important;
-  transition:background-image .2s ease;
-}
-body[data-backdrop="none"] .dashboard-scene{opacity:0 !important}
-body[data-backdrop="none"] {background:#eff2f8 !important}
-body.dark[data-backdrop="none"] {background:#101724 !important}
 /* Oberflächen: Transparenz nur leicht, damit Texte jederzeit klar sind */
 body{--surface-solid:rgba(251,252,255,.965);--surface-elevated:rgba(255,255,255,.97);--surface-edge:rgba(91,106,141,.25);}
 body.dark{--surface-solid:rgba(15,22,35,.958);--surface-elevated:rgba(22,30,46,.974);--surface-edge:rgba(140,161,202,.28);}
@@ -942,9 +717,6 @@ header>.clockbox{
   border-radius:18px;
 }
 header .clockbox .time{color:var(--text)}
-header .background-controls{background:var(--panel2) !important; border:1px solid var(--line);}
-header .bg-option{background:var(--panel) !important;color:var(--muted) !important;}
-header .bg-option.selected{background:var(--panel2) !important;color:var(--accent2) !important;border-color:var(--accent) !important;}
 header .music-shortcut{background:var(--panel2);color:var(--text);}
 header .music-caption{color:var(--muted)}
 /* Einheitlicher, lesbarer Kartenstil; keine auf Fotos liegenden Überschriften */
@@ -969,7 +741,6 @@ body.dark .prepitem.prepB{background:#1a3354 !important;color:#dceaff !important
   header>.clockbox{grid-column:1 !important;grid-row:2 !important;}
   header .music-shortcuts{grid-column:1 !important;grid-row:3 !important;}
   header .hero-content{padding:18px !important;}
-  header .background-controls{align-items:flex-start;}
 }
 
 
@@ -1318,7 +1089,7 @@ body.dark .tile-tool:hover,body.dark .tile-grip:hover{background:rgba(255,255,25
 body:not(.dark) .demo-alert{color:#6f4200;background:#fff4dc;border-color:#e4c68a}
 
 </style>
-<link rel="stylesheet" href="./mobile.css?v=10.4.2">
+<link rel="stylesheet" href="./mobile.css?v=10.16.1">
 <link rel="stylesheet" href="./cloud.css?v=10.3.4">
 <style>
 /* HBL Dashboard v5.0: customizable A/B timetable */
@@ -1421,10 +1192,10 @@ body.dark .hbl-slot-item.shared{background:#253247;color:#ecf2fa}
 <script src="./hbl-seating.js?v=5.9.21"></script>
 <script src="./hbl-seat-rating.js?v=7.6.0"></script>
 <script src="./hbl-seat-view.js?v=10.2.3"></script>
-<script src="./hbl-course-page.js?v=10.0.5"></script>
+<script src="./hbl-course-page.js?v=10.16.1"></script>
 <link rel="stylesheet" href="./hbl-course-page.css?v=10.2.3">
 <link rel="stylesheet" href="./hbl-quickbar.css?v=9.0.0">
-<script defer src="./mein-hbl.js?v=10.16.0"></script><script defer src="./hbl-music.js?v=10.0.4"></script>
+<script defer src="./mein-hbl.js?v=10.16.1"></script><script defer src="./hbl-music.js?v=10.0.4"></script>
 <link rel="stylesheet" href="./hbl-mini.css?v=10.15.0">
 <script defer src="./hbl-nav-icons.js?v=10.15.0"></script>
 <link rel="stylesheet" href="./hbl-actions.css?v=10.14.2">
@@ -1456,7 +1227,7 @@ body.dark .hbl-slot-item.shared{background:#253247;color:#ecf2fa}
 <script defer src="./hbl-v59.js?v=6.0.7"></script>
 <script defer src="./hbl-pwa-update.js?v=8.1.0"></script>
 <script defer src="./hbl-quickbar.js?v=10.8.2"></script>
-<style>#dashboardBoard>.dashboard-tile[hidden],#hblMobileNav button[hidden]{display:none!important}.mein-hbl fieldset{min-width:0;border:1px solid var(--line);border-radius:8px}.mein-hbl fieldset label{display:flex;align-items:center;min-height:40px}.mein-hbl{box-sizing:border-box;width:min(28rem,94vw);max-height:85dvh;overflow:auto;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.2rem}.mein-hbl::backdrop{background:#10182077}.mein-hbl header{display:flex;align-items:center;justify-content:space-between}.mein-hbl section:not([hidden]),.mein-hbl label{display:grid;gap:.5rem}.mein-hbl button,.mein-hbl select{min-height:44px;padding:.5rem .8rem;border:1px solid var(--line);border-radius:8px;color:inherit;background:var(--panel2);font:inherit}.mein-hbl button:disabled{opacity:.6}.mein-hbl footer{border-top:1px solid var(--line);padding-top:.75rem}.mein-hbl a{color:var(--accent)}</style><style>#hblAppRoot{display:contents}</style><link rel="stylesheet" href="./hbl-workspace.css?v=10.16.0"><script defer src="./hbl-workspace.js?v=10.16.0"></script><script defer src="./hbl-sync-indicator.js?v=10.10.1"></script><style>
+<style>#dashboardBoard>.dashboard-tile[hidden],#hblMobileNav button[hidden]{display:none!important}.mein-hbl fieldset{min-width:0;border:1px solid var(--line);border-radius:8px}.mein-hbl fieldset label{display:flex;align-items:center;min-height:40px}.mein-hbl{box-sizing:border-box;width:min(28rem,94vw);max-height:85dvh;overflow:auto;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.2rem}.mein-hbl::backdrop{background:#10182077}.mein-hbl header{display:flex;align-items:center;justify-content:space-between}.mein-hbl section:not([hidden]),.mein-hbl label{display:grid;gap:.5rem}.mein-hbl button,.mein-hbl select{min-height:44px;padding:.5rem .8rem;border:1px solid var(--line);border-radius:8px;color:inherit;background:var(--panel2);font:inherit}.mein-hbl button:disabled{opacity:.6}.mein-hbl footer{border-top:1px solid var(--line);padding-top:.75rem}.mein-hbl a{color:var(--accent)}</style><style>#hblAppRoot{display:contents}</style><link rel="stylesheet" href="./hbl-workspace.css?v=10.16.1"><script defer src="./hbl-workspace.js?v=10.16.0"></script><script defer src="./hbl-sync-indicator.js?v=10.10.1"></script><style>
 html:not([data-access=ready]) body > :not(#hblStartup):not(#hblCloudModal):not(#hblProfileOverlay):not(#hblUpdateNotice):not(script):not(style){display:none!important}
 html:not([data-access=ready]) #hblCloudClose{display:none}
 html:not([data-access=ready]) body{padding:0!important}
@@ -1579,25 +1350,6 @@ function applyDarkMode(dark){
   document.body.classList.toggle("dark",Boolean(dark));
   try{localStorage.setItem("schoolTheme",dark?"dark":"light")}catch(e){}
 }
-const HBL_PAGE_IMAGES={}; // Große eingebettete Hintergrundbilder entfernt
-const SCENE_NAMES=["none","astro","math","physics"];
-function setBackdrop(scene,save=true){
- if(!SCENE_NAMES.includes(scene))scene="none";
- const target=document.getElementById("dashboardScene");
- if(target){
-  const img=HBL_PAGE_IMAGES[scene];
-  target.style.backgroundImage=img?`url("${img}")`:"none";
-  target.style.opacity=img?"1":"0";
- }
- document.body.dataset.backdrop=scene;
- document.querySelectorAll(".bg-option").forEach(b=>{
-  const active=b.dataset.scene===scene;
-  b.classList.toggle("selected",active);
-  b.setAttribute("aria-pressed",String(active));
- });
- try{localStorage.setItem("schoolBackdrop",scene)}catch(e){}
- if(save&&serverReady){prepDone.__uiBackground=scene;savePrepFile().catch(()=>{});}
-}
 // The workspace preference changes presentation only. Expert preferences stay intact.
 const HBL_BASIC_EXTRAS={
  preparation:'Unterrichtsvorbereitung',gradeKey:'Notenschlüssel',notes:'Schnellnotizen',classPlan:'Klassenstundenplan'
@@ -1641,7 +1393,6 @@ function restoreDashboardSettings(data){
  applyWorkspaceMode();
  window.hblWorkspace?.apply(data.__workspace);
  if(typeof data.__uiDark==="boolean")applyDarkMode(data.__uiDark);
- if(SCENE_NAMES.includes(data.__uiBackground))setBackdrop(data.__uiBackground,false);
 }
 
 const LESSON_TIMES={1:["08:15","09:00"],2:["09:00","09:45"],3:["10:05","10:50"],4:["10:50","11:35"],5:["12:20","13:05"],6:["13:05","13:50"],7:["14:00","14:45"],8:["14:45","15:30"]};
@@ -2703,11 +2454,9 @@ function renderHome(){
   restoreDashboardSettings(prepDone);restoreDashboardTileLayout(prepDone);
   window.HblNotes?.sync();window.HblGradeKey?.sync(prepDone);
   renderToday();renderPreparationWeeks();renderTimetable();renderTasks();renderSchoolCalendar();renderParticipationOverview();
-  setBackdrop(readPreference('schoolBackdrop')||'astro',false);
   return;
  }
   hblSetView('home',`
-  <div class="dashboard-scene" id="dashboardScene" aria-hidden="true"></div>
   <div class="wrapper">
     <header>
       <section class="hero">
@@ -2887,7 +2636,6 @@ function renderHome(){
   window.HblNotes?.sync();window.HblGradeKey?.sync(prepDone);
   syncHeroClockPlacement();
   updateClock(); renderToday(); renderPreparationWeeks(); renderTimetable(); initTaskForm(); renderTasks(); renderSchoolCalendar(); renderParticipationOverview();
-  setBackdrop(readPreference("schoolBackdrop")||"astro",false);
   if(serverReady)applyPrepData(prepDone);else loadPrepFromServer(); window.addEventListener('resize',syncHeroClockPlacement);
   setInterval(updateClock,1000); setInterval(()=>{renderToday();window.HblMini?.refresh();},30000);
   setInterval(renderPreparationWeeks,60000);setInterval(renderTasks,60000);setInterval(renderSchoolCalendar,60000);
@@ -3163,13 +2911,11 @@ function renderParticipationPage(courseId){
   if(previous!==courseId)participationMonthView=taskDateString(new Date()).slice(0,7);
   renderParticipationTable();
   if(serverReady)initializeParticipationRoster();
-  setBackdrop(readPreference('schoolBackdrop')||({math:'math',physics:'physics',astro:'astro',wat:'none'}[course.subject]),false);
   return;
  }
  document.title=`Mitarbeit ${course.short} · Schul-Dashboard HBL`;
  const header=`${course.icon} ${partEsc(course.label)} <span>· ${partEsc(course.group)}</span>`;
  hblSetView('participation:'+courseId,`
- <div class="dashboard-scene" id="dashboardScene" aria-hidden="true"></div>
  <div class="part-shell hbl-course-layout">
   <div class="part-nav"><a class="part-back" href="./">← Schul-Dashboard</a></div>
   ${HblCoursePage.courseSwitcher(courseId,'mitarbeit')}
@@ -3195,7 +2941,6 @@ function renderParticipationPage(courseId){
  </div>`);
  HblCoursePage.syncNavigation(courseId,'mitarbeit',PARTICIPATION_COURSES);
  document.getElementById("participationNewDate").value=taskDateString(new Date());
- setBackdrop(readPreference("schoolBackdrop")||({math:"math",physics:"physics",astro:"astro",wat:"none"}[course.subject]),false);
  renderParticipationTable();if(!serverReady)loadPrepFromServer();else initializeParticipationRoster();
 }
 /* Die Klassenliste gehört in die Kursübersicht (v7.4.1), nicht in die Mitarbeit.

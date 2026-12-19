@@ -27,7 +27,7 @@ window.openMeinHbl=function(){
    </div>
    <footer><strong>Über HBL</strong><p>Persönlicher Arbeitsplatz für Lehrkräfte · <span data-version></span></p><a href="https://github.com/HBL-gsgym/schul-dashboard/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Änderungsprotokoll</a></footer>
   </section>
-  <section data-detail hidden><button data-back>← Zurück</button><label>Dashboard-Ansicht<select data-mini-view><option value="mini">Mini-Kacheln</option><option value="classic">Klassisch</option></select></label><label hidden>Haptisches Feedback<input type="checkbox" data-haptics></label><label>Designwelt<select data-world-choice><option value="organic">Organic</option><option value="professional">Professional</option><option value="glass">Glass</option><option value="futuristic">Futuristic</option></select></label><label>Desktop-Navigation<select data-position><option value="top">Oben</option><option value="bottom">Unten</option><option value="left">Links</option><option value="right">Rechts</option></select></label><label>Darstellung<select data-mode><option value="light">Hell</option><option value="dark">Dunkel</option></select></label><label>Fachdesign<select data-scene-choice><option value="none">Neutral</option><option value="astro">Astronomie</option><option value="math">Mathematik</option><option value="physics">Physik</option></select></label></section>`;
+  <section data-detail hidden><button data-back>← Zurück</button><label>Dashboard-Ansicht<select data-mini-view><option value="mini">Mini-Kacheln</option><option value="classic">Klassisch</option></select></label><label hidden>Haptisches Feedback<input type="checkbox" data-haptics></label><label>Designwelt<select data-world-choice><option value="organic">Organic</option><option value="professional">Professional</option><option value="glass">Glass</option><option value="futuristic">Futuristic</option></select></label><label>Desktop-Navigation<select data-position><option value="top">Oben</option><option value="bottom">Unten</option><option value="left">Links</option><option value="right">Rechts</option></select></label><label>Darstellung<select data-mode><option value="light">Hell</option><option value="dark">Dunkel</option></select></label></section>`;
  const get=selector=>dialog.querySelector(selector);
  const byId=id=>document.getElementById(id);
  function mark(entry,key){
@@ -249,7 +249,6 @@ window.openMeinHbl=function(){
   get('[data-mini-view]').value=HblMini.preference()?'mini':'classic';
   get('[data-position]').value=document.documentElement.dataset.dock;
   get('[data-mode]').value=document.body.classList.contains('dark')?'dark':'light';
-  get('[data-scene-choice]').value=document.body.dataset.backdrop||'none';
   get(detail?'[data-back]':'[data-design]').focus();
  }
  get('[data-design]').onclick=()=>{
@@ -262,7 +261,6 @@ window.openMeinHbl=function(){
  get('[data-mode]').onchange=event=>{
   if((event.target.value==='dark')!==document.body.classList.contains('dark'))toggleTheme();
  };
- get('[data-scene-choice]').onchange=event=>setBackdrop(event.target.value);
  get('[data-close]').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>{dialog.remove();if(!handedOff)opener?.focus();},{once:true});
  document.body.append(dialog);dialog.showModal();

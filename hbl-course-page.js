@@ -103,7 +103,7 @@ function status(message){
 function mount(options){
  if(page)Object.assign(page,options);else page=options;
  if(window.hblActivateView?.('course')){navigate(page.id,page.mode);return;}
- window.hblSetView('course','<div class="dashboard-scene" id="dashboardScene" aria-hidden="true"></div><main class="course-workspace hbl-course-layout"><nav class="part-nav"><a class="part-back" href="./">← Schul-Dashboard</a></nav>'+
+ window.hblSetView('course','<main class="course-workspace hbl-course-layout"><nav class="part-nav"><a class="part-back" href="./">← Schul-Dashboard</a></nav>'+
   courseSwitcher(page.id,page.mode==='noten'?'noten':'kurs')+
   courseTabs(page.id,page.mode==='noten'?'noten':'kurs')+
 

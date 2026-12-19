@@ -1,3 +1,7 @@
+## v10.16.1 – 19.12.2026 · Codex
+
+- Die Auswahl „Fachdesign“ entfällt. Dashboard und Kursseiten behalten das gewählte Design auch beim Fachwechsel. Alte Hintergrundwerte werden ignoriert.
+
 ## v10.16.0 – 19.12.2026 · Codex
 
 - Unter Mein HBL → Einstellungen → Design gibt es jetzt vier Designs. Futuristic kombiniert ein feines Raster mit leuchtenden Kanten, im hellen Modus in Eisweiß und Blau, im dunklen in Petrol und Neonfarben.

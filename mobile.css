@@ -4,8 +4,6 @@
 @media(max-width:710px){
 html{scroll-behavior:smooth;scroll-padding-top:14px}
 body{overflow-x:hidden;-webkit-text-size-adjust:100%}
-body .dashboard-scene{background-position:center;opacity:.20}
-body.dark .dashboard-scene{opacity:.15}
 .wrapper{width:100%;max-width:100%;padding:12px 12px calc(99px + env(safe-area-inset-bottom,0px))!important}
 header{gap:10px!important;margin-bottom:16px!important}
 header .hero,header>.clockbox,header>.music-shortcuts{border-radius:17px}
@@ -15,9 +13,6 @@ header .hero h1{font-size:clamp(23px,7vw,29px);line-height:1.1}
 header .hero p{font-size:13px}
 .dashboard-creator{max-width:100%}
 .creator-logo{max-width:100%}
-header .background-controls{width:100%;align-items:flex-start;min-width:0}
-header .background-options{justify-content:flex-start;gap:7px}
-header .bg-option{min-height:40px;padding:9px 12px}
 header>.clockbox{padding:13px 15px!important}
 .clockbox .clocktop{margin-bottom:8px}
 .clockbox .time{font-size:30px}
