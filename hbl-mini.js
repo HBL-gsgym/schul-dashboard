@@ -47,6 +47,7 @@
   toolbar.append('Am Griff verschieben');
   const done=document.createElement('button');done.type='button';done.textContent='Fertig';done.onclick=()=>HblActions.edit(false);
   toolbar.append(done);board.before(toolbar,grid,back);
+  back.insertAdjacentHTML('afterend','<button type="button" class="guide-trigger" data-help="current" aria-label="Hilfe öffnen">?</button>');
   for(const [id,title,icon] of specs){
    const el=document.createElement('div');el.dataset.mini=id;
    const button=document.createElement('button'),grip=document.createElement('button');

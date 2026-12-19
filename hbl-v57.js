@@ -47,7 +47,7 @@ function mount(){
   overlay.id="hblChatOverlay";overlay.className="hbl-chat-overlay";overlay.hidden=true;
   overlay.innerHTML='<section class="hbl-chat-panel" role="dialog" aria-modal="true" aria-labelledby="hblChatHeading">'+
    '<header class="hbl-chat-head"><div><h2 id="hblChatHeading">💬 Kollegium-Chat</h2><small>Lehrerzimmer &amp; Direktnachrichten</small></div>'+
-   '<button type="button" id="hblChatClose" aria-label="Chat schließen">✕</button></header>'+
+   '<button type="button" class="guide-trigger" data-help="chat" aria-label="Hilfe öffnen">?</button><button type="button" id="hblChatClose" aria-label="Chat schließen">✕</button></header>'+
    '<div class="hbl-chat-workspace"><aside class="hbl-chat-threads" id="hblChatThreads"></aside>'+
    '<section class="hbl-chat-discussion"><div class="hbl-chat-room" id="hblChatRoom"></div>'+
    '<div class="hbl-chat-history" id="hblChatHistory" role="log" aria-live="polite"></div>'+

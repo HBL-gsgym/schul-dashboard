@@ -214,6 +214,7 @@
   if(!host?.isConnected)return;
   const back=button('Zum Dashboard',()=>hblNavigate('./'));back.classList.add('hbl-page-return');
   host.replaceChildren(node('h1',screen==='admin'?'Administration':'Schulzugehörigkeit'),back);
+  host.querySelector('h1').insertAdjacentHTML('beforeend',overview?.admin&&screen==='admin'?'<button type="button" class="guide-trigger" data-help="admin" aria-label="Hilfe öffnen">?</button>':'<button type="button" class="guide-trigger" data-help="schule" aria-label="Hilfe öffnen">?</button>');
   if(!overview){host.append(node('p','Schuldaten werden geladen …'));return;}
   if(!overview.available){host.append(node('p','Die Schulorganisation ist derzeit nicht verfügbar.'));return;}
   if(screen==='admin')renderAdmin();else renderSelf();
@@ -227,18 +228,25 @@
    const data=await call('overview');
    const administration=screen==='admin'&&data.admin?await call('admin_view'):null;
    if(!stillCurrent())return;
+   if(personalSchool?.id===account)personalSchool.admin=data.admin===true;
    overview=data;adminData=administration;render();
   }catch(error){if(stillCurrent())element.append(node('p',error.message));}
  }
  let personalSchool=null;
  window.HblSchool={
+ canAdmin(){return personalSchool?.id===window.hblCloudUser?.()?.id&&personalSchool?.admin===true;},
  currentName(){return personalSchool?.id===window.hblCloudUser?.()?.id?personalSchool?.name:'';},
  mount(admin){
   epoch++;overview=null;adminData=null;screen=admin?'admin':'self';view='overview';
   hblSetView('school','<main id="hblSchoolPage"></main>');host=document.getElementById('hblSchoolPage');render();void load();
  },async accountAccess(){
   if(document.documentElement.dataset.access!=='ready')return null;
-  try{return await call('overview');}catch(_){return null;}
+  const id=window.hblCloudUser?.()?.id;
+  try{
+   const data=await call('overview');
+   if(id&&id===window.hblCloudUser?.()?.id&&personalSchool?.id===id)personalSchool.admin=data?.admin===true;
+   return data;
+  }catch(_){return null;}
  }};
  async function sessionChanged(){
   const account=window.hblCloudUser?.()?.id;
@@ -246,7 +254,7 @@
   if(document.documentElement.dataset.access!=='ready')return;
   const data=await window.HblSchool.accountAccess();
   if(account!==window.hblCloudUser?.()?.id||!data?.available)return;
-  personalSchool={id:account,name:data.membership==='active'?data.school?.name:''};
+  personalSchool={id:account,admin:data.admin===true,name:data.membership==='active'?data.school?.name:''};
   if(data.membership==='invited'){try{await call('accept_existing_invitation');}catch(_){}}
   if(host?.isConnected)void load();
   if(data.onboarding&&new URLSearchParams(location.search).size===0&&!document.getElementById('hblProfileOverlay')?.matches(':not([hidden])')){

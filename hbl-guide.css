@@ -1,0 +1,52 @@
+/* Native dialog in the top layer. The highlight is never an action target. */
+html[data-world] body button.guide-trigger{
+ display:inline-grid;place-items:center;vertical-align:middle;flex:none;
+ width:34px;height:34px;min-width:0;min-height:0;padding:0;
+ font:700 16px/1 system-ui;border-radius:50%;border:1px solid var(--line);
+ background:var(--panel2);color:var(--text);cursor:pointer
+}
+html[data-world] .tile-controls button.guide-trigger{width:26px;height:26px;font-size:14px}
+#hblMiniBack[hidden]+.guide-trigger,#hblGuideInvite[hidden]{display:none}
+#hblMiniBack:not([hidden])+.guide-trigger,.hbl-course-layout>.guide-trigger{float:right;margin:4px 4px 6px}
+#hblGuideInvite{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 10px;margin-bottom:8px;
+ background:var(--panel);color:var(--text);border-radius:var(--ws-radius);border:1px solid var(--line)}
+#hblGuideInvite span{font-weight:650;margin-inline-end:auto}
+html[data-world] body #hblGuide{
+ position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(440px,calc(100vw - 24px));
+ height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;
+ padding:18px;border:1px solid var(--line);border-radius:var(--ws-radius);
+ background:var(--ws-panel);background:color-mix(in srgb,var(--ws-panel) 92%,var(--ws-bg));
+ color:var(--text);font:1rem/1.45 var(--ws-font);box-shadow:0 12px 64px #0004;
+ transform:none;animation:none;transition:none;text-align:left;overflow-wrap:anywhere
+}
+#hblGuide:not([open]){display:none!important}
+#hblGuide::backdrop{background:#07122185}
+#hblGuide.guided::backdrop{background:#07122135}
+html[data-world] body #hblGuide.guided{bottom:auto;margin:0 auto;max-height:calc(100dvh - 20px)}
+#hblGuide .guide-mark{position:fixed;pointer-events:none;border-radius:12px;
+ box-shadow:0 0 0 3px var(--ws-action),0 0 0 6px var(--ws-panel);z-index:-1}
+#hblGuide .guide-head,#hblGuide .guide-actions{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;margin:0 0 8px;padding:0;background:none}
+#hblGuide .guide-actions{margin:0}
+#hblGuide :is(h2,h3,p,li){color:inherit;margin:8px 0;line-height:1.35}
+#hblGuide .guide-head button{flex:0 0 auto;width:auto!important}
+#hblGuide h2{font-size:1.2rem;flex:1}
+#hblGuide h3{font-size:1rem;margin-top:16px}
+#hblGuide ol{padding-left:22px}
+#hblGuide small{color:var(--muted);display:block}
+#hblGuide button,#hblGuide input,#hblGuideInvite button{
+ font:inherit;font-weight:550;min-height:42px;width:auto;max-width:100%;
+ padding:7px 10px;margin:2px;border:1px solid var(--line);background:var(--panel2);color:var(--text);
+ border-radius:var(--ws-control-radius,10px);cursor:pointer;white-space:normal
+}
+#hblGuide input,#hblGuide .guide-results button{width:100%;margin:3px 0;text-align:left;box-sizing:border-box}
+#hblGuide input{cursor:text}
+#hblGuide .guide-primary,#hblGuideInvite [data-help=tour]{background:var(--ws-action);color:var(--ws-bg)}
+#hblGuide :focus-visible,.guide-trigger:focus-visible{outline:2px solid var(--ws-action);outline-offset:1px}
+@media(pointer:coarse){
+ html[data-world] body button.guide-trigger{width:40px;height:40px}
+ html[data-world] .tile-controls button.guide-trigger{width:32px;height:32px}
+}
+@media(max-height:460px){
+ html[data-world] body #hblGuide{padding:9px 12px;font-size:.92rem}
+ #hblGuide :is(h2,p,.guide-head){margin:3px 0}
+}

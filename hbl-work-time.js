@@ -198,7 +198,7 @@
   for(const b of box.querySelectorAll('button'))b.disabled=!!pending||!navigator.onLine;
  }
  for(const type of ['pointerdown','keydown','input'])document.addEventListener(type,event=>{
-  if(!event.isTrusted||event.repeat||document.hidden||!state?.running||event.target.closest?.('#hblPresence,#hblWorkStop,#hblWorkSimpleToggle,#hblWorkMenu')||deadline(state)-serverNow()<=300000)return;
+  if(!event.isTrusted||event.repeat||document.hidden||!state?.running||event.target.closest?.('#hblGuide,[data-help],#hblPresence,#hblWorkStop,#hblWorkSimpleToggle,#hblWorkMenu')||deadline(state)-serverNow()<=300000)return;
   interaction=state.running.id;
   if(Date.now()-lastPing>=60000)confirmPresence();
  },true);

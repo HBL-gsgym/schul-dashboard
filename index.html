@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="hbl-version" content="10.16.1">
-<title>Schul-Dashboard HBL · v10.16.1</title>
+<meta name="hbl-version" content="10.17.0">
+<title>Schul-Dashboard HBL · v10.17.0</title>
 <style>
 #hblStartup{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:24px;background:var(--start-bg,#f4f6f8);color:var(--start-ink,#18202a);text-align:center;font-family:system-ui,sans-serif}
 html[data-startup-world=organic]{--start-bg:#f5ecdf;--start-ink:#183c2b}
@@ -1192,15 +1192,16 @@ body.dark .hbl-slot-item.shared{background:#253247;color:#ecf2fa}
 <script src="./hbl-seating.js?v=5.9.21"></script>
 <script src="./hbl-seat-rating.js?v=7.6.0"></script>
 <script src="./hbl-seat-view.js?v=10.2.3"></script>
-<script src="./hbl-course-page.js?v=10.16.1"></script>
+<script src="./hbl-course-page.js?v=10.17.0"></script>
 <link rel="stylesheet" href="./hbl-course-page.css?v=10.2.3">
 <link rel="stylesheet" href="./hbl-quickbar.css?v=9.0.0">
-<script defer src="./mein-hbl.js?v=10.16.1"></script><script defer src="./hbl-music.js?v=10.0.4"></script>
+<script defer src="./mein-hbl.js?v=10.17.0"></script><script defer src="./hbl-music.js?v=10.0.4"></script>
 <link rel="stylesheet" href="./hbl-mini.css?v=10.15.0">
-<script defer src="./hbl-nav-icons.js?v=10.15.0"></script>
+<link rel="stylesheet" href="./hbl-guide.css?v=10.17.0"><script defer src="./hbl-guide.js?v=10.17.0"></script>
+<script defer src="./hbl-nav-icons.js?v=10.17.0"></script>
 <link rel="stylesheet" href="./hbl-actions.css?v=10.14.2">
 <script defer src="./hbl-actions.js?v=10.14.2"></script>
-<script defer src="./hbl-mini.js?v=10.15.0"></script>
+<script defer src="./hbl-mini.js?v=10.17.0"></script>
 <script defer src="./mobile.js?v=10.10.1"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
 
@@ -1214,15 +1215,15 @@ body.dark .hbl-slot-item.shared{background:#253247;color:#ecf2fa}
 <script defer src="./hbl-documents.js?v=10.14.1"></script>
 <script defer src="./hbl-notes.js?v=10.14.1"></script>
 <script src="./hbl-grade-key.js?v=10.2.1"></script>
-<script src="./hbl-work-time.js?v=10.14.0"></script>
-<script src="./hbl-work-statistics.js?v=10.12.0"></script>
-<script src="./hbl-school.js?v=10.10.1"></script>
+<script src="./hbl-work-time.js?v=10.17.0"></script>
+<script src="./hbl-work-statistics.js?v=10.17.0"></script>
+<script src="./hbl-school.js?v=10.17.0"></script>
 <link rel="stylesheet" href="./hbl-school.css?v=10.0.3">
-<script src="./hbl-calendar.js?v=10.14.0"></script>
+<script src="./hbl-calendar.js?v=10.17.0"></script>
 <script defer src="./cloud.js?v=10.8.9"></script>
 <script defer src="./hbl-v55.js?v=10.3.0"></script>
 <script defer src="./hbl-v56.js?v=10.10.0"></script>
-<script defer src="./hbl-v57.js?v=10.3.9"></script>
+<script defer src="./hbl-v57.js?v=10.17.0"></script>
 <script defer src="./hbl-v58.js?v=10.8.9"></script>
 <script defer src="./hbl-v59.js?v=6.0.7"></script>
 <script defer src="./hbl-pwa-update.js?v=8.1.0"></script>
@@ -2375,7 +2376,9 @@ function initializeDashboardTiles(){
   const fold=document.createElement("button");fold.type="button";fold.className="tile-tool tile-fold";
   fold.setAttribute("aria-label",s.title+" einklappen");
   fold.addEventListener("click",()=>hblSetTileFold(tile,!tile.classList.contains("tile-collapsed"),true));
-  bar.append(grip,title,fold);tile.prepend(bar);
+  const help=document.createElement("button");help.type="button";help.className="guide-trigger";help.dataset.help=s.id;
+  help.setAttribute("aria-label","Hilfe zu "+s.title);help.textContent="?";
+  bar.append(grip,title,help,fold);tile.prepend(bar);
   hblSetTileWidth(tile,s.span);hblSetTileFold(tile,false);
   board.appendChild(tile);hblInstallResize(tile,s.title);
   grip.addEventListener("pointerdown",e=>hblPointerDown(e,tile,grip,board));
@@ -2458,11 +2461,12 @@ function renderHome(){
  }
   hblSetView('home',`
   <div class="wrapper">
+    <aside id="hblGuideInvite" hidden><span>Neu bei HBL?</span> <button type="button" data-help="tour">Kurze Tour starten</button> <button type="button" data-help="later">Später</button></aside>
     <header>
       <section class="hero">
         <div class="hero-content">
           <div class="hero-intro">
-            <div class="hero-headline"><h1 id="hblGreeting">Schul-Dashboard HBL</h1></div>
+            <div class="hero-headline"><h1 id="hblGreeting">Schul-Dashboard HBL</h1><button type="button" class="guide-trigger" data-help="home" aria-label="Hilfe öffnen">?</button></div>
             <div id="hblWorkControls" class="hbl-work-controls" role="group" aria-label="Arbeitszeit">
               <div class="hbl-work-actions" id="hblWorkSimple" hidden>
                 <button type="button" id="hblWorkSimpleToggle" role="switch" aria-checked="false" disabled aria-label="Arbeitszeit erfassen"><span>Arbeit starten</span></button>
@@ -2916,7 +2920,7 @@ function renderParticipationPage(courseId){
  document.title=`Mitarbeit ${course.short} · Schul-Dashboard HBL`;
  const header=`${course.icon} ${partEsc(course.label)} <span>· ${partEsc(course.group)}</span>`;
  hblSetView('participation:'+courseId,`
- <div class="part-shell hbl-course-layout">
+ <div class="part-shell hbl-course-layout"><button type="button" class="guide-trigger" data-help="mitarbeit" aria-label="Hilfe öffnen">?</button>
   <div class="part-nav"><a class="part-back" href="./">← Schul-Dashboard</a></div>
   ${HblCoursePage.courseSwitcher(courseId,'mitarbeit')}
   ${HblCoursePage.courseTabs(courseId,'mitarbeit')}

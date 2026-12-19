@@ -23,6 +23,7 @@ window.openMeinHbl=function(){
     <h3 id="servicesGroup">Konto &amp; Dienste</h3>
     <button data-account>Mein Konto</button>
     <button data-notifications>Benachrichtigungen</button>
+    <button type="button" data-help="center">Hilfe-Center</button>
     <button data-sync>Daten &amp; Synchronisierung</button>
    </div>
    <footer><strong>Über HBL</strong><p>Persönlicher Arbeitsplatz für Lehrkräfte · <span data-version></span></p><a href="https://github.com/HBL-gsgym/schul-dashboard/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Änderungsprotokoll</a></footer>
@@ -33,7 +34,7 @@ window.openMeinHbl=function(){
  function mark(entry,key){
   if(window.hblNavIcon)entry.prepend(window.hblNavIcon(key));
  }
- for(const [field,key] of Object.entries({design:'palette',tiles:'home','arrange-mini':'grip','tracking-label':'unterricht',account:'account',notifications:'bell',sync:'refresh'})){
+ for(const [field,key] of Object.entries({design:'palette',tiles:'home','arrange-mini':'grip','tracking-label':'unterricht',account:'account',notifications:'bell',help:'help',sync:'refresh'})){
   mark(get('[data-'+field+']'),key);
  }
  const notifications=get('[data-notifications]');
@@ -182,7 +183,7 @@ window.openMeinHbl=function(){
  get('[data-version]').textContent='v'+document.querySelector('meta[name="hbl-version"]').content+' Pre-Alpha';
  get('footer').append(document.getElementById('hblCreator').content.cloneNode(true));
  const admin=document.createElement('button');
- admin.type='button';admin.textContent='Administration';mark(admin,'shield');
+ admin.dataset.guideAdmin='';admin.type='button';admin.textContent='Administration';mark(admin,'shield');
  let schoolAdmin=false;
  const school= document.createElement('button');school.type='button';school.textContent='Schulzugehörigkeit';
  school.onclick=()=>{handedOff=true;dialog.close();window.hblNavigate('?schule');};

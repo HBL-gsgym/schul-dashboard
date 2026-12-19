@@ -1,3 +1,7 @@
+## v10.17.0 – 19.12.2026 · Codex
+
+- HBL Guide bietet eine freiwillige Einstiegstour. Über das Fragezeichen öffnest du die passende Anleitung. Unter Mein HBL → Hilfe-Center findest du die Suche und kurze Modultouren.
+
 ## v10.16.1 – 19.12.2026 · Codex
 
 - Die Auswahl „Fachdesign“ entfällt. Dashboard und Kursseiten behalten das gewählte Design auch beim Fachwechsel. Alte Hintergrundwerte werden ignoriert.
