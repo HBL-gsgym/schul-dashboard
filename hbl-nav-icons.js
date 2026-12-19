@@ -13,6 +13,7 @@
   notebook:'M5 2h15v20H5zM3 7h4M3 12h4M3 17h4M11 7h5M11 11h4',
   scale:'M4 3h16v18H4zM4 9h16M10 9v12M4 15h16',
   home:'M2 2h9v9H2zM13 2h9v9h-9zM2 13h9v9H2zM13 13h9v9h-9z',
+  sun:'M2 18h20M6 22h12M6 18a6 6 0 0 1 12 0M12 3v4M3 9l2 2M21 9l-2 2',
   unterricht:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0 M12 6.5V12l4 2.5',
   aufgaben:'M1.5 6l4 4 5-7M1.5 16l4 4 5-7M14 7h8M14 17h8',
   mitarbeit:'M0 9 12 3 24 9 12 15Z M5 14 12 17 19 14V18Q12 23 5 18Z M21 12h1.5v6H21Z',
@@ -44,7 +45,7 @@
   path.setAttribute('d',paths[key]);svg.append(path);return svg;
  };
 const hblTileSymbols={
- unterricht:'unterricht',aufgaben:'aufgaben','vorbereitung-diese':'preparation',
+ unterricht:'sun',aufgaben:'aufgaben','vorbereitung-diese':'preparation',
  'vorbereitung-naechste':'nextWeek',kalender:'kalender',suche:'search',links:'links',
  stundenplan:'stundenplan',faecher:'subjects',mitarbeit:'mitarbeit',notizen:'notebook',notenschluessel:'scale'
 };

@@ -1,3 +1,8 @@
+## v10.15.0 – 19.12.2026 · Codex
+
+- 15 individuelle Funktionsfarben für Mini-Kacheln, zugehörige Desktop-Kacheln und Seiten. Kurse, Kalender, Aufgaben und Chat übernehmen die vier Originalsymbole aus dem App-Logo.
+- Organic mit dezenten Tönungen, Professional mit Farblinien und Glass mit transparenten Verläufen. Sonnenaufgang für „Heute & Ausblick“, Uhr für Arbeitszeit. Fachliche Farben bleiben erhalten.
+
 ## v10.14.2 – 19.12.2026 · Codex
 
 - Beim Drücken gibt die gesamte Mini-Kachel sanft nach. Farbige Touch-Markierungen entfallen. Beim Scrollen oder Öffnen des Aktionsmenüs löst sich der Druckeffekt.

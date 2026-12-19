@@ -24,20 +24,16 @@ html[data-world=glass] #hblMiniGrid>[data-mini]:not(.tile-dragging){backdrop-fil
 #hblMiniGrid .mini-late small,#hblMiniGrid .mini-new small{background:#ffe5e1;color:#90231e;border-radius:8px;padding:2px 6px;opacity:1;font-weight:700}
 #hblMiniGrid .mini-new small{background:#ece7ff;color:#40219a}
 #hblMiniGrid .mini-grip{position:absolute;right:0;top:0;width:44px;height:44px;touch-action:none;cursor:grab;user-select:none;opacity:.62;display:grid;place-items:center}
-.mini-badge{display:grid;place-items:center;border-radius:10px;color:white;width:44px;height:38px;margin-bottom:6px}
+.mini-badge{background:var(--feature-gradient);display:grid;place-items:center;border-radius:10px;color:white;width:44px;height:38px;margin-bottom:6px}
 #hblMiniGrid .mini-badge svg{width:26px;height:26px;color:white}
-.mini-badge.tone-0{background:linear-gradient(135deg,#65dc90,#008778)}
-.mini-badge.tone-1{background:linear-gradient(135deg,#22a9e3,#0045cc)}
-.mini-badge.tone-2{background:linear-gradient(135deg,#ffcf19,#f28a00)}
-.mini-badge.tone-3{background:linear-gradient(135deg,#7466ee,#3822b7)}
 #hblMiniGrid .tile-dragging{position:fixed;top:0;left:0;z-index:1000;width:var(--drag-width);pointer-events:none;transform:translate3d(var(--drag-x),var(--drag-y),0)}
 #hblMiniGrid .tile-placeholder{height:var(--drag-height);border:2px dashed var(--accent);border-radius:18px}
 
 /* Four 192 × 165 marks from the 512 × 512 app icon, scaled to 44px. */
 #hblMiniGrid .mini-logo{background:transparent url("./hbl-icon.svg?v=10.8.2") no-repeat -12.83px -18.79px/117.33px 117.33px;border-radius:0}
-#hblMiniGrid .mini-logo.tone-1{background-position:-60.5px -18.79px}
-#hblMiniGrid .mini-logo.tone-2{background-position:-12.83px -60.73px}
-#hblMiniGrid .mini-logo.tone-3{background-position:-60.5px -60.73px}
+#hblMiniGrid [data-mini=termine] .mini-logo{background-position:-60.5px -18.79px}
+#hblMiniGrid [data-mini=aufgaben] .mini-logo{background-position:-12.83px -60.73px}
+#hblMiniGrid [data-mini=chat] .mini-logo{background-position:-60.5px -60.73px}
 
 /* App-only compact navigation. The same buttons travel with the active view. */
 html[data-platform=app][data-mini-nav] body{padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}

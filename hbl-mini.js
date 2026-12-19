@@ -4,13 +4,13 @@
  const profile=()=>document.documentElement.dataset.platform==='app'?'app':'desktop';
  const preference=()=>prepDone.__workspace?.mini?.[profile()]??(profile()==='app');
  const specs=[
-  ['mitarbeit','Kurse','mitarbeit',0],['termine','Kalender','kalender',1],
-  ['aufgaben','Aufgaben','aufgaben',2],['chat','Chat','account',3],
-  ['stundenplan','Stundenplan','stundenplan',1],['unterricht','Heute & Ausblick','unterricht',0],
-  ['vorbereitung-diese','Vorbereitung','preparation',2],['vorbereitung-naechste','Nächste Woche','nextWeek',2],
-  ['notizen','Notizen','notebook',3],['links','Meine Links','links',2],
-  ['notenschluessel','Notenschlüssel','scale',0],['arbeitszeit','Arbeitszeit','unterricht',3],
-  ['kalender','Schuljahr','kalender',1],['faecher','Fächer','subjects',0],['suche','Websuche','search',1]
+  ['mitarbeit','Kurse','mitarbeit'],['termine','Kalender','kalender'],
+  ['aufgaben','Aufgaben','aufgaben'],['chat','Chat','account'],
+  ['stundenplan','Stundenplan','stundenplan'],['unterricht','Heute & Ausblick','sun'],
+  ['vorbereitung-diese','Vorbereitung','preparation'],['vorbereitung-naechste','Nächste Woche','nextWeek'],
+  ['notizen','Notizen','notebook'],['links','Meine Links','links'],
+  ['notenschluessel','Notenschlüssel','scale'],['arbeitszeit','Arbeitszeit','unterricht'],
+  ['kalender','Schuljahr','kalender'],['faecher','Fächer','subjects'],['suche','Websuche','search']
  ];
  const extra=new Set(['termine','chat','arbeitszeit']);
  const key=()=>[profile(),hblIsBasic()?'basic':hblWorkLayoutMode||'expert'].join('-');
@@ -47,11 +47,11 @@
   toolbar.append('Am Griff verschieben');
   const done=document.createElement('button');done.type='button';done.textContent='Fertig';done.onclick=()=>HblActions.edit(false);
   toolbar.append(done);board.before(toolbar,grid,back);
-  for(const [id,title,icon,color] of specs){
+  for(const [id,title,icon] of specs){
    const el=document.createElement('div');el.dataset.mini=id;
    const button=document.createElement('button'),grip=document.createElement('button');
    button.type=grip.type='button';button.className='mini-open';grip.className='mini-grip';
-   const badge=document.createElement('span');badge.className='mini-badge tone-'+color;
+   const badge=document.createElement('span');badge.className='mini-badge';
    if(['mitarbeit','termine','aufgaben','chat'].includes(id))badge.classList.add('mini-logo');
    else badge.append(hblNavIcon(icon));
    const name=document.createElement('b');name.textContent=title;

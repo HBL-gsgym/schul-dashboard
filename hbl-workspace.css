@@ -398,10 +398,22 @@ html[data-platform=desktop] #workspaceNav button[aria-current],
 }
 
 /* Tile headings share the navigation motifs without changing control hit areas. */
-#dashboardBoard > .dashboard-tile{--tile-accent:#7152b7}
-#dashboardBoard > :is([data-tile=mitarbeit],[data-tile=faecher],[data-tile=notenschluessel]){--tile-accent:#11835e}
-#dashboardBoard > :is([data-tile=unterricht],[data-tile=kalender],[data-tile=stundenplan]){--tile-accent:#2469ce}
-#dashboardBoard > :is([data-tile=aufgaben],[data-tile^=vorbereitung-]){--tile-accent:#ad6900}
+/* Shared accents for navigation surfaces only. Keep activity and event colours independent. */
+:is([data-mini="mitarbeit"],[data-tile="mitarbeit"],.hbl-course-layout){--feature-light:#65dc90;--feature-deep:#008778}
+:is([data-mini="termine"],[data-tile="termine"],#hblPersonalCalendar,.personal-calendar-dialog){--feature-light:#22a9e3;--feature-deep:#0045cc}
+:is([data-mini="aufgaben"],[data-tile="aufgaben"]){--feature-light:#ffcf19;--feature-deep:#f28a00}
+:is([data-mini="chat"],[data-tile="chat"],.hbl-chat-panel){--feature-light:#7466ee;--feature-deep:#3822b7}
+:is([data-mini="stundenplan"],[data-tile="stundenplan"],.class-plan-editor){--feature-light:#23d8db;--feature-deep:#007c9c}
+:is([data-mini="unterricht"],[data-tile="unterricht"]){--feature-light:#ffb765;--feature-deep:#e66116}
+:is([data-mini="vorbereitung-diese"],[data-tile="vorbereitung-diese"]){--feature-light:#f967b4;--feature-deep:#b40963}
+:is([data-mini="vorbereitung-naechste"],[data-tile="vorbereitung-naechste"]){--feature-light:#c189f9;--feature-deep:#822db2}
+:is([data-mini="notizen"],[data-tile="notizen"],#hblNotebook){--feature-light:#ff9173;--feature-deep:#dc4436}
+:is([data-mini="links"],[data-tile="links"]){--feature-light:#cc9760;--feature-deep:#85431d}
+:is([data-mini="notenschluessel"],[data-tile="notenschluessel"]){--feature-light:#afc846;--feature-deep:#617907}
+:is([data-mini="arbeitszeit"],[data-tile="arbeitszeit"],#hblWorkPage,#hblWorkMenu,.hbl-work-edit){--feature-light:#ed4258;--feature-deep:#980634}
+:is([data-mini="kalender"],[data-tile="kalender"]){--feature-light:#78a5ba;--feature-deep:#355268}
+:is([data-mini="faecher"],[data-tile="faecher"]){--feature-light:#67bb53;--feature-deep:#247238}
+:is([data-mini="suche"],[data-tile="suche"]){--feature-light:#858590;--feature-deep:#353444}
 #dashboardBoard :is(.tile-heading,.tile-collapse-title){
  position:relative;min-width:0;overflow-wrap:anywhere;padding-inline-start:1.55em;
 }
@@ -413,8 +425,8 @@ html[data-platform=desktop] #workspaceNav button[aria-current],
 #dashboardBoard .tile-symbol{
  position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%);
  width:1.25em;height:1.25em;box-sizing:border-box;padding:.12em;border-radius:30%;
- color:color-mix(in srgb,var(--tile-accent) 72%,var(--text));
- background:color-mix(in srgb,var(--tile-accent) 12%,transparent);
+ color:color-mix(in srgb,var(--feature-deep) 72%,var(--text));
+ background:color-mix(in srgb,var(--feature-deep) 12%,transparent);
 }
 #dashboardBoard .searchbar .tile-heading{padding-inline-start:2.2em}
 #dashboardBoard .searchbar .tile-symbol{inset-inline-start:.6em;color:inherit;background:none}
@@ -607,3 +619,52 @@ html[data-hbl-mode=basic] :is(#hblPlanSelect[hidden],.hbl-notes .nb-actions,.hbl
 
 html[data-hbl-mode=basic] #hblNotebook [data-library] :is(h2:first-child,.nb-row:has([data-new]),[data-new],[data-filter]){display:none!important}
 #hblNotebook [data-plain] textarea{width:100%;box-sizing:border-box;font:inherit;color:inherit;background:var(--panel);padding:.75rem}
+
+/* Preserve tile geometry, including the drag placeholder and collapsed headings. */
+html[data-world] body :is(#hblMiniGrid>[data-mini],#dashboardBoard>.dashboard-tile){
+ --feature-gradient:linear-gradient(141deg,var(--feature-light),var(--feature-deep));
+ --wash:color-mix(in srgb,var(--feature-light) 15%,transparent);
+ background-image:linear-gradient(125deg,var(--wash),transparent 90%)
+}
+html[data-world] body.dark :is(#hblMiniGrid>[data-mini],#dashboardBoard>.dashboard-tile){
+ --wash:color-mix(in srgb,var(--feature-light) 12%,transparent)
+}
+html[data-world=professional] body :is(#hblMiniGrid>[data-mini],#dashboardBoard>.dashboard-tile){
+ --rail:var(--feature-deep);
+ background-image:linear-gradient(to right,var(--rail) 4px,transparent 4px)
+}
+html[data-world=professional] body.dark :is(#hblMiniGrid>[data-mini],#dashboardBoard>.dashboard-tile){--rail:var(--feature-light)}
+html[data-world=professional] #hblMiniGrid .mini-open{
+ display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;
+ align-content:center;gap:3px 9px;padding:12px 10px 12px 14px;min-height:84px
+}
+html[data-world=professional] #hblMiniGrid .mini-open .mini-badge{grid-row:1/3;align-self:center;margin:0;transform:scale(.8);transform-origin:left center}
+html[data-world=professional] #hblMiniGrid .mini-open b{align-self:end;font-size:14px}
+html[data-world=professional] #hblMiniGrid .mini-open small{font-size:12px}
+@media(max-width:400px){
+ html[data-world=professional] #hblMiniGrid .mini-open{display:flex;gap:3px}
+ html[data-world=professional] #hblMiniGrid .mini-open :is(.mini-badge,b){align-self:start}
+}
+html[data-world=glass] body #dashboardBoard>.dashboard-tile{
+ background-image:linear-gradient(135deg,var(--wash),transparent 80%),linear-gradient(140deg,#ffffff18,transparent 65%)!important
+}
+html[data-world=glass] body #hblMiniGrid>[data-mini]:not(.tile-dragging){
+ background-image:linear-gradient(135deg,var(--wash),transparent 84%);
+ box-shadow:inset 0 1px #ffffff70,0 5px 16px #13265412
+}
+html[data-world] #dashboardBoard .tile-symbol{
+ color:color-mix(in srgb,var(--feature-deep) 65%,var(--text));
+ background:color-mix(in srgb,var(--feature-light) 18%,var(--panel))
+}
+html[data-world] body.dark #dashboardBoard .tile-symbol{color:color-mix(in srgb,var(--feature-light) 50%,white)}
+html[data-world] #dashboardBoard .searchbar .tile-symbol{background:none;color:inherit}
+html[data-world] #dashboardBoard [data-tile=suche] .searchbar .tile-heading{background:var(--feature-gradient);color:white}
+:is(#hblPersonalCalendar,#hblWorkPage,.hbl-course-layout,.personal-calendar-dialog,.hbl-work-edit,.class-plan-editor) h1,
+:is(.personal-calendar-dialog,.hbl-work-edit,.class-plan-editor) h2{
+ border-inline-start:4px solid var(--feature-deep);padding-inline-start:.4em
+}
+#hblNotebook .nb-head,.hbl-chat-panel .hbl-chat-head,#hblWorkMenu .work-menu-head,
+.hbl-course-layout .hbl-course-tabs .hbl-course-tab.current{
+ background-image:linear-gradient(to right,var(--feature-light),var(--feature-deep));
+ background-size:100% 3px;background-repeat:no-repeat;background-position:bottom
+}
