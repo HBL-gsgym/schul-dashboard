@@ -9,41 +9,6 @@
   if(!hapticsAvailable()||!ready()||document.hidden||prepDone.__workspace?.haptics===false)return;
   try{navigator.vibrate(ms);}catch{/* optional device capability */}
  }
- // Let the OS claim native Back. Only handle completed, uncancelled edge gestures.
- let edge;
- const blocked=()=>!phone()||!ready()||[...document.querySelectorAll('dialog[open],.hbl-plan-overlay,[aria-modal=true]')].some(d=>d.getClientRects().length)||
-  document.activeElement?.matches('input,textarea,select,[contenteditable=true]');
- function homeButton(){
-  const b=document.querySelector('#hblMiniNav [data-mini-action=home]');
-  if(b?.offsetWidth)return b;
-  if(!document.documentElement.hasAttribute('data-mini-nav')&&typeof hblCurrentRoute!=='undefined'&&hblCurrentRoute&&hblCurrentRoute.kind!=='home')
-   return {click:()=>hblNavigate('./')};
-  return null;
- }
- document.addEventListener('touchstart',e=>{
-  edge=null;
-  const t=e.touches[0];
-  if(e.touches.length!==1||t.clientX>24||blocked()||!homeButton()||
-   e.target.closest('button,input,textarea,select,a,canvas,table,[contenteditable],.tile-grip,.tile-resize,.mini-grip,[draggable=true]'))return;
-  for(let el=e.target;el&&el!==document.body;el=el.parentElement)
-   if(el.scrollWidth>el.clientWidth+1&&/auto|scroll/.test(getComputedStyle(el).overflowX))return;
-  edge={x:t.clientX,y:t.clientY,id:t.identifier,time:e.timeStamp};
- },{passive:true});
- document.addEventListener('touchmove',e=>{
-  if(!edge)return;
-  const t=e.touches[0],dx=t.clientX-edge.x,dy=Math.abs(t.clientY-edge.y);
-  if(e.touches.length!==1||dy>40||dy>10&&dy>dx||dx< -8){edge=null;return;}
-  if(dx>=10&&dx>dy*2){
-   if(!e.cancelable){edge=null;return;}
-   e.preventDefault();
-  }
- },{passive:false});
- document.addEventListener('touchend',e=>{
-  const g=edge,t=e.changedTouches[0];edge=null;
-  if(!g||!t||t.identifier!==g.id||e.defaultPrevented||blocked()||e.timeStamp-g.time>850)return;
-  if(t.clientX-g.x>=88&&Math.abs(t.clientY-g.y)<36)homeButton()?.click();
- },{passive:true});
- for(const type of ['touchcancel','hbl-route-changed','blur'])window.addEventListener(type,()=>{edge=null;});
  // Keep native modal focus and validation. Adjust to the visible area above the keyboard.
  let frame;
  function fit(){

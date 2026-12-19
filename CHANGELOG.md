@@ -1,3 +1,8 @@
+## v10.13.1 – 19.12.2026 · Codex
+
+- Die Zurück-Geste am Rand bleibt dem Gerät überlassen. Der Dashboard-Button und das Herunterziehen von Dialogen bleiben erhalten.
+- Beim Einschalten des haptischen Feedbacks unter Mein HBL → Design wird einmalig eine längere Testvibration angefordert (150 ms).
+
 ## v10.13.0 – 19.12.2026 · Codex
 
 - Smartphone mit Mini-Kacheln: Vom linken Rand zum Dashboard wischen, sofern das Gerät die Geste an die App weitergibt. Dialoge, Zeichenflächen und horizontal scrollbare Bereiche sind ausgenommen.

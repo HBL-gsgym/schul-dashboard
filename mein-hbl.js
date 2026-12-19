@@ -245,7 +245,7 @@ window.openMeinHbl=function(){
   const feedback=get('[data-haptics]');
   feedback.parentElement.hidden=!window.HblActions?.hapticsAvailable();
   feedback.checked=prepDone.__workspace?.haptics!==false;
-  feedback.onchange=()=>{window.hblWorkspace.change({haptics:feedback.checked});if(feedback.checked)HblActions.pulse();};
+  feedback.onchange=()=>{window.hblWorkspace.change({haptics:feedback.checked});if(feedback.checked)HblActions.pulse(150);};
   get('[data-mini-view]').value=HblMini.preference()?'mini':'classic';
   get('[data-position]').value=document.documentElement.dataset.dock;
   get('[data-mode]').value=document.body.classList.contains('dark')?'dark':'light';
