@@ -1,3 +1,7 @@
+## v10.18.0 – 19.12.2026 · Codex
+
+- Im Hilfe-Center unter „So arbeitet HBL zusammen“ zeigt der interaktive Musterstundenplan in zehn Schritten, wie Unterricht, Kurse, Bewertungen und Planung zusammenhängen. Alle Beispiele sind fiktiv und werden beim Schließen verworfen.
+
 ## v10.17.0 – 19.12.2026 · Codex
 
 - HBL Guide bietet eine freiwillige Einstiegstour. Über das Fragezeichen öffnest du die passende Anleitung. Unter Mein HBL → Hilfe-Center findest du die Suche und kurze Modultouren.

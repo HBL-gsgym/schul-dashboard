@@ -5,6 +5,9 @@
  const settings='.mein-hbl[open] [data-design],#workspaceNav [data-action=settings],#hblMiniNav [data-mini-action=settings],#hblMobileNav button:last-child';
  // Title, search terms, target, instructions, frequent question, answer.
  const articles={
+ muster:['Musterstundenplan ausprobieren','demo beispiel musterarbeitsplatz kurs automatisch verknüpfungen','','', '', ''],
+ musterSitz:['Schülerliste → Sitzplan → Noten','muster import mitarbeit','','','',''],
+ musterPlan:['Unterricht → Vorbereitung, Kalender und Arbeitszeit','muster wochenplanung aufgaben','','','',''],
  home:['Erste Schritte','start dashboard navigation einführung zurück','#hblGreeting,#workspaceNav [data-action=home]',
  ['Öffne eine Kachel, um mit der zugehörigen Funktion zu arbeiten.','Über „Dashboard“ kommst du aus einer anderen Ansicht zurück. Das Fragezeichen zeigt dir die passende Hilfe.'],
  'Wo finde ich die Tour wieder?','Öffne Mein HBL → Hilfe-Center und wähle „Einstiegstour starten“.'],
@@ -18,7 +21,7 @@
  ['Öffne Mein HBL und wähle „Dashboard anpassen“.','Für Mini-Kacheln nutze „Kacheln anordnen“. Klassische Kacheln verschiebst du am Griff und vergrößerst sie unten rechts.'],
  'Warum fehlen Kacheln?','Im Basismodus stehen nur ausgewählte Funktionen bereit. Prüfe deine Extras oder den Expertenmodus.'],
  stundenplan:['Stundenplan','plan unterricht aufsichten vertretung klasse a/b',tile('stundenplan'),
- ['Öffne den Stundenplan und prüfe Woche und Klasse.','Wechsle zum Bearbeiten, wähle den Block und trage Fach, Klasse und Raum ein. Prüfe vor dem Speichern die A/B-Woche.'],
+ ['Wenn du in „Mein Stundenplan“ einen neuen Kurs einträgst, erscheint er automatisch unter „Kurse“.','Wähle „Bearbeiten“, trage Fach, Klasse und Raum ein und prüfe die A/B-Woche. Für weitere Blöcke wählst du den vorhandenen Kurs.'],
  'Wieso fehlt ein Block?','Prüfe, ob du den persönlichen Plan oder einen Klassenplan betrachtest.'],
  arbeitszeit:['Arbeitszeit','timer stopp nachtragen statistik korrektur vergessen arbeitszeiterfassung','#hblWorkChoose,#hblWorkSimpleToggle,#hblWorkOptions,[data-work-retro],'+tile('arbeitszeit'),
  ['Wähle „Arbeit starten“. Im detaillierten Modus wählst du die Tätigkeit. Beende sie mit „Stopp“ oder dem An/Aus-Schalter.','Öffne „Meine Arbeitszeit“ über die Übersicht oder die Kachel. Wähle Tag, Woche, Monat oder Schuljahr.','Mit „Nachtragen“ ergänzt du fehlende Zeiten. Öffne vorhandene Einträge zur Korrektur. Prüfe Überschneidungen vor dem Speichern.'],
@@ -120,6 +123,105 @@
  }
  panel.oncancel=e=>{e.preventDefault();close()};
  const norm=s=>s.toLowerCase().replaceAll('ß','ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ // A fresh in-memory exercise on every launch. Never pass a personal snapshot here.
+ function practice(first=0){
+  const lesson={subject:'Mathematik',group:'9a',room:'204'};
+  const names=['Alex','Sam','Kim'];
+  const slots={'1-1':{A:lesson,B:lesson}};
+  const catalog=HblCourses.reconcile(null,slots);
+  const course=Object.values(catalog.courses)[0];
+  const title=course.subject+' '+course.group;
+  const results=[];
+  let pos=first;
+  const steps=[
+   ['Stundenplan','Wähle im persönlichen Stundenplan „Bearbeiten“ und einen freien Block. Trage hier Mathematik 9a für beide Wochen ein.',
+    'Montag · 1. Block · Raum 204',['Mathematik 9a eintragen'],()=>title+' · A und B. Unter „Kurse“ ist jetzt automatisch ein Kurs vorhanden.'],
+   ['Kurse','Für den nächsten Block wählst du den vorhandenen Kurs aus. So bleiben Schülerliste, Sitzplan und Noten zusammen.',
+    'Mittwoch · 2. Block',[title],()=>{
+     const updated=HblCourses.reconcile(catalog,{...slots,'3-2':{A:lesson,B:lesson}});
+     return '2 Blöcke · '+Object.keys(updated.courses).length+' Kurs · '+title;
+    }],
+   ['Schülerliste','Öffne im Kurs die Übersicht und dort „Klassenliste importieren“. Kopiere eine Person pro Zeile. Wir verwenden drei erfundene Namen.',
+    names.join('  ·  '),['Musterliste übernehmen'],()=>names.map((n,i)=>(i+1)+'. '+n).join('   ')+' · Die Liste gehört zum Kurs.'],
+   ['Sitzplan','Wähle eine Person aus der Klassenliste für den Platz am Fenster. Die Zuordnung gilt für den Kurs.',
+    'Tafel ↑   ·   Platz am Fenster',names,name=>name+' sitzt am Fenster. Über diesen Platz kannst du die Mitarbeit bewerten.'],
+   ['Mitarbeit','Tippe im Sitzplan auf den Platz und bewerte die Mitarbeit. Die Bewertung ist anschließend in der Mitarbeitstabelle sichtbar.',
+    ()=>title+' · '+(results[3]?.choice||names[0])+' · Montag',['++','+','0','−','−−'],v=>'Mitarbeit erfasst · '+v+' für diesen Termin. Das ist keine Klassenarbeitsnote.'],
+   ['Noten','Öffne im selben Kurs „Noten“. Trage die Klassenarbeit in einer eigenen Spalte ein.',
+    ()=>(results[3]?.choice||names[0])+' · Klassenarbeit 1',['1','2','3','4','5','6'],v=>'Note '+v+' · Der Eintrag bleibt getrennt von der Mitarbeit.'],
+   ['Vorbereitung','Aus den geplanten Stunden entstehen die Wochenvorbereitungen. Im Basismodus kannst du die Vorbereitung als Extra einschalten.',
+    'Montag und Mittwoch · '+title,['Montag abhaken'],()=> 'Montag vorbereitet · Mittwoch noch offen. Beide Unterrichtsblöcke bleiben im Plan.'],
+   ['Kalender','Im persönlichen Kalender blendest du Stundenplan und Aufgaben ein. Die Daten bearbeitest du weiterhin in ihren jeweiligen Bereichen.',
+    'Aufgabe · Klassenarbeit korrigieren · fällig Freitag',['Beides einblenden'],()=> 'Mo + Mi · '+title+'   /   Fr · Korrektur fällig. Du brauchst keine zusätzlichen Termine.'],
+   ['Arbeitszeit','Geplanter Unterricht und Aufsichten werden automatisch berücksichtigt. Im einfachen Modus siehst du die gesamte Arbeitszeit.',
+    'Beispiel · Unterricht 08:15–09:45',['Zeit auswerten'],()=> '90 Minuten Unterricht. Überlappende Zeiten zählen nur einmal. Die Demo startet keinen Timer.'],
+   ['Dashboard','Unter Mein HBL → Dashboard anpassen bestimmst du, welche Kacheln du siehst. Probiere einen Schwerpunkt aus.',
+    'Welche Kachel soll im Beispiel zuerst stehen?',['Kurse','Aufgaben','Stundenplan'],v=>'An erster Stelle steht „'+v+'“. Dein eigenes Layout bleibt unverändert.']
+  ];
+  function draw(){
+   if(pos===steps.length){
+    header('Bereit für deinen Arbeitsplatz?');
+    panel.append(node('p','Alle Beispiele bleiben hier. Beginne in „Mein Stundenplan“ mit einem Unterrichtsblock. Wähle bei weiteren Stunden denselben Kurs.'),
+     button('Meinen Stundenplan einrichten',openPlan,true),button('Noch einmal',()=>practice()),button('Hilfe-Center',center));
+    return;
+   }
+   const [label,explain,example,choices,feedback]=steps[pos];
+   header(label);
+   const info=node('small','Musterarbeitsplatz · '+(pos+1)+' von '+steps.length+' · Keine Speicherung');
+   const box=node('section','');box.className='guide-example';
+   const output=node('p','');output.setAttribute('role','status');
+   const controls=node('div','');controls.className='guide-actions';
+   const next=button(pos===steps.length-1?'Abschluss':'Weiter',()=>{pos++;draw()},true);
+   if(pos)controls.append(button('Zurück',()=>{pos--;draw()}));
+   controls.append(button('Überspringen',()=>{pos++;draw()}),next);
+   const buttons=choices.map(choice=>button(choice,()=>{
+    if(pos===3&&results[pos]?.choice!==choice){delete results[4];delete results[5]}
+    results[pos]={choice,message:feedback(choice)};paint();
+   }));
+   const plan=node('table','');
+   if(pos<2||pos===6||pos===7){
+    plan.className='guide-plan';plan.setAttribute('aria-label','Musterstundenplan · A und B');
+    box.append(plan);
+   }
+   function paint(){
+    if(plan.parentNode){
+     plan.replaceChildren();
+     const monday=pos>0||results[0],wednesday=pos>1||results[1];
+     const rows=[['Block','Mo','Di','Mi','Do','Fr'],
+      ['1',monday?'Ma 9a':'＋','–','–','–','–'],
+      ['2','–','–',wednesday?'Ma 9a':'＋','–','–']];
+     if(pos===7&&results[7])rows.push(['Frist','–','–','–','–','Korr.']);
+     rows.forEach((row,i)=>{
+      const tr=plan.insertRow();
+      row.forEach((value,j)=>{
+       const cell=node(i&&j?'td':'th',value);
+       if(value==='Ma 9a'||value==='Korr.')cell.className='guide-filled';
+       tr.append(cell);
+      });
+     });
+    }
+    output.textContent=results[pos]?.message||'';
+    next.disabled=!results[pos];
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(choices[i]===results[pos]?.choice)));
+   }
+   box.append(node('strong',typeof example==='function'?example():example),...buttons,output);
+   panel.append(info,node('p',explain),box,controls);
+   paint();
+  }
+  draw();
+ }
+ function openPlan(){
+  const menu=opener?.closest('dialog.mein-hbl');
+  close();menu?.close();
+  hblNavigate('./');
+  requestAnimationFrame(()=>{
+   const plan=hblTileById('stundenplan');
+   if(!plan||plan.hidden){window.openMeinHbl();return}
+   if(window.HblMini?.open('stundenplan',false))return;
+   if(plan.classList.contains('tile-collapsed'))hblSetTileFold(plan,false,false);
+   plan.scrollIntoView({block:'start',behavior:'instant'});
+  });
+ }
  function center(){
   header('Hilfe-Center');
   const q=node('input','');q.type='search';q.placeholder='Suche, z. B. „Timer“';q.setAttribute('aria-label','Hilfe durchsuchen');
@@ -145,6 +247,7 @@
    }
    results.replaceChildren();
    for(const [group,topics] of [
+    ['So arbeitet HBL zusammen',['muster','musterSitz','musterPlan']],
     ['Erste Schritte',['home','layout','konto','sync']],
     ['Unterricht und Planung',['unterricht','stundenplan','mitarbeit','notenschluessel','vorbereitung','aufgaben','termine','kalender']],
     ['Arbeitsplatz',['arbeitszeit','notizen','links','faecher','suche']],
@@ -158,10 +261,12 @@
   q.oninput=search;search();
  }
  function article(id){
+  if(id.startsWith('muster'))return practice(({muster:0,musterSitz:2,musterPlan:6})[id]);
   if(!allowed(id))return center();
   const [title,,target,steps,question,answer]=articles[id];
   header(title);
   const list=node('ol','');for(const line of steps)list.append(node('li',line));
+  if(['home','stundenplan','mitarbeit'].includes(id))panel.append(button('Musterstundenplan ausprobieren',()=>practice()));
   panel.append(list,node('h3',question),node('p',answer),
    button('Interaktive Einführung starten',()=>start(id==='home'?null:id),true),button('Hilfe-Center',center));
  }
@@ -232,7 +337,7 @@
  function open(id,trigger){
   if(!account()||panel.open)return;
   owner=account();opener=trigger;panel.showModal();
-  if(id==='tour')start();else if(id==='center')center();else article(id);
+  if(id==='muster')practice();else if(id==='tour')start();else if(id==='center')center();else article(id);
   watch=new MutationObserver(()=>{if(!opener.isConnected||owner!==account())close()});
   watch.observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
  }

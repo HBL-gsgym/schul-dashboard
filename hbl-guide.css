@@ -50,3 +50,14 @@ html[data-world] body #hblGuide.guided{bottom:auto;margin:0 auto;max-height:calc
  html[data-world] body #hblGuide{padding:9px 12px;font-size:.92rem}
  #hblGuide :is(h2,p,.guide-head){margin:3px 0}
 }
+#hblGuide .guide-example{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+#hblGuide .guide-example strong{display:block;margin-bottom:8px}
+#hblGuide .guide-example button{background:var(--panel);min-width:42px}
+#hblGuide .guide-example button[aria-pressed=true]{background:var(--ws-action);color:var(--ws-bg)}
+#hblGuide .guide-example p:empty{display:none}
+#hblGuide .guide-actions button:disabled{opacity:.55;cursor:default}
+
+#hblGuide .guide-plan{width:100%;min-width:0;table-layout:fixed;border-spacing:2px;margin:0 0 10px;font-size:.8rem}
+#hblGuide .guide-plan :is(td,th){padding:6px 0;text-align:center;white-space:normal;color:var(--text);border-radius:5px}
+#hblGuide .guide-plan td{background:var(--panel)}
+#hblGuide .guide-plan td.guide-filled{background:var(--ws-action);color:var(--ws-bg);font-weight:700}
