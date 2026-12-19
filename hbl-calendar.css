@@ -52,3 +52,8 @@
 .personal-calendar-details p{white-space:pre-wrap;overflow-wrap:anywhere}
 .personal-calendar-hours[data-selecting=true]::after{content:'';position:absolute;pointer-events:none;inset:var(--selection-top) 0 auto;height:var(--selection-height);background:var(--accent);opacity:.25}
 @media(max-width:540px){.personal-calendar-cell .personal-calendar-add-day{min-width:23px}.personal-calendar-dialog label{align-items:start}.personal-calendar-actions button{min-height:44px}}
+
+@media(max-width:600px),(max-height:500px) and (max-width:970px){
+ html[data-platform=app] .personal-calendar-time-scroll{max-height:max(220px,65dvh);overflow:auto}
+ html[data-platform=app] .personal-calendar-day h2{position:sticky;top:0;z-index:4;background:var(--panel)}
+}

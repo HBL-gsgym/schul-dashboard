@@ -1,3 +1,9 @@
+## v10.13.0 – 19.12.2026 · Codex
+
+- Smartphone mit Mini-Kacheln: Vom linken Rand zum Dashboard wischen, sofern das Gerät die Geste an die App weitergibt. Dialoge, Zeichenflächen und horizontal scrollbare Bereiche sind ausgenommen.
+- Auf unterstützten Geräten unter Mein HBL → Design Vibration abschalten. Mobile Dialoge berücksichtigen die Bildschirmtastatur.
+- Beim ersten Öffnen zur frühesten offenen Frist oder zum aktuellen bzw. nächsten Unterrichtsblock des Tages scrollen. Kalender-Zeitraster am gewählten Tag ausrichten.
+
 ## v10.12.0 – 18.12.2026 · Codex
 
 - Manuelle Arbeitszeit erinnert nach 30 Minuten ohne Eingabe und endet nach 35 Minuten. Weiterarbeiten verlängert die Frist. Die Anmeldung und geplante Zeiten bleiben bestehen.

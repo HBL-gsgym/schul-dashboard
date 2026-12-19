@@ -53,7 +53,7 @@
    if(!result.error||result.error.code==='23505'){void load();throw Error('Ein anderes Gerät hat gespeichert. Eingaben bleiben hier erhalten. Bitte den aktuellen Termin vor dem Speichern neu öffnen.');}
    throw Error('Die Änderung konnte nicht gespeichert werden. Bitte erneut versuchen.');
   }
-  request++;loading=false;events=next;revision=Number(result.data.revision);status='Synchronisiert';cache();render();window.dispatchEvent(new Event('hbl-work-calendar-changed'));
+  window.HblActions?.pulse();request++;loading=false;events=next;revision=Number(result.data.revision);status='Synchronisiert';cache();render();window.dispatchEvent(new Event('hbl-work-calendar-changed'));
  }
  function selectDate(next){if(M.validDate(next)){date=next;render();}}
  function openEntry(entry,start=date,time='08:00',options={}){
@@ -214,6 +214,9 @@
  function onDay(entry,value){return M.overlaps(entry,value,value);}
  function render(){
   if(!host?.isConnected)return;
+  const oldPane=host.querySelector('.personal-calendar-time-scroll');
+  const same=oldPane?.dataset.position===mode+date;
+  const left=oldPane?.scrollLeft,top=oldPane?.scrollTop;
   host.replaceChildren();
   const title=node('h1','Kalender');
   const head=node('div',null,'personal-calendar-toolbar');
@@ -294,6 +297,16 @@
     flush();column.append(raster);grid.append(column);
    }
    pane.append(grid);host.append(pane);
+   pane.dataset.position=mode+date;
+   if(same){pane.scrollLeft=left;pane.scrollTop=top;}
+   else if(window.HblActions?.phone()){
+    const column=grid.children[mode==='week'?(new Date(date+'T12:00:00').getDay()+6)%7:0];
+    const hour=date===M.berlinToday()?Number(new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).find(p=>p.type==='hour').value):8;
+    const slot=column.querySelectorAll('.personal-calendar-slot')[hour];
+    const bounds=pane.getBoundingClientRect();
+    pane.scrollLeft=column.getBoundingClientRect().left-bounds.left-(pane.clientWidth-column.offsetWidth)/2;
+    pane.scrollTop=slot.getBoundingClientRect().top-bounds.top-pane.clientHeight*.35;
+   }
   }
   const legend=node('details',null,'personal-calendar-legend');legend.append(node('summary','Farben'));
   for(const [kind,name] of Object.entries(workTypes)){

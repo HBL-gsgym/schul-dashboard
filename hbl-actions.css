@@ -17,7 +17,7 @@ dialog.hbl-actions [data-quick] button,#hblArrange button{background:#216447;col
 @media (max-width:600px),(max-height:500px) and (max-width:970px){
  html[data-platform=app] body dialog.hbl-sheet[open]{
   box-sizing:border-box;position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:100%;height:auto;
-  max-height:calc(96dvh - env(safe-area-inset-top,0px));overflow:auto;overscroll-behavior:contain;
+  bottom:var(--sheet-inset,0px);max-height:calc(min(96dvh,var(--sheet-space,100dvh)) - env(safe-area-inset-top,0px) - 6px);overflow:auto;overscroll-behavior:contain;
   border-radius:22px 22px 0 0;padding:0 max(16px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
   translate:0 var(--pull,0px)
  }
@@ -25,6 +25,9 @@ dialog.hbl-actions [data-quick] button,#hblArrange button{background:#216447;col
   display:block!important;box-sizing:border-box;position:sticky;top:0;z-index:5;height:30px;grid-column:1/-1;
   background:var(--panel);touch-action:none;cursor:grab;user-select:none
  }
+ html[data-platform=app] :is(.hbl-plan-overlay .hbl-plan-dialog,.hbl-cloud-overlay .hbl-cloud-dialog){box-sizing:border-box;width:100%;margin-bottom:var(--sheet-inset,0px);max-height:calc(min(96dvh,var(--sheet-space,100dvh)) - 20px);overflow:auto;overscroll-behavior:contain;border-radius:20px 20px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+ html[data-platform=app] :is(.hbl-plan-overlay .hbl-plan-dialog,.hbl-cloud-overlay .hbl-cloud-dialog) :is(input,textarea,select){max-width:100%;font-size:16px}
+ html[data-platform=app] :is(.hbl-cloud-overlay,.hbl-plan-overlay){align-items:flex-end;padding:0}
  .sheet-handle::after{content:'';position:absolute;inset:12px 0 auto;margin:auto;height:5px;width:44px;border-radius:4px;background:currentColor;opacity:.38}
  html[data-platform=app] dialog.hbl-sheet :is(input,textarea,select){font-size:16px;max-width:100%;min-width:0}
  html[data-platform=app] dialog.hbl-sheet button{min-height:42px}

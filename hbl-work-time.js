@@ -298,7 +298,7 @@
    try{
     const result=await request(action,data,requestedWeek);
     if(account()!==user)return false;
-    accept(result);return true;
+    accept(result);if(action!=='confirm')root.HblActions?.pulse?.(16);return true;
    }catch(error){if(account()===user)issue=error.message;return false;}
    finally{pending=null;render();root.dispatchEvent(new Event('hbl-work-history-changed'));}
   })();

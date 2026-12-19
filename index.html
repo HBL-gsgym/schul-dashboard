@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="hbl-version" content="10.12.0">
-<title>Schul-Dashboard HBL · v10.12.0</title>
+<meta name="hbl-version" content="10.13.0">
+<title>Schul-Dashboard HBL · v10.13.0</title>
 <style>
 #hblStartup{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:24px;background:var(--start-bg,#f4f6f8);color:var(--start-ink,#18202a);text-align:center;font-family:system-ui,sans-serif}
 html[data-startup-world=organic]{--start-bg:#f5ecdf;--start-ink:#183c2b}
@@ -1422,16 +1422,16 @@ body.dark .hbl-slot-item.shared{background:#253247;color:#ecf2fa}
 <script src="./hbl-course-page.js?v=10.0.5"></script>
 <link rel="stylesheet" href="./hbl-course-page.css?v=10.2.3">
 <link rel="stylesheet" href="./hbl-quickbar.css?v=9.0.0">
-<script defer src="./mein-hbl.js?v=10.11.0"></script><script defer src="./hbl-music.js?v=10.0.4"></script>
+<script defer src="./mein-hbl.js?v=10.13.0"></script><script defer src="./hbl-music.js?v=10.0.4"></script>
 <link rel="stylesheet" href="./hbl-mini.css?v=10.10.3">
 <script defer src="./hbl-nav-icons.js?v=10.8.7"></script>
-<link rel="stylesheet" href="./hbl-actions.css?v=10.11.0">
-<script defer src="./hbl-actions.js?v=10.11.0"></script>
+<link rel="stylesheet" href="./hbl-actions.css?v=10.13.0">
+<script defer src="./hbl-actions.js?v=10.13.0"></script>
 <script defer src="./hbl-mini.js?v=10.11.0"></script>
 <script defer src="./mobile.js?v=10.10.1"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
 
-<link rel="stylesheet" href="./hbl-calendar.css?v=10.2.0">
+<link rel="stylesheet" href="./hbl-calendar.css?v=10.13.0">
 <script src="./hbl-school-calendar.js?v=9.1.0"></script>
 <script src="./hbl-calendar-model.js?v=10.1.0"></script>
 <link rel="stylesheet" href="./hbl-work-time.css?v=10.12.0">
@@ -1441,11 +1441,11 @@ body.dark .hbl-slot-item.shared{background:#253247;color:#ecf2fa}
 <script defer src="./hbl-documents.js?v=10.8.0"></script>
 <script defer src="./hbl-notes.js?v=10.11.0"></script>
 <script src="./hbl-grade-key.js?v=10.2.1"></script>
-<script src="./hbl-work-time.js?v=10.12.0"></script>
+<script src="./hbl-work-time.js?v=10.13.0"></script>
 <script src="./hbl-work-statistics.js?v=10.12.0"></script>
 <script src="./hbl-school.js?v=10.10.1"></script>
 <link rel="stylesheet" href="./hbl-school.css?v=10.0.3">
-<script src="./hbl-calendar.js?v=10.11.0"></script>
+<script src="./hbl-calendar.js?v=10.13.0"></script>
 <script defer src="./cloud.js?v=10.8.9"></script>
 <script defer src="./hbl-v55.js?v=10.3.0"></script>
 <script defer src="./hbl-v56.js?v=10.10.0"></script>
@@ -1900,7 +1900,7 @@ function addTask(event){
       ...(type==="correction"?{course,details}:{})});
    prepDone.__tasks=tasks;
  }
- renderTasks();savePrepFile().catch(()=>{});
+ renderTasks();savePrepFile().then(()=>window.HblActions?.pulse()).catch(()=>{});
  toggleTaskForm(false);
 }
 function finishTask(id){
@@ -1936,7 +1936,7 @@ function renderTasks(){
  const open=tasks.filter(t=>!t.done).sort((a,b)=>a.due.localeCompare(b.due)||a.title.localeCompare(b.title,"de"));
  for(const t of open){
   const row=document.createElement("div");
-  row.className="taskentry"+(t.due<today?" overdue":t.due===today?" soon":"");
+  row.dataset.due=t.due;row.className="taskentry"+(t.due<today?" overdue":t.due===today?" soon":"");
   const checkbox=document.createElement("input");checkbox.type="checkbox";
   checkbox.setAttribute("aria-label","Aufgabe erledigt: "+t.title);
   checkbox.addEventListener("change",()=>finishTask(t.id));
@@ -2455,7 +2455,7 @@ function hblPointerEnd(e,cancel=false){
  if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
   tile.animate([{transform:`translate(${rect.left-dest.left}px,${rect.top-dest.top}px)`},{transform:"none"}],{id:"hbl-reflow",duration:160,easing:"ease-out"});
  }
- if(changed&&!cancel){if(tile.dataset.mini)HblMini.save(d.board);else hblPersistTileLayout();}
+ if(changed&&!cancel){window.HblActions?.pulse();if(tile.dataset.mini)HblMini.save(d.board);else hblPersistTileLayout();}
 }
 
 const hblAppDisplay=matchMedia("(display-mode: standalone)");
@@ -3655,7 +3655,9 @@ function hblNavigate(href,fromHistory=false){
  const y=hblRouteScroll.get(nextKey)??(sameWorkspace?oldY:0);
  const focus=hblRouteFocus.get(nextKey);
  if(document.activeElement===document.body&&focus?.isConnected)focus.focus({preventScroll:true});
- requestAnimationFrame(()=>{if(hblCurrentRoute===next)window.scrollTo({top:y,left:0,behavior:'instant'});});
+ requestAnimationFrame(()=>{if(hblCurrentRoute!==next)return;
+  window.scrollTo({top:y,left:0,behavior:'instant'});
+  if(!fromHistory&&next.kind==='home'&&next.id&&!hblRouteScroll.has(nextKey))window.HblActions?.orient(next.id);});
  return true;
 }
 // Die globale Funktionsdeklaration stellt hblNavigate bereits für die mobile Navigation bereit.
