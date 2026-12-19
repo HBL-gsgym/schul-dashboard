@@ -46,10 +46,10 @@ dialog.hbl-actions [data-quick] button,#hblArrange button{background:#216447;col
 }
 #hblActionNotice::before{content:'✓';color:#97f2bd;margin-right:.55em}
 @media(prefers-reduced-motion:no-preference){
- html[data-platform=app] :is(#hblMiniGrid:not([data-arrange]) .mini-open,#hblMiniNav button,.hbl-sheet button,#hblWorkControls button,.personal-calendar-toolbar button):enabled{
+ html[data-platform=app] :is(#hblMiniNav button,.hbl-sheet button,#hblWorkControls button,.personal-calendar-toolbar button):enabled{
   transition:scale 150ms ease-out
  }
- html[data-platform=app] :is(#hblMiniGrid:not([data-arrange]) .mini-open,#hblMiniNav button,.hbl-sheet button,#hblWorkControls button,.personal-calendar-toolbar button):enabled:active{
+ html[data-platform=app] :is(#hblMiniNav button,.hbl-sheet button,#hblWorkControls button,.personal-calendar-toolbar button):enabled:active{
   scale:.965;transition-duration:65ms
  }
  #hblActionNotice:not([hidden]){animation:hblNoticeIn 155ms ease-out}

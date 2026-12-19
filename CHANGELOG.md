@@ -1,3 +1,7 @@
+## v10.14.2 – 19.12.2026 · Codex
+
+- Beim Drücken gibt die gesamte Mini-Kachel sanft nach. Farbige Touch-Markierungen entfallen. Beim Scrollen oder Öffnen des Aktionsmenüs löst sich der Druckeffekt.
+
 ## v10.14.1 – 19.12.2026 · Codex
 
 - Kompakte Notizbuchleiste mit Symbolen für Vollbild, Fensteransicht und Schließen.

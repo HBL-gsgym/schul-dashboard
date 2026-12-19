@@ -144,7 +144,7 @@
   d.showModal();
  }
  let hold;
- function cancel(){clearTimeout(hold?.timer);hold=null;}
+ function cancel(){clearTimeout(hold?.timer);hold?.tile.removeAttribute('data-pressed');hold=null;}
  function bind(button,id,title,grid){
   let consumed=false;
   const editing=()=>grid.hasAttribute('data-arrange');
@@ -157,7 +157,8 @@
   button.onpointerdown=e=>{
    cancel();consumed=false;
    if(!e.isPrimary||e.button!==0||editing())return;
-   hold={id:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(show,520)};
+   const tile=button.parentElement;tile.setAttribute('data-pressed','');
+   hold={tile,id:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(show,520)};
   };
   button.oncontextmenu=e=>{e.preventDefault();if(!consumed&&(hold||e.pointerType!=='touch'))show();};
   button.onkeydown=e=>{
