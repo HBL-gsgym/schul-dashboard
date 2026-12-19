@@ -79,3 +79,20 @@ html[data-mini-nav] .wrapper header .hero #hblWorkControls .demo-alert{
 @container (max-width:314px){
  html[data-mini-nav] #hblWorkControls .demo-alert span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 }
+
+/* Mirror the existing unread count without reserving space when read. */
+#hblUnreadChat[hidden]{display:none!important}
+#hblUnreadChat:not([hidden]){
+ display:inline-flex;align-items:center;justify-content:center;gap:4px;
+ min-height:40px;padding:4px 7px;border-radius:20px;cursor:pointer;
+ color:var(--text);background:var(--panel);border:1px solid var(--line)
+}
+#hblUnreadChat svg{width:20px;height:20px}
+:is(#workspaceNav,#hblMiniNav) button[data-unread]{position:relative}
+:is(#workspaceNav,#hblMiniNav) button[data-unread]::after,#hblUnreadChat[data-unread]::after{
+ content:attr(data-unread);display:inline-grid;place-items:center;box-sizing:border-box;
+ background:#bc153e;color:white;min-width:19px;height:19px;padding:0 4px;
+ border-radius:12px;font:700 11px/1 system-ui;box-shadow:0 0 0 1px #ffffffcc
+}
+html[data-compact=true] #workspaceNav button[data-unread]::after,
+#hblMiniNav button[data-unread]::after{position:absolute;right:0;top:0}

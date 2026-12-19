@@ -77,8 +77,7 @@
  function summary(){
   const tasks=getTasks().filter(t=>t&&!t.done&&t.title),today=taskDateString(new Date());
   const late=tasks.filter(t=>t.due&&t.due<today).length;
-  const current=lesson(),chat=by('hblChatBadge');
-  const count=chat&&!chat.hidden&&chat.textContent.trim();
+  const current=lesson(),count=unreadCount();
   const prep=id=>hblTileById(id).querySelectorAll('.prepitem').length+' offen';
   const describe=node=>node&&Array.from(node.childNodes,part=>part.textContent.trim()).filter(Boolean).join(' · ');
   const next=describe(document.querySelector('#todayLessons .lessonrow:not(.current) .lessonmain'));
@@ -105,7 +104,28 @@
   if(by('hblMiniGrid')?.hasAttribute('data-arrange'))HblActions.edit(false);
   if(nav?.isConnected&&by('hblAppRoot')?.contains(nav))by('hblAppRoot').before(nav);
  }
+ function unreadCount(){
+  const chat=by('hblChatToggle'),badge=by('hblChatBadge');
+  return document.documentElement.dataset.access==='ready'&&chat&&!chat.hidden&&badge&&!badge.hidden?badge.textContent.trim():'';
+ }
+ function markChat(button,count){
+  if(!button)return;
+  if(count)button.dataset.unread=count;else delete button.dataset.unread;
+  const label=count?'Chat · '+count+(count==='1'?' ungelesene Nachricht':' ungelesene Nachrichten'):'Chat';
+  button.setAttribute('aria-label',label);button.title=label;
+ }
  function navigation(){
+  const count=unreadCount();
+  markChat(document.querySelector('#workspaceNav [data-action=chat]'),count);
+  // Keep the compact work controls unchanged. Only unread chat needs a shortcut here.
+  const headline=document.querySelector('.hero-headline');
+  let alert=by('hblUnreadChat');
+  if(headline&&!alert&&count&&profile()==='app'&&preference()){
+   alert=document.createElement('button');alert.id='hblUnreadChat';alert.type='button';
+   alert.append(hblNavIcon('chat'));alert.onclick=()=>open('chat');
+   headline.append(alert);
+  }
+  if(alert){alert.hidden=!count||profile()!=='app'||!preference();markChat(alert,count);}
   const root=document.documentElement,host=by('hblAppRoot');
   const enabled=profile()==='app'&&preference()&&root.dataset.access==='ready'&&!!host;
   root.toggleAttribute('data-mini-nav',enabled);
@@ -129,7 +149,9 @@
   if(nav.parentElement!==parent){if(home)parent.insertBefore(nav,by('hblWorkStatus'));else parent.prepend(nav);}
   nav.querySelector('[data-mini-action=home]').hidden=home;
   const chat=by('hblChatToggle');
-  nav.querySelector('[data-mini-action=chat]').hidden=home||!chat||chat.hidden;
+  const shortcut=nav.querySelector('[data-mini-action=chat]');
+  shortcut.hidden=home||!chat||chat.hidden;
+  markChat(shortcut,count);
  }
  function sync(){
   const board=by('dashboardBoard');if(!board){navigation();return;}if(hblPointerDrag)return;

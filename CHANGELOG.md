@@ -1,3 +1,7 @@
+## v10.18.1 – 19.12.2026 · Codex
+
+- Ungelesene Chatnachrichten erscheinen auch im Desktop-Menü und in der mobilen Mini-Ansicht. Neben der Begrüßung öffnet das Chatsymbol direkt die Nachrichten, unabhängig von der Kachel.
+
 ## v10.18.0 – 19.12.2026 · Codex
 
 - Im Hilfe-Center unter „So arbeitet HBL zusammen“ zeigt der interaktive Musterstundenplan in zehn Schritten, wie Unterricht, Kurse, Bewertungen und Planung zusammenhängen. Alle Beispiele sind fiktiv und werden beim Schließen verworfen.
