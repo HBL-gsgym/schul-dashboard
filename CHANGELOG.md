@@ -1,3 +1,8 @@
+## v10.12.0 – 18.12.2026 · Codex
+
+- Manuelle Arbeitszeit erinnert nach 30 Minuten ohne Eingabe und endet nach 35 Minuten. Weiterarbeiten verlängert die Frist. Die Anmeldung und geplante Zeiten bleiben bestehen.
+- Unter „Meine Arbeitszeit“ lassen sich abgeschlossene Zeiten korrigieren, entfernen und wiederherstellen. Im einfachen Modus dazu „Zeiten prüfen und bearbeiten“ öffnen.
+
 ## v10.11.0 – 18.12.2026 · Codex
 
 Mini-Kacheln lange drücken oder mit Umschalt+F10 öffnen. Aufgaben, Korrekturen, Termine, Notizen und Arbeitszeit haben direkte Aktionen. Über „Kacheln anordnen“ im Kontextmenü oder in Mein HBL erscheinen die Ziehgriffe bis „Fertig“. Auf Smartphones öffnen sich kurze Dialoge unten. Am oberen Griff nach unten ziehen, um sie zu schließen.

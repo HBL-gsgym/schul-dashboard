@@ -3,7 +3,7 @@
  'use strict';
  const activities=['preparation','grading','organization','conference'];
  const keys=['lesson','duty',...activities];
- const activityKind=value=>value==='supervision'?'duty':value==='lesson'||activities.includes(value)?value:'organization';
+ const activityKind=value=>value==='supervision'||value==='duty'?'duty':value==='lesson'||activities.includes(value)?value:'organization';
  function totals(intervals,from,to){
   const starts=new Map(),ends=new Map();
   for(const {kind,start,end} of intervals){
@@ -71,17 +71,21 @@
   return segment&&intervals.find(interval=>interval.id===segment.id);
  }
  const labels={lesson:'Unterricht',duty:'Aufsicht',preparation:'Vorbereitung',grading:'Korrektur',organization:'Organisation/Sonstiges',conference:'Konferenz/Fortbildung'};
+ const deadline=record=>record?.confirmedAt?Date.parse(record.confirmedAt)+35*60000:Infinity;
  function recordedIntervals(record,now,exclude=null){
   const activation=Date.parse(record.activated);
   const session=item=>({...item,kind:activityKind(item.activity),source:'manual',start:Math.max(Date.parse(item.start),activation),end:Date.parse(item.end)});
   const manual=(record.sessions||[]).map(session);
-  if(record.running)manual.push({...session(record.running),end:now+1});
+  if(record.running)manual.push({...session(record.running),end:Math.min(now+1,deadline(record))});
   const adjustments=record.adjustments||[];
   const retro=adjustments.filter(item=>item.type==='retro'&&item.id!==exclude).map(item=>({
    ...item,kind:item.activity,source:'retro',start:Date.parse(item.start),end:Date.parse(item.end)
   }));
   const automatic=(record.automatic||[]).map(item=>({...item,start:Date.parse(item.start),end:Date.parse(item.end)}));
-  return [...manual,...retro,...applyExceptions(automatic,adjustments)];
+  const edits=record.edits||[],changed=new Set(edits.map(e=>e.id)),idle=new Set(record.idleStops||[]);
+  const originals=[...manual,...retro,...applyExceptions(automatic,adjustments)].filter(e=>!changed.has(e.id));
+  const replacements=edits.filter(e=>!e.removed).map(e=>({...e,edited:true,kind:activityKind(e.activity),start:Date.parse(e.start),end:Date.parse(e.end)}));
+  return originals.concat(replacements).filter(e=>e.id!==exclude).map(e=>idle.has(e.id)?{...e,idleStop:true}:e);
  }
  root.HblWorkTimeModel={labels,totals,dayTotals,activityKind,resolve,applyExceptions,activeAt,recordedIntervals};
  if(typeof document==='undefined')return;
@@ -107,10 +111,7 @@
  function account(){return root.hblCloudUser?.()?.id||null;}
  async function request(action,data={},range=calendar.monday(today())){
   const bounds={p_from:new Date(midnight(range)).toISOString(),p_to:new Date(midnight(calendar.add(range,7))).toISOString()};
-  const rpc=action==='start_simple'?['hbl_work_simple_start',{p_id:data.id}]:
-   action==='stop_simple'?['hbl_work_simple_stop',{p_occurrences:data.occurrences}]:
-   ['hbl_work_time_action_v4',{p_action:action,p_data:data}];
-  const result=await root.hblCloudClient.rpc(rpc[0],{...bounds,...rpc[1]});
+  const result=await root.hblCloudClient.rpc('hbl_work_v5',{...bounds,p_action:action,p_data:data});
   if(result.error||!result.data?.now||!Array.isArray(result.data.sessions)){
    const code=result.error?.message||'';
    throw Error(code.includes('WORK_EDIT_CONFLICT')?'Der Datenstand hat sich geändert. Bitte abgleichen und erneut prüfen.':
@@ -137,14 +138,14 @@
  function intervals(first,last,now,exclude=null,record=state){
   const activation=Date.parse(record?.activated);
   const policyStart=Date.parse(record?.smartFrom);
-  const automatic=automaticallyScheduled(first,last).filter(item=>item.start>=activation&&
+  const automatic=automaticallyScheduled(first,last).filter(item=>!(record.edits||[]).some(e=>e.id===item.id)&&item.start>=activation&&
    (item.source!=='calendar'||item.start>=policyStart));
   return [...recordedIntervals(record,now,exclude),...applyExceptions(automatic,record.adjustments||[])];
  }
  const simpleMode=()=>root.hblWorkTrackingMode?.()==='simple';
  function getActive(){
   if(!state?.activated)return null;
-  if(state.running&&(simpleMode()||state.running.activity==='simple')){
+  if(state.running&&serverNow()<deadline(state)&&(simpleMode()||state.running.activity==='simple')){
    const session=state.running;
    return {...session,source:'manual',kind:activityKind(session.activity),start:Math.max(Date.parse(session.start),Date.parse(state.activated))};
   }
@@ -169,7 +170,40 @@
   if(clock.textContent!==value)clock.textContent=value;
  }
  function accept(data){state=data;clockOffset=Date.parse(data.now)-Date.now();automaticCache.clear();issue='';}
+ let lastPing=0,interaction=null;
+ function confirmPresence(){
+  const id=state?.running?.id;
+  if(!id||pending||!navigator.onLine||owner!==account()||serverNow()>=deadline(state))return;
+  lastPing=Date.now();interaction=null;
+  void mutate('confirm',{id});
+ }
+ function presence(){
+  let box=byId('hblPresence');
+  const id=state?.running?.id,remaining=deadline(state)-serverNow();
+  if(interaction&&interaction!==id)interaction=null;
+  if(!id||owner!==account()||remaining>300000||remaining<=0||document.documentElement.dataset.access!=='ready'){
+   if(box)box.remove();
+   if(interaction&&remaining>0&&Date.now()-lastPing>=60000)confirmPresence();
+   return;
+  }
+  if(!box){
+   box=node('aside','');box.id='hblPresence';box.setAttribute('role','alert');
+   const yes=node('button','Weiterarbeiten'),stop=node('button','Beenden');
+   yes.onclick=confirmPresence;
+   stop.onclick=()=>{if(state?.running&&owner===account())void mutate('stop',{id:state.running.id});};
+   box.append(node('span',''),yes,stop);document.body.append(box);
+  }
+  const msg='Arbeitest du noch? Automatisches Ende um '+wallClock.format(new Date(deadline(state)))+' Uhr.'+(!navigator.onLine?' Offline – bitte verbinden.':issue);
+  if(box.firstChild.textContent!==msg)box.firstChild.textContent=msg;
+  for(const b of box.querySelectorAll('button'))b.disabled=!!pending||!navigator.onLine;
+ }
+ for(const type of ['pointerdown','keydown','input'])document.addEventListener(type,event=>{
+  if(!event.isTrusted||event.repeat||document.hidden||!state?.running||event.target.closest?.('#hblPresence,#hblWorkStop,#hblWorkSimpleToggle,#hblWorkMenu')||deadline(state)-serverNow()<=300000)return;
+  interaction=state.running.id;
+  if(Date.now()-lastPing>=60000)confirmPresence();
+ },true);
  function render(){
+  presence();
   const starts=byId('hblWorkStarts'),running=byId('hblWorkRunning'),status=byId('hblWorkStatus');
   if(!starts)return;
   const current=getActive(),simple=simpleMode();
@@ -272,7 +306,7 @@
   return pending;
  }
  async function history(first,until){
-  const result=await root.hblCloudClient.rpc('hbl_work_history',{
+  const result=await root.hblCloudClient.rpc('hbl_work_v5',{p_action:'history',p_data:{},
    p_from:new Date(midnight(first)).toISOString(),p_to:new Date(midnight(until)).toISOString()
   });
   if(result.error||!result.data?.now)throw Error('Arbeitszeitverlauf konnte nicht geladen werden. Bitte erneut versuchen.');
@@ -337,13 +371,18 @@
  function renderAdjustments(dialog,record,from,to){
   const list=dialog.querySelector('[data-work-adjustments]');
   if(!list)return;
-  const records=(record.adjustments||[]).filter(item=>Date.parse(item.start)<to&&Date.parse(item.end)>=from);
+  const edits=record.edits||[];
+  const records=(record.adjustments||[]).filter(item=>!edits.some(e=>e.id===item.id)&&Date.parse(item.start)<to&&Date.parse(item.end)>=from);
+  for(const e of edits){
+   if(!e.removed&&e.source==='retro'&&Date.parse(e.start)<to&&Date.parse(e.end)>from)records.push({...e,type:'retro',edited:true});
+   records.push({...e,type:'edit'});
+  }
   list.replaceChildren(...records.map(item=>{
-   const row=node('div',''),description=node('span',formatInstant(item.start)+' · '+labels[item.activity]+
-    (item.type==='stop'?' · Gestoppt':item.type==='cancel'?' · Ausgefallen':' · Nachtrag bis '+wallClock.format(new Date(item.end))));
+   const row=node('div',''),description=node('span',formatInstant(item.start)+' · '+(simpleMode()?'Arbeitszeit':labels[activityKind(item.activity)])+
+    (item.type==='edit'?(item.removed?' · Gelöscht':' · Korrigiert'):item.type==='stop'?' · Gestoppt':item.type==='cancel'?' · Ausgefallen':' · Nachtrag bis '+wallClock.format(new Date(item.end))));
    const action=node('button',item.type==='retro'?'Bearbeiten':'Rückgängig');
    action.type='button';
-   action.onclick=()=>item.type==='retro'?openRetro(item):void mutate('undo_auto',{id:item.id,revision:item.revision});
+   action.onclick=()=>item.type==='retro'?openRetro(item):void mutate(item.type==='edit'?'restore':'undo_auto',{id:item.id,revision:item.revision});
    row.dataset.workAdjustment=item.type;row.append(description,action);return row;
   }));
  }
@@ -369,16 +408,24 @@
   return {dialog,form,status,field,show};
  }
  function openRetro(entry=null,selectedDate=null){
-  const ui=dialogForm(entry?'Nachtrag bearbeiten':'Arbeitszeit nachtragen');
+  const ui=dialogForm(entry?'Arbeitszeit bearbeiten':'Arbeitszeit nachtragen');
   const initial=entry?new Date(entry.start):new Date(serverNow());
-  const activity=ui.field('Aktivität','',entry?.activity||'lesson',keys.map(key=>[key,labels[key]]));
+  const activity=ui.field('Aktivität','',entry?(entry.kind||activityKind(entry.activity)):'lesson',keys.map(key=>[key,labels[key]]));
   const date=ui.field('Datum','date',entry?dateFormat.format(initial):selectedDate||dateFormat.format(initial));date.name='date';date.required=true;date.max=today();
   const block=ui.field('Unterrichtsblock','','',[['','Uhrzeiten frei eingeben'],...(root.hblWorkBlocks?.()||[]).map(b=>[b.n,String(b.n)+'. Block · '+b.start+'–'+b.end])]);
   const start=ui.field('Beginn','time',entry?wallClock.format(initial):'');
   const end=ui.field('Ende','time',entry?wallClock.format(new Date(entry.end)):'');
   start.name='start';end.name='end';start.required=end.required=true;
   const note=ui.field('Notiz (optional)','text',entry?.note||'');note.name='note';note.maxLength=500;
-  const toggleCourse=()=>{block.parentElement.hidden=activity.value!=='lesson';};
+  const course=entry?ui.field('Kurs (optional)','text',entry.course||''):null;
+  if(course)course.maxLength=160;
+  const finishDate=entry?ui.field('Enddatum','date',dateFormat.format(new Date(entry.end))):null;
+  if(finishDate){
+   finishDate.required=true;finishDate.max=today();
+   date.onchange=()=>{if(dateFormat.format(initial)===dateFormat.format(new Date(entry.end)))finishDate.value=date.value;};
+  }
+  activity.parentElement.hidden=simpleMode();
+  const toggleCourse=()=>{block.parentElement.hidden=simpleMode()||activity.value!=='lesson';};
   activity.onchange=toggleCourse;toggleCourse();
   block.onchange=()=>{
    const selected=root.hblWorkBlocks?.().find(item=>String(item.n)===block.value);
@@ -390,9 +437,9 @@
   if(entry){
    const remove=node('button','Löschen');remove.type='button';
    remove.onclick=async()=>{
-    if(!confirm('Diesen Arbeitszeitnachtrag löschen?'))return;
+    if(user!==account()||!confirm('Diesen Arbeitszeiteintrag löschen? Du kannst ihn später wiederherstellen.'))return;
     remove.disabled=true;
-    if(await mutate('delete_retro',{id:entry.id,revision:entry.revision}))ui.dialog.close();
+    if(await mutate('remove',{id:entry.id,revision:entry.edited?entry.revision:null}))ui.dialog.close();
     else{ui.status.textContent=issue||'Bitte zuerst synchronisieren.';remove.disabled=false;}
    };
    actions.append(remove);
@@ -400,29 +447,32 @@
   ui.form.onsubmit=async event=>{
    event.preventDefault();
    if(submit.disabled)return;
-   const draft={date:date.value,start:start.value,end:end.value,activity:activity.value,note:note.value};
+   if(user!==account())return;
+   const draft={date:date.value,start:start.value,end:end.value,activity:activity.value,note:note.value,finish:finishDate?.value||date.value,course:course?.value||''};
    if(!calendar.validDate(draft.date)||!draft.start||!draft.end){ui.status.textContent='Bitte Datum, Beginn und Ende eingeben.';return;}
-   const from=calendar.berlinInstant(draft.date,draft.start),to=calendar.berlinInstant(draft.date,draft.end);
+   const instant=(day,value,old)=>old&&dateFormat.format(new Date(old))===day&&wallClock.format(new Date(old))===value?+new Date(old):calendar.berlinInstant(day,value);
+   const from=instant(draft.date,draft.start,entry?.start),to=instant(draft.finish,draft.end,entry?.end);
    if(!(from<to)||to>serverNow()||
     wallClock.format(new Date(from))!==draft.start||wallClock.format(new Date(to))!==draft.end){
-    ui.status.textContent='Wähle einen gültigen, bereits abgeschlossenen Zeitraum am selben Tag.';return;
+    ui.status.textContent='Wähle einen gültigen, bereits abgeschlossenen Zeitraum.';return;
    }
    submit.disabled=true;
    try{
     const snapshotRev=root.hblWorkSnapshotRevision?.(),calendarRev=root.HblCalendar?.workRevision?.();
     if(snapshotRev==null||calendarRev==null)throw Error('Bitte Stundenplan und Kalender zuerst synchronisieren.');
-    const range=calendar.monday(draft.date),record=await history(draft.date,calendar.add(draft.date,1));
+    const record=await history(draft.date,calendar.add(draft.finish,1));
     if(account()!==user||!ui.dialog.open)return;
-    if([date.value,start.value,end.value,activity.value,note.value].join('|')!==Object.values(draft).join('|'))
+    if([date.value,start.value,end.value,activity.value,note.value,finishDate?.value||date.value,course?.value||''].join('|')!==Object.values(draft).join('|'))
      throw Error('Die Eingaben wurden geändert. Bitte erneut prüfen.');
     const parts=resolve(recordedIntervals(record,Date.parse(record.now),fixedId),from,to,Date.parse(record.smartFrom));
     const used=parts.reduce((total,part)=>total+part.end-part.start,0);
-    if(used>=to-from)throw Error('Dieser Zeitraum ist bereits vollständig erfasst. Bitte ändere den Zeitraum.');
-    if(used&&!confirm('Bereits erfasst: '+parts.map(part=>labels[part.kind]).filter((label,index,list)=>list.indexOf(label)===index).join(', ')+
+    if(!entry&&used>=to-from)throw Error('Dieser Zeitraum ist bereits vollständig erfasst. Bitte ändere den Zeitraum.');
+    if(entry&&used&&!confirm('Überschneidung von '+duration(used)+'. Die gemeinsame Zeit wird nur einmal gezählt. Trotzdem speichern?'))return;
+    if(!entry&&used&&!confirm('Bereits erfasst: '+parts.map(part=>labels[part.kind]).filter((label,index,list)=>list.indexOf(label)===index).join(', ')+
      ' ('+duration(used)+'). Der Nachtrag ergänzt nur '+duration(to-from-used)+'. So speichern?'))return;
-    if(await mutate('save_retro',{id:fixedId,revision:entry?.revision||null,start:new Date(from).toISOString(),end:new Date(to).toISOString(),
-     activity:draft.activity,note:draft.note,
-     snapshot_revision:snapshotRev,calendar_revision:calendarRev,overlap_confirmed:!!used},range))ui.dialog.close();
+    if(await mutate(entry?'correct':'save_retro',{id:fixedId,revision:entry?.edited?entry.revision:null,start:new Date(from).toISOString(),end:new Date(to).toISOString(),
+     activity:entry&&(simpleMode()||draft.activity===activityKind(entry.activity))&&entry.activity==='simple'?'simple':draft.activity,note:draft.note,course:draft.course,
+     snapshot_revision:snapshotRev,calendar_revision:calendarRev,overlap_confirmed:!!used}))ui.dialog.close();
     else ui.status.textContent=issue||'Bitte zuerst synchronisieren.';
    }catch(error){ui.status.textContent=error.message;}
    finally{submit.disabled=false;}
@@ -484,6 +534,7 @@
  root.addEventListener('offline',render);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void load();});
  setInterval(()=>{if(!document.hidden){
+  presence();
   if(getActive()?.id!==currentActivity?.id)render();
   else{renderClock();root.hblSetDashboardWorkMode?.(simpleMode()?'':currentActivity?.kind||'');}
  }},1000);

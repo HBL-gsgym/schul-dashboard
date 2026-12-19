@@ -237,12 +237,15 @@
    for(const item of report.entries.slice(shown,shown+40)){
     const end=Math.min(item.end,Date.parse(record.now));
     const endTime=(dateOf(item.start)!==dateOf(end)?shortDate(dateOf(end))+' ':'')+clock.format(end);
-    const row=create('li'),title=create('strong',work.labels[item.kind]);title.dataset.activity=item.kind;
+    const row=create('li'),title=create('strong',(item.edited?'✎ ':'')+(simpleMode()?'Arbeitszeit':work.labels[item.kind]));if(!simpleMode())title.dataset.activity=item.kind;
     const shownDuration=end-item.start,used=counted.get(item.id)||0;
     const detail=create('span',shortDate(dateOf(item.start))+' · '+clock.format(item.start)+' – '+endTime+' · '+duration(shownDuration));
     const annotation=used<shownDuration?' · '+(used?duration(used):'0 min')+' in der Auswertung':'';
-    row.append(title,detail,create('small',sources[item.source]+(item.id===record.running?.id?' · Läuft':'')+annotation+(item.note?' · '+item.note:'')));
-    if(item.source==='plan'&&item.kind==='lesson'&&!adjusted.has(item.id)&&item.end<=Date.parse(record.now)){
+    row.append(title,detail,create('small',(simpleMode()?'':sources[item.source])+(item.idleStop?' · Wegen Inaktivität beendet':'')+(item.course?' · '+item.course:'')+(item.id===record.running?.id?' · Läuft':'')+annotation+(item.note?' · '+item.note:'')));
+    if(item.id!==record.running?.id&&item.end<=Date.parse(record.now)&&item.end>item.start){
+     const edit=button('Bearbeiten',()=>history.openRetro(item));edit.disabled=!navigator.onLine;row.append(edit);
+    }
+    if(!simpleMode()&&!item.edited&&item.source==='plan'&&item.kind==='lesson'&&!adjusted.has(item.id)&&item.end<=Date.parse(record.now)){
      const cancel=button('Als ausgefallen markieren',()=>history.cancelLesson(item));
      cancel.disabled=!navigator.onLine;row.append(cancel);
     }
@@ -273,6 +276,8 @@
   if(simpleMode()){
    const panel=section(content,'Gesamtdauer');
    panel.append(create('p',report.aggregate.total?duration(report.aggregate.total):'Keine Arbeitszeit für diesen Zeitraum erfasst.'));
+   const details=create('details');details.append(create('summary','Zeiten prüfen und bearbeiten'));content.append(details);
+   entries(details,record,report,range);
    return;
   }
   if(filter&&!report.aggregate.kinds[filter])filter='';

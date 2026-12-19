@@ -142,3 +142,7 @@ body .hero[data-work-activity] :is(.demo-alert,.hbl-hero-settings){
 .mein-hbl footer .dashboard-creator{display:flex;align-items:center;gap:8px;margin:12px 0 0}
 .mein-hbl footer .creator-signature{max-width:60%;min-width:0}
 .mein-hbl footer .creator-logo{width:100%;height:auto}
+
+#hblPresence{position:fixed;inset:auto 0 auto;top:calc(env(safe-area-inset-top,0px) + 10px);margin:auto;z-index:5000;background:#172941;color:white;border:1px solid #879bb7;border-radius:14px;box-shadow:0 6px 24px #0003;width:fit-content;max-width:94vw;box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.5rem;padding:.7rem;font-size:.95rem}
+#hblPresence button{background:white;color:#162a44;min-height:44px;padding:0 .8rem;border-radius:10px}
+#hblPresence button:first-of-type{background:#bbf6d4}
