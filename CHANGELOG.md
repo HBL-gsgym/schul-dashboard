@@ -1,3 +1,8 @@
+## v10.16.0 – 19.12.2026 · Codex
+
+- Unter Mein HBL → Einstellungen → Design gibt es jetzt vier Designs. Futuristic kombiniert ein feines Raster mit leuchtenden Kanten, im hellen Modus in Eisweiß und Blau, im dunklen in Petrol und Neonfarben.
+- Professional setzt auf Graphit und Türkis, Glass auf matte Flächen in Rosé und Pfirsich. Organic und die Funktionsfarben bleiben erhalten.
+
 ## v10.15.0 – 19.12.2026 · Codex
 
 - 15 individuelle Funktionsfarben für Mini-Kacheln, zugehörige Desktop-Kacheln und Seiten. Kurse, Kalender, Aufgaben und Chat übernehmen die vier Originalsymbole aus dem App-Logo.
