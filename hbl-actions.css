@@ -36,3 +36,22 @@ dialog.hbl-actions [data-quick] button,#hblArrange button{background:#216447;col
   @keyframes hblSheetUp{from{transform:translateY(45%);opacity:.5}}
  }
 }
+
+/* Keep touch feedback off drag handles, tables and drawing surfaces. */
+#hblActionNotice:not([hidden]){
+ position:fixed;z-index:14000;inset:auto 0 calc(82px + env(safe-area-inset-bottom,0px));margin:auto;
+ width:fit-content;max-width:calc(100vw - 32px);box-sizing:border-box;pointer-events:none;
+ padding:10px 16px;border:1px solid #ffffff36;border-radius:16px;box-shadow:0 4px 16px #0002;
+ background:#18332d;color:#fff;font-size:.92rem;font-weight:600;line-height:1.35;text-align:center
+}
+#hblActionNotice::before{content:'✓';color:#97f2bd;margin-right:.55em}
+@media(prefers-reduced-motion:no-preference){
+ html[data-platform=app] :is(#hblMiniGrid:not([data-arrange]) .mini-open,#hblMiniNav button,.hbl-sheet button,#hblWorkControls button,.personal-calendar-toolbar button):enabled{
+  transition:scale 150ms ease-out
+ }
+ html[data-platform=app] :is(#hblMiniGrid:not([data-arrange]) .mini-open,#hblMiniNav button,.hbl-sheet button,#hblWorkControls button,.personal-calendar-toolbar button):enabled:active{
+  scale:.965;transition-duration:65ms
+ }
+ #hblActionNotice:not([hidden]){animation:hblNoticeIn 155ms ease-out}
+ @keyframes hblNoticeIn{from{opacity:0;translate:0 5px}}
+}

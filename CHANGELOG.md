@@ -1,3 +1,8 @@
+## v10.14.0 – 19.12.2026 · Codex
+
+- App: dezenter Druckeffekt auf Mini-Kacheln und häufig genutzten Buttons, kurze Übergänge beim Seitenwechsel und bei der Rückkehr zur Kachelübersicht. Reduzierte Bewegung wird berücksichtigt.
+- Kurze Bestätigungen nach erfolgreich gespeicherten Aufgaben, Korrekturen, Terminen und Arbeitszeitänderungen.
+
 ## v10.13.1 – 19.12.2026 · Codex
 
 - Die Zurück-Geste am Rand bleibt dem Gerät überlassen. Der Dashboard-Button und das Herunterziehen von Dialogen bleiben erhalten.

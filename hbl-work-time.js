@@ -298,7 +298,15 @@
    try{
     const result=await request(action,data,requestedWeek);
     if(account()!==user)return false;
-    accept(result);if(action!=='confirm')root.HblActions?.pulse?.(16);return true;
+    accept(result);
+    if(action!=='confirm'){
+     root.HblActions?.pulse?.(16);
+     const messages={start:'Arbeitszeit gestartet',start_simple:'Arbeitszeit gestartet',stop:'Arbeitszeit beendet',stop_simple:'Arbeitszeit beendet',
+      stop_auto:'Tätigkeit beendet',cancel_auto:'Ausfall gespeichert',save_retro:'Arbeitszeit nachgetragen',correct:'Arbeitszeit korrigiert',
+      remove:'Arbeitszeit entfernt',restore:'Arbeitszeit wiederhergestellt',undo_auto:'Änderung rückgängig gemacht'};
+     root.HblActions?.notify?.(messages[action]);
+    }
+    return true;
    }catch(error){if(account()===user)issue=error.message;return false;}
    finally{pending=null;render();root.dispatchEvent(new Event('hbl-work-history-changed'));}
   })();

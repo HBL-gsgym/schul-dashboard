@@ -118,7 +118,9 @@
   };
   async function commit(replacement){
    submit.disabled=true;if(remove)remove.disabled=true;
-   try{await save(M.update(events,entry?.seriesId,entry?.original,scope?.value||'series',replacement,crypto.randomUUID()),expected);dialog.close();}
+   try{await save(M.update(events,entry?.seriesId,entry?.original,scope?.value||'series',replacement,crypto.randomUUID()),expected);dialog.close();
+    window.HblActions?.notify(replacement?'Termin gespeichert':'Termin gelöscht');
+   }
    catch(error){notice.textContent=error.message;}
    finally{submit.disabled=false;if(remove)remove.disabled=false;}
   }
