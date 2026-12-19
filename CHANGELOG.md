@@ -1,3 +1,9 @@
+## v10.14.1 – 19.12.2026 · Codex
+
+- Kompakte Notizbuchleiste mit Symbolen für Vollbild, Fensteransicht und Schließen.
+- Im Notizbuch stößt „Speichern“ den Cloud-Abgleich sofort an. Automatisches Speichern bleibt aktiv.
+- Eigener Löschdialog mit Dokumenttitel und Hinweis auf alle Geräte. Bestätigungen nach erfolgreichem Speichern und Löschen von Notizen und Protokollen.
+
 ## v10.14.0 – 19.12.2026 · Codex
 
 - App: dezenter Druckeffekt auf Mini-Kacheln und häufig genutzten Buttons, kurze Übergänge beim Seitenwechsel und bei der Rückkehr zur Kachelübersicht. Reduzierte Bewegung wird berücksichtigt.

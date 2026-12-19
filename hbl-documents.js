@@ -110,6 +110,19 @@ function flush(s=current){
  s.writing=upload(s).catch(()=>status(s,'Notizbuch nicht synchronisiert · erneut speichern',true)).finally(()=>{s.writing=null;});
  return s.writing;
 }
+// Confirm the exact revision requested by the editor, including an in-flight batch.
+async function saveNow(id){
+ const s=current;
+ if(!live(s)||!s.ready)return false;
+ const token=s.changes.get(id)?.token;
+ if(!token)return s.versions.has(id)&&!s.conflict&&!s.localError;
+ const limit=Math.ceil(s.changes.size/20)+1;
+ for(let i=0;i<limit&&live(s)&&s.changes.get(id)?.token===token;i++){
+  await flush(s);
+  if(!live(s)||s.status?.state==='error')break;
+ }
+ return live(s)&&!s.changes.has(id)&&s.versions.get(id)===token;
+}
 // Only clean copies are evicted. Drafts and legacy recovery have separate stores.
 async function trimCache(s){
  const rows=await local(s,'headers',st=>st.index('owner').getAll(s.owner));
@@ -263,7 +276,7 @@ async function resume(){
  if(s.changes.size)await flush(s);
  if(!s.lastRead||Date.now()-s.lastRead>30000){s.lastRead=Date.now();await refresh(s);}
 }
-window.HblDocuments={stageLegacy,start,load,edit,flush,backup,localBackup,refresh,acknowledge,
+window.HblDocuments={stageLegacy,start,load,edit,flush,saveNow,backup,localBackup,refresh,acknowledge,
  get items(){return live(current)?current.items:[];},
  get ready(){return live(current)&&current.ready;},
  get pending(){return live(current)&&current.changes.size>0;},

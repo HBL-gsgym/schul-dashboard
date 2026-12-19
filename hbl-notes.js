@@ -4,11 +4,16 @@ const book=document.createElement('dialog');
 book.id='hblNotebook';
 book.setAttribute('aria-label','Mein Notizbuch');
 book.innerHTML=`
-<header><button data-back>‹ Alle Notizen</button><strong>Mein Notizbuch</strong>
+<div class="nb-head" role="group" aria-label="Notizbuch">
+<button data-back aria-label="Alle Notizen" title="Alle Notizen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button type="button" data-save-now hidden>Speichern</button><strong>Mein Notizbuch</strong>
 <input data-title aria-label="Titel" maxlength="120" placeholder="Ohne Titel">
 <input data-folder aria-label="Ordner" list="noteFolders" maxlength="60" placeholder="Ordner">
 <datalist id="noteFolders"></datalist>
-<small role="status"></small><button data-full>Vollbild</button><button data-close aria-label="Schließen">✕</button></header>
+<small role="status"></small><button data-full aria-label="Vollbild" title="Vollbild"><svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>
+<path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button>
+<button data-close aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
 <section data-library>
 <h2>Neue Notiz</h2>
 <div class="nb-row"><button data-new="portrait">▯ A4 Hochformat</button><button data-new="landscape">▭ A4 Querformat</button><button data-new="free">∞ Endlose Leinwand</button></div>
@@ -117,17 +122,59 @@ function list(){
    if(copy.minutes)copy.minutes.done=false;
    notes().push(copy);open(copy);save();
   });
-  action('Löschen',()=>{
-   if(!confirm('„'+(n.title||'Ohne Titel')+'“ auf allen Geräten löschen?'))return;
-   const index=notes().indexOf(n);
-   notes().splice(index,1);persist(n,true);
-   if(failed)notes().splice(index,0,n);
-   list();
-  });
+  action('Löschen',()=>askDelete(n));
   row.append(b,menu);$('[data-list]').append(row);
  });
  folders.forEach(f=>$('#noteFolders').append(new Option(f,f)));
  if(!$('[data-list]').childElementCount)$('[data-list]').textContent=(query||filter||select.value)?'Keine Treffer':'Deine erste Notiz kannst du oben anlegen.';
+}
+const saveButton=$('[data-save-now]');
+let feedbackTimer;
+function feedback(message,problem=false){
+ let el=$('[data-notice]');
+ if(!el){
+  el=document.createElement('div');el.dataset.notice='';el.setAttribute('role','status');book.append(el);
+ }
+ el.hidden=false;el.textContent=message;el.classList.toggle('problem',problem);
+ clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>{el.hidden=true;},problem?5200:2400);
+}
+async function confirmWrite(n,deleted=false){
+ const user=owner,id=n.id;
+ const ok=!failed&&await store.saveNow(id);
+ if(!user||user!==account()||!book.open||(!deleted&&note!==n))return;
+ const label=n.minutes?'Protokoll':'Notiz';
+ if(ok)feedback(label+(deleted?' gelöscht':' gespeichert'));
+ else feedback(failed?$('small').textContent:store.status?.state==='error'?store.status.message:
+  'Noch keine Bestätigung. Bitte den Synchronisationsstand prüfen.',true);
+}
+saveButton.onclick=async()=>{
+ if(!note||owner!==account()||!notes().includes(note))return;
+ saveButton.disabled=true;saveButton.textContent='Speichert …';
+ try{
+  if(failed)save();
+  await confirmWrite(note);
+ }finally{saveButton.disabled=false;saveButton.textContent='Speichern';}
+};
+function askDelete(n){
+ if(!book.open||book.querySelector('dialog[open]'))return;
+ const d=document.createElement('dialog');
+ d.className='nb-delete';
+ d.setAttribute('aria-labelledby','nbDeleteTitle');
+ d.setAttribute('aria-describedby','nbDeleteName nbDeleteInfo');
+ d.innerHTML='<h2 id="nbDeleteTitle"></h2><strong id="nbDeleteName"></strong><p id="nbDeleteInfo">Das Dokument wird auf allen deinen Geräten gelöscht. Das lässt sich nicht rückgängig machen.</p><div><button autofocus>Abbrechen</button><button data-remove>Löschen</button></div>';
+ d.querySelector('h2').textContent=n.minutes?'Protokoll löschen?':'Notiz löschen?';
+ d.querySelector('strong').textContent=n.title||'Ohne Titel';
+ d.querySelector('button').onclick=()=>d.close();
+ d.onclose=()=>d.remove();
+ d.querySelector('[data-remove]').onclick=()=>{
+  d.close();
+  const index=notes().indexOf(n);
+  if(index<0||owner!==account()||!serverReady){feedback('Dokument geändert. Bitte erneut öffnen.',true);return;}
+  notes().splice(index,1);persist(n,true);
+  if(failed)notes().splice(index,0,n);
+  list();void confirmWrite(n,true);
+ };
+ book.append(d);d.showModal();
 }
 function save(){
  if(!owner||owner!==account()||!notes().includes(note))return;
@@ -168,6 +215,8 @@ function open(n){
  title.disabled=folder.disabled=!!n?.minutes?.done;
  if(!book.open)book.showModal();
  $('[data-return]').onclick=null;
+ saveButton.hidden=!n;
+ if($('[data-notice]'))$('[data-notice]').hidden=true;
  $('[data-library]').hidden=!!n;
  $('[data-editor]').hidden=!n||!!n.minutes;
  for(const el of [title,folder,$('[data-back]')])el.hidden=!n;
@@ -273,9 +322,15 @@ function sync(){
  };
  list();
 }
-book.onclose=()=>{if(book.open)return;request++;dockEditor();$('[data-minutes]').replaceChildren();note=null;reset();book.classList.remove('full');$('[data-full]').textContent='Vollbild';list();};
+function setFull(full){
+ book.classList.toggle('full',full);
+ const b=$('[data-full]');
+ b.title=full?'Vollbild verlassen':'Vollbild';
+ b.setAttribute('aria-label',b.title);
+}
+book.onclose=()=>{if(book.open)return;request++;dockEditor();$('[data-minutes]').replaceChildren();note=null;reset();setFull(false);list();};
 $('[data-close]').onclick=()=>book.close();
-$('[data-full]').onclick=()=>{const full=book.classList.toggle('full');$('[data-full]').textContent=full?'Fenster':'Vollbild';if(note&&!$('[data-editor]').hidden)fit();};
+$('[data-full]').onclick=()=>{setFull(!book.classList.contains('full'));if(note&&!$('[data-editor]').hidden)fit();};
 $('[data-back]').onclick=()=>open(null);
 $('[type=search]').oninput=()=>{
  const q=$('[type=search]').value.trim(),user=owner;
