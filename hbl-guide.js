@@ -62,7 +62,7 @@
  unterricht:['Heute und Ausblick','lektion tagesplan',tile('unterricht'),
  ['Prüfe die heutigen Unterrichtsblöcke.','Vergleiche bei Abweichungen die Woche mit deinem persönlichen Stundenplan.'],
  'Wo bearbeite ich den Plan?','Öffne den Stundenplan und wechsle zum Bearbeiten.'],
- vorbereitung:['Vorbereitung','nächste woche unterricht planen',tile('vorbereitung-diese')+','+tile('vorbereitung-naechste'),
+ vorbereitung:['Wochenplanung','vorbereitung nächste woche unterricht planen',tile('wochenplanung'),
  ['Wähle diese oder nächste Woche.','Markiere die vorbereiteten Stunden in der passenden Woche.'],
  'Woher stammen die Einträge?','HBL nutzt deinen persönlichen Stundenplan.'],
  schule:['Schulzugehörigkeit','beitritt fachgruppe gremien antrag','#hblSchoolPage h1,.mein-hbl [data-account]',
@@ -353,7 +353,7 @@
   let id=trigger.dataset.help;
   if(id==='later'){owner=account();remember({dismissed:true},true);sync();return}
   if(id==='current')id=hblCurrentRoute?.id||'home';
-  if(id.startsWith('vorbereitung-'))id='vorbereitung';
+  if(id==='wochenplanung')id='vorbereitung';
   open(id,trigger);
  },true);
  window.addEventListener('hbl-cloud-status',sync);

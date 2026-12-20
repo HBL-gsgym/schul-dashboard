@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="hbl-version" content="10.18.1">
-<title>Schul-Dashboard HBL · v10.18.1</title>
+<meta name="hbl-version" content="10.18.2">
+<title>Schul-Dashboard HBL · v10.18.2</title>
 <style>
 #hblStartup{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:24px;background:var(--start-bg,#f4f6f8);color:var(--start-ink,#18202a);text-align:center;font-family:system-ui,sans-serif}
 html[data-startup-world=organic]{--start-bg:#f5ecdf;--start-ink:#183c2b}
@@ -1197,11 +1197,11 @@ body.dark .hbl-slot-item.shared{background:#253247;color:#ecf2fa}
 <link rel="stylesheet" href="./hbl-quickbar.css?v=9.0.0">
 <script defer src="./mein-hbl.js?v=10.17.0"></script><script defer src="./hbl-music.js?v=10.0.4"></script>
 <link rel="stylesheet" href="./hbl-mini.css?v=10.18.1">
-<link rel="stylesheet" href="./hbl-guide.css?v=10.18.0"><script defer src="./hbl-guide.js?v=10.18.0"></script>
-<script defer src="./hbl-nav-icons.js?v=10.17.0"></script>
+<link rel="stylesheet" href="./hbl-guide.css?v=10.18.0"><script defer src="./hbl-guide.js?v=10.18.2"></script>
+<script defer src="./hbl-nav-icons.js?v=10.18.2"></script>
 <link rel="stylesheet" href="./hbl-actions.css?v=10.14.2">
 <script defer src="./hbl-actions.js?v=10.14.2"></script>
-<script defer src="./hbl-mini.js?v=10.18.1"></script>
+<script defer src="./hbl-mini.js?v=10.18.2"></script>
 <script defer src="./mobile.js?v=10.10.1"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0"></script>
 
@@ -1223,12 +1223,12 @@ body.dark .hbl-slot-item.shared{background:#253247;color:#ecf2fa}
 <script defer src="./cloud.js?v=10.8.9"></script>
 <script defer src="./hbl-v55.js?v=10.3.0"></script>
 <script defer src="./hbl-v56.js?v=10.10.0"></script>
-<script defer src="./hbl-v57.js?v=10.17.0"></script>
+<script defer src="./hbl-v57.js?v=10.18.2"></script>
 <script defer src="./hbl-v58.js?v=10.8.9"></script>
 <script defer src="./hbl-v59.js?v=6.0.7"></script>
 <script defer src="./hbl-pwa-update.js?v=8.1.0"></script>
 <script defer src="./hbl-quickbar.js?v=10.8.2"></script>
-<style>#dashboardBoard>.dashboard-tile[hidden],#hblMobileNav button[hidden]{display:none!important}.mein-hbl fieldset{min-width:0;border:1px solid var(--line);border-radius:8px}.mein-hbl fieldset label{display:flex;align-items:center;min-height:40px}.mein-hbl{box-sizing:border-box;width:min(28rem,94vw);max-height:85dvh;overflow:auto;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.2rem}.mein-hbl::backdrop{background:#10182077}.mein-hbl header{display:flex;align-items:center;justify-content:space-between}.mein-hbl section:not([hidden]),.mein-hbl label{display:grid;gap:.5rem}.mein-hbl button,.mein-hbl select{min-height:44px;padding:.5rem .8rem;border:1px solid var(--line);border-radius:8px;color:inherit;background:var(--panel2);font:inherit}.mein-hbl button:disabled{opacity:.6}.mein-hbl footer{border-top:1px solid var(--line);padding-top:.75rem}.mein-hbl a{color:var(--accent)}</style><style>#hblAppRoot{display:contents}</style><link rel="stylesheet" href="./hbl-workspace.css?v=10.16.1"><script defer src="./hbl-workspace.js?v=10.16.0"></script><script defer src="./hbl-sync-indicator.js?v=10.10.1"></script><style>
+<style>#dashboardBoard>.dashboard-tile[hidden],#hblMobileNav button[hidden]{display:none!important}.mein-hbl fieldset{min-width:0;border:1px solid var(--line);border-radius:8px}.mein-hbl fieldset label{display:flex;align-items:center;min-height:40px}.mein-hbl{box-sizing:border-box;width:min(28rem,94vw);max-height:85dvh;overflow:auto;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:1.2rem}.mein-hbl::backdrop{background:#10182077}.mein-hbl header{display:flex;align-items:center;justify-content:space-between}.mein-hbl section:not([hidden]),.mein-hbl label{display:grid;gap:.5rem}.mein-hbl button,.mein-hbl select{min-height:44px;padding:.5rem .8rem;border:1px solid var(--line);border-radius:8px;color:inherit;background:var(--panel2);font:inherit}.mein-hbl button:disabled{opacity:.6}.mein-hbl footer{border-top:1px solid var(--line);padding-top:.75rem}.mein-hbl a{color:var(--accent)}</style><style>#hblAppRoot{display:contents}</style><link rel="stylesheet" href="./hbl-workspace.css?v=10.18.2"><script defer src="./hbl-workspace.js?v=10.16.0"></script><script defer src="./hbl-sync-indicator.js?v=10.10.1"></script><style>
 html:not([data-access=ready]) body > :not(#hblStartup):not(#hblCloudModal):not(#hblProfileOverlay):not(#hblUpdateNotice):not(script):not(style){display:none!important}
 html:not([data-access=ready]) #hblCloudClose{display:none}
 html:not([data-access=ready]) body{padding:0!important}
@@ -1356,7 +1356,7 @@ const HBL_BASIC_EXTRAS={
  preparation:'Unterrichtsvorbereitung',gradeKey:'Notenschlüssel',notes:'Schnellnotizen',classPlan:'Klassenstundenplan'
 };
 const HBL_BASIC_TILES=['unterricht','aufgaben','stundenplan','mitarbeit','links','kalender'];
-const HBL_EXTRA_TILES={'vorbereitung-diese':'preparation','vorbereitung-naechste':'preparation',notenschluessel:'gradeKey',notizen:'notes'};
+const HBL_EXTRA_TILES={wochenplanung:'preparation',notenschluessel:'gradeKey',notizen:'notes'};
 window.hblIsBasic=()=>prepDone.__workspaceModeV1?.mode!=='expert';
 window.hblFeatureEnabled=key=>!window.hblIsBasic()||prepDone.__workspaceModeV1?.extras?.[key]===true;
 window.hblWorkTrackingMode=()=>window.hblIsBasic()||prepDone.__workTimeMode==='simple'?'simple':'detailed';
@@ -1745,6 +1745,12 @@ function togglePreparation(id,checked){
  renderPreparationWeeks();
  savePrepFile().catch(()=>{});
 }
+function selectPrepWeek(next,planner=document.querySelector('.week-planner')){
+ if(!planner)return;
+ planner.toggleAttribute('data-next',next);
+ for(const b of planner.querySelectorAll('.week-switch button'))
+  b.setAttribute('aria-pressed',String((b.getAttribute('aria-controls')==='prepNext')===next));
+}
 function renderPreparationWeek(offset){
  const target=document.getElementById(offset?"nextWeekPrep":"currentWeekPrep");if(!target)return;
  const monday=dayOffset(startOfWeek(new Date()),offset*7),cycle=weekCycle(monday),info=weekInfo(monday);
@@ -2045,8 +2051,7 @@ window.hblOpenSlotDetails=function(day,block){
 const HBL_TILE_SPECS=[
  {id:"unterricht",selector:".planninggrid > .planningpanel:nth-child(1)",title:"Heute & Ausblick",span:3},
  {id:"aufgaben",selector:".planninggrid > .planningpanel:nth-child(2)",title:"Korrekturen & Aufgaben",span:3},
- {id:"vorbereitung-diese",selector:".planninggrid > .planningpanel:nth-child(3)",title:"Vorbereitung – diese Woche",span:3},
- {id:"vorbereitung-naechste",selector:".planninggrid > .planningpanel:nth-child(4)",title:"Vorbereitung – nächste Woche",span:3},
+ {id:"wochenplanung",selector:".planninggrid > .week-planner",title:"Wochenplanung",span:6},
  {id:"kalender",selector:".schoolyear-card",title:"Schuljahreskalender",span:12},
  {id:"suche",selector:"section.search-tile",title:"Websuche",span:12},
  {id:"links",core:true,selector:"main.grid > .hbl-links-card",title:"Meine Links",span:6},
@@ -2237,10 +2242,10 @@ function hblTileStore(){
 const HBL_ACTIVITY_TILE_ORDERS={
  lesson:["mitarbeit","unterricht","aufgaben","stundenplan","links"],
  duty:["unterricht","stundenplan","kalender","links","mitarbeit"],
- preparation:["vorbereitung-diese","vorbereitung-naechste","aufgaben","mitarbeit","links","stundenplan"],
- grading:["mitarbeit","aufgaben","notenschluessel","vorbereitung-diese","links","stundenplan"],
+ preparation:["wochenplanung","aufgaben","mitarbeit","links","stundenplan"],
+ grading:["mitarbeit","aufgaben","notenschluessel","wochenplanung","links","stundenplan"],
  organization:["aufgaben","kalender","links","unterricht","mitarbeit","stundenplan"],
- conference:["kalender","aufgaben","links","vorbereitung-diese","mitarbeit","stundenplan"]
+ conference:["kalender","aufgaben","links","wochenplanung","mitarbeit","stundenplan"]
 };
 let hblWorkLayoutMode="",hblWorkLayoutDesired="",hblWorkLayoutPending=false;
 function defaultActivityLayout(mode){
@@ -2324,7 +2329,25 @@ function restoreDashboardTileLayout(data,force=false){
   :(data?.__dashboardLayoutsV2?.[profile]??data?.__dashboardLayoutV1??{});
  applyTileLayout(saved);
 }
+// Read legacy layouts without rewriting inactive profiles or synced snapshots.
+function mergeWeekLayout(saved){
+ const old=['vorbereitung-diese','vorbereitung-naechste'],key='wochenplanung';
+ const order=Array.isArray(saved.order)?saved.order:[];
+ const hidden=Array.isArray(saved.hidden)?saved.hidden:[];
+ if(order.includes(key)||!old.some(id=>order.includes(id)||hidden.includes(id)||saved.widths?.[id]))return saved;
+ const visible=old.filter(id=>!hidden.includes(id));
+ const active=visible.length?visible:old;
+ const first=order.find(id=>active.includes(id))||active[0];
+ const next={...saved,order:order.filter(id=>!old.includes(id)||id===first).map(id=>id===first?key:id),
+  hidden:hidden.filter(id=>!old.includes(id))};
+ if(!visible.length)next.hidden.push(key);
+ next.widths={...saved.widths,[key]:Math.min(12,active.reduce((sum,id)=>sum+(Number(saved.widths?.[id])||3),0))};
+ next.heights={...saved.heights,[key]:Math.max(...active.map(id=>Number(saved.heights?.[id])||0))||undefined};
+ next.collapsed={...saved.collapsed,[key]:active.every(id=>saved.collapsed?.[id])};
+ return next;
+}
 function applyTileLayout(saved){
+ saved=mergeWeekLayout(saved);
  const board=document.getElementById("dashboardBoard");if(!board)return;
  const names=new Set(HBL_TILE_SPECS.map(x=>x.id));
  {
@@ -2572,8 +2595,17 @@ function renderHome(){
  <details id="olderTasksWrap" class="oldertasks" hidden><summary id="olderTasksHeading">Frühere Erledigungen</summary><div id="olderTasksList"></div></details>
 </div>
 </div>
-  <div class="todaybox planningpanel"><div class="todayhead"><h2>Vorbereitung – diese Woche</h2><span id="currentWeekLabel" class="prepweeklabel"></span></div><div id="currentWeekPrep"></div></div>
-  <div class="todaybox planningpanel"><div class="todayhead"><h2>Vorbereitung – nächste Woche</h2><span id="nextWeekLabel" class="prepweeklabel"></span></div><div id="nextWeekPrep"></div></div>
+  <div class="todaybox planningpanel week-planner">
+   <div class="todayhead"><h2>Wochenplanung</h2></div>
+   <div class="week-switch" role="group" aria-label="Woche auswählen">
+    <button type="button" aria-controls="prepCurrent" aria-pressed="true" onclick="selectPrepWeek(false,this.closest('.week-planner'))">Diese Woche</button>
+    <button type="button" aria-controls="prepNext" aria-pressed="false" onclick="selectPrepWeek(true,this.closest('.week-planner'))">Nächste Woche</button>
+   </div>
+   <div class="week-columns">
+    <section id="prepCurrent"><div><strong>Diese Woche</strong><span id="currentWeekLabel" class="prepweeklabel"></span></div><div id="currentWeekPrep"></div></section>
+    <section id="prepNext"><div><strong>Nächste Woche</strong><span id="nextWeekLabel" class="prepweeklabel"></span></div><div id="nextWeekPrep"></div></section>
+   </div>
+  </div>
 </section>
 <section class="schoolyear-card card" aria-label="Schuljahres-Kalender Brandenburg">
   <div class="schoolyear-heading">
@@ -3347,6 +3379,7 @@ const hblRouteScroll=new Map();
 const hblRouteFocus=new Map();
 function hblRouteFor(url){
  const p=url.searchParams;
+ if(['vorbereitung-diese','vorbereitung-naechste'].includes(p.get('mini')))return {kind:'home',id:'wochenplanung'};
  if(p.has('administration')||p.has('schule'))return {kind:'school',mode:p.has('administration')?'admin':'self'};
  if(p.has('arbeitszeit'))return {kind:'work-time'};
  if(p.has('kalender'))return {kind:'calendar',id:p.get('kalender')};
@@ -3389,6 +3422,7 @@ function hblRenderRoute(route){
  else renderHome();
  hblCurrentRoute=route;
  if(route.kind==='home')window.HblMini?.sync();
+ if(route.id==='wochenplanung')selectPrepWeek(new URLSearchParams(location.search).get('mini')==='vorbereitung-naechste');
  window.dispatchEvent(new CustomEvent('hbl-route-changed',{detail:{view:route.kind,mode:route.mode||'',id:route.id||''}}));
 }
 function hblNavigate(href,fromHistory=false){

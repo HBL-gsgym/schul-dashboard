@@ -46,8 +46,8 @@
   path.setAttribute('d',paths[key]);svg.append(path);return svg;
  };
 const hblTileSymbols={
- unterricht:'sun',aufgaben:'aufgaben','vorbereitung-diese':'preparation',
- 'vorbereitung-naechste':'nextWeek',kalender:'kalender',suche:'search',links:'links',
+ unterricht:'sun',aufgaben:'aufgaben',wochenplanung:'preparation',
+ kalender:'kalender',suche:'search',links:'links',
  stundenplan:'stundenplan',faecher:'subjects',mitarbeit:'mitarbeit',notizen:'notebook',notenschluessel:'scale'
 };
 window.hblDecorateTiles=board=>{

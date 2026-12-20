@@ -7,7 +7,7 @@
   ['mitarbeit','Kurse','mitarbeit'],['termine','Kalender','kalender'],
   ['aufgaben','Aufgaben','aufgaben'],['chat','Chat','account'],
   ['stundenplan','Stundenplan','stundenplan'],['unterricht','Heute & Ausblick','sun'],
-  ['vorbereitung-diese','Vorbereitung','preparation'],['vorbereitung-naechste','Nächste Woche','nextWeek'],
+  ['wochenplanung','Wochenplanung','preparation'],
   ['notizen','Notizen','notebook'],['links','Meine Links','links'],
   ['notenschluessel','Notenschlüssel','scale'],['arbeitszeit','Arbeitszeit','unterricht'],
   ['kalender','Schuljahr','kalender'],['faecher','Fächer','subjects'],['suche','Websuche','search']
@@ -78,7 +78,7 @@
   const tasks=getTasks().filter(t=>t&&!t.done&&t.title),today=taskDateString(new Date());
   const late=tasks.filter(t=>t.due&&t.due<today).length;
   const current=lesson(),count=unreadCount();
-  const prep=id=>hblTileById(id).querySelectorAll('.prepitem').length+' offen';
+  const prep=id=>by(id).querySelectorAll('.prepitem').length+' offen';
   const describe=node=>node&&Array.from(node.childNodes,part=>part.textContent.trim()).filter(Boolean).join(' · ');
   const next=describe(document.querySelector('#todayLessons .lessonrow:not(.current) .lessonmain'));
   const grade=document.querySelector('[data-grade-level]'),points=document.querySelector('[data-grade-maximum]')?.value;
@@ -91,7 +91,7 @@
    aufgaben:tasks.length+' offen'+(late?' · '+late+' überfällig':''),
    stundenplan:next?'Nächster Block · '+next:'Wochenplan öffnen',
    unterricht:describe(document.querySelector('#todayLessons .lessonmain'))||'Keine Blöcke',
-   'vorbereitung-diese':prep('vorbereitung-diese'),'vorbereitung-naechste':prep('vorbereitung-naechste'),
+   wochenplanung:'Diese Woche '+prep('currentWeekPrep')+' · Nächste Woche '+prep('nextWeekPrep'),
    notizen:n?'Zuletzt · '+n.firstChild.textContent:'Notiz erstellen',
    links:links?links+' Links':'Sammlung öffnen',
    notenschluessel:(grade?.selectedOptions[0]?.textContent||'')+(points?' · '+points.replace('.',',')+' Punkte':''),
@@ -157,7 +157,7 @@
   const board=by('dashboardBoard');if(!board){navigation();return;}if(hblPointerDrag)return;
   const grid=by('hblMiniGrid')||build(board);
   const active=preference(),id=new URLSearchParams(location.search).get('mini');
-  const target=active&&id&&hblTileById(id);
+  const target=active&&id&&hblTileById(['vorbereitung-diese','vorbereitung-naechste'].includes(id)?'wochenplanung':id);
   const detail=target&&!target.hidden?target:null;
   if(!active||detail)HblActions.edit(false);
   grid.hidden=!active||!!detail;by('hblMiniBack').hidden=!detail;
@@ -168,7 +168,7 @@
   if(grid.hidden||document.documentElement.dataset.access!=='ready')return;
   const entries=new Map(Array.from(grid.children,t=>[t.dataset.mini,t]));
   const saved=prepDone.__miniOrdersV1?.[key()];
-  const order=new Set([...(Array.isArray(saved)?saved:[]),...specs.map(s=>s[0])]);
+  const order=new Set([...(Array.isArray(saved)?saved:[]).map(id=>['vorbereitung-diese','vorbereitung-naechste'].includes(id)?'wochenplanung':id),...specs.map(s=>s[0])]);
   const {late,count,values}=summary();
   let i=0;
   for(const name of order){
@@ -183,7 +183,7 @@
  }
  let frame;
  function refresh(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;sync();});}
- window.HblMini={park,open,save,sync,refresh,preference,choose(value){
+ window.HblMini={park,open,save,sync,refresh,observeChat,preference,choose(value){
   hblWorkspace.change({mini:{...prepDone.__workspace?.mini,[profile()]:value}});sync();
  }};
  for(const event of ['hbl-route-changed','hbl-cloud-status','hbl-work-calendar-changed','hbl-work-mode-changed','pageshow','resize'])window.addEventListener(event,refresh);

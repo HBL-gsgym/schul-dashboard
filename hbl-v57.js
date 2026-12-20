@@ -41,6 +41,7 @@ function mount(){
   button.setAttribute("aria-label","Kollegium-Chat");
   button.addEventListener("click",()=>openChat(true));
   controls.insertBefore(button,controls.firstChild);
+  window.HblMini?.observeChat();
  }
  if(!el("hblChatOverlay")){
   const overlay=document.createElement("div");

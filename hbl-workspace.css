@@ -408,8 +408,7 @@ html[data-platform=desktop] #workspaceNav button[aria-current],
 :is([data-mini="chat"],[data-tile="chat"],.hbl-chat-panel){--feature-light:#7466ee;--feature-deep:#3822b7}
 :is([data-mini="stundenplan"],[data-tile="stundenplan"],.class-plan-editor){--feature-light:#23d8db;--feature-deep:#007c9c}
 :is([data-mini="unterricht"],[data-tile="unterricht"]){--feature-light:#ffb765;--feature-deep:#e66116}
-:is([data-mini="vorbereitung-diese"],[data-tile="vorbereitung-diese"]){--feature-light:#f967b4;--feature-deep:#b40963}
-:is([data-mini="vorbereitung-naechste"],[data-tile="vorbereitung-naechste"]){--feature-light:#c189f9;--feature-deep:#822db2}
+:is([data-mini="wochenplanung"],[data-tile="wochenplanung"]){--feature-light:#f967b4;--feature-deep:#b40963}
 :is([data-mini="notizen"],[data-tile="notizen"],#hblNotebook){--feature-light:#ff9173;--feature-deep:#dc4436}
 :is([data-mini="links"],[data-tile="links"]){--feature-light:#cc9760;--feature-deep:#85431d}
 :is([data-mini="notenschluessel"],[data-tile="notenschluessel"]){--feature-light:#afc846;--feature-deep:#617907}
@@ -768,3 +767,19 @@ html[data-world=futuristic] #hblMiniGrid .mini-open:is(:active,:focus-visible){
  html[data-world=futuristic] #hblWorkRunning:not([hidden]){animation:hblSignal 3s ease-in-out infinite alternate}
 }
 @keyframes hblSignal{to{box-shadow:0 0 12px color-mix(in srgb,var(--fx) 32%,transparent)}}
+
+/* Use the tile's content width, including after live resizing. */
+.week-planner{container:planning / inline-size}
+.week-switch,.week-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.week-switch{margin-bottom:10px}
+.week-switch button{font:inherit;font-weight:650;font-size:13px;border-radius:var(--ws-control-radius,9px);min-height:40px;padding:5px;border:1px solid var(--line);color:var(--text);background:var(--panel2);cursor:pointer;overflow-wrap:anywhere}
+.week-switch button[aria-pressed=true]{color:var(--ws-bg);background:var(--ws-action)}
+.week-columns>section{min-width:0;grid-column:1/-1}
+.week-columns>section>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:13px}
+.week-columns strong,.week-planner:not([data-next]) #prepNext,.week-planner[data-next] #prepCurrent{display:none}
+@container planning (min-width:560px){
+ .week-switch{display:none}
+ .week-columns{gap:20px}
+ .week-columns>section{grid-column:auto}
+ .week-columns strong,.week-planner:not([data-next]) #prepNext,.week-planner[data-next] #prepCurrent{display:block}
+}

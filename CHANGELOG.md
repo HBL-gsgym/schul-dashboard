@@ -1,3 +1,9 @@
+## v10.18.2 – 20.12.2026 · Codex
+
+- Der Chat-Zähler wird auch bei später Initialisierung der Chat-Schaltfläche direkt verbunden.
+
+- „Wochenplanung“ zeigt beide Vorbereitungswochen je nach Kachelbreite nebeneinander oder zum Umschalten. Eine Mini-Kachel zählt die offenen Blöcke beider Wochen getrennt. Bestehende Layouts werden beim Laden zusammengeführt.
+
 ## v10.18.1 – 19.12.2026 · Codex
 
 - Ungelesene Chatnachrichten erscheinen auch im Desktop-Menü und in der mobilen Mini-Ansicht. Neben der Begrüßung öffnet das Chatsymbol direkt die Nachrichten, unabhängig von der Kachel.
