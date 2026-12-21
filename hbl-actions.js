@@ -113,7 +113,9 @@
   const d=modal('Neu erstellen');
   d.classList.add('create-menu');
   function option(icon,label,fn,enabled=true){
-   const b=action(d,label,fn);b.prepend(hblNavIcon(icon));b.disabled=!enabled;
+   const b=action(d,label,fn);
+   b.dataset.create={aufgaben:'aufgaben',feedback:'aufgaben',kalender:'termine',notebook:'notizen',subjects:'notizen'}[icon];
+   b.prepend(hblNavIcon(icon));b.disabled=!enabled;
   }
   const draft=dashboardForm('#taskForm');
   if(draft&&!draft.hidden)option('aufgaben','Eingabe fortsetzen',()=>task());

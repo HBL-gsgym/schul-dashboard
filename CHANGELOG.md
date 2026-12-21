@@ -1,3 +1,7 @@
+## v11.1.1 – 21.12.2026 · Codex
+
+- Im Plus-Menü stehen die Symbole und Beschriftungen bündig untereinander. Die kompakteren Buttons übernehmen die Farben der zugehörigen Kacheln für Aufgaben, Kalender und Notizen.
+
 ## v11.1.0 – 21.12.2026 · Codex
 
 - Über **+ Neu** in der Navigation erstellst du Aufgaben, Korrekturen und Termine direkt in der aktuellen Ansicht. Bei aktivierten Notizen gibt es die Schnellnotiz, im Expertenmodus auch das Protokoll.

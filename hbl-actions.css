@@ -9,8 +9,23 @@ dialog.hbl-actions::backdrop{background:#121c3066}
 dialog.hbl-actions h2{margin:0 0 12px;font-size:19px}
 dialog.hbl-actions>button{display:block;width:100%;margin-top:7px;text-align:left}
 dialog.hbl-actions>button:last-child{text-align:center;background:transparent}
-dialog.hbl-actions.create-menu>button:not(:last-child){display:flex;align-items:center;gap:12px;padding:12px 14px;font-weight:600}
-dialog.create-menu button svg{flex:none;color:var(--accent)}
+dialog.hbl-actions.create-menu{width:min(92vw,320px)}
+dialog.hbl-actions.create-menu>button,dialog.hbl-actions.create-menu>h2{
+ box-sizing:border-box;width:min(100%,252px);margin-inline:auto
+}
+dialog.hbl-actions.create-menu>button[data-create]{
+ display:grid;grid-template-columns:32px minmax(0,1fr);justify-content:start;justify-items:start;
+ align-items:center;gap:12px;padding:8px 12px;font-weight:600;overflow-wrap:anywhere;
+ background:color-mix(in srgb,var(--feature-light) 9%,var(--panel));
+ border-color:color-mix(in srgb,var(--feature-deep) 24%,var(--line))
+}
+dialog.create-menu button[data-create] svg{
+ box-sizing:border-box;width:32px;height:32px;padding:6px;margin:0;
+ color:white;background:var(--feature-gradient);border-radius:9px;stroke-width:2.2
+}
+dialog.create-menu button[data-create]:is(:hover,:focus-visible):enabled{
+ border-color:var(--feature-deep);background:color-mix(in srgb,var(--feature-light) 17%,var(--panel))
+}
 dialog.create-menu button:disabled{opacity:.65;cursor:default}
 #hblMiniNav [data-mini-action=plus],#workspaceNav [data-action=plus] svg{color:var(--accent)}
 #hblMiniNav [data-mini-action=plus] svg,#workspaceNav [data-action=plus] svg{stroke-width:2.6}
