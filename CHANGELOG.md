@@ -1,3 +1,7 @@
+## v10.19.3 – 21.12.2026 · Codex
+
+- Noten für einen Leistungsnachweis als Klassenliste eintragen. Im Handy-Hochformat startet der Einzelnachweis, sonst die Tabelle. Die Auswahl wird auf dem Gerät je Konto und Ansichtsformat gespeichert.
+
 ## v10.19.2 – 21.12.2026 · Codex
 
 - Mitarbeit per Tagesliste mit direkter Bewertung, Kommentar und Terminwechsel. Im Handy-Hochformat startet die Liste, quer die Tabelle. Die Auswahl wird je Konto und Ansicht auf dem Gerät gespeichert.

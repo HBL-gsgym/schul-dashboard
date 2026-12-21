@@ -23,6 +23,21 @@ function switchCourseContent(host,key){
  contentKey=key;
 }
 const courseCompact='(max-width:710px), (orientation:landscape) and (max-height:650px) and (max-width:1100px)';
+const gradePortrait=matchMedia('(max-width:710px) and (orientation:portrait)');
+const gradeModes=new Map(),selectedColumns=new Map();
+const modeKey=()=>JSON.stringify([window.hblCloudUser?.()?.id,gradePortrait.matches]);
+function singleMode(){
+ const key=modeKey();
+ if(!gradeModes.has(key)){
+  let value;
+  try{if(window.hblCloudUser?.()?.id)value=localStorage.getItem('hbl-grade-view:'+key);}catch{}
+  gradeModes.set(key,value?value==='single':gradePortrait.matches);
+ }
+ return gradeModes.get(key);
+}
+gradePortrait.addEventListener('change',()=>{
+ if(page?.mode==='noten'&&document.getElementById('coursePageContent'))refresh();
+});
 let gradeView='year';
 const gradeFilters=new Map();
  let focusedStudent='';
@@ -139,7 +154,7 @@ function refresh(){
  document.title=(page.mode==='noten'?'Noten · ':'Kurs · ')+name+' · Schul-Dashboard';
  const stamp=JSON.stringify(page.mode==='kurs'?
   [data?.students,data?.seating,data?.dates,data?.marks,page.rooms?.(),page.rosterWarning?.()]:
-  [data?.students,data?.gradebook,data?.participationGrades,data?.dates,data?.marks,gradeView,page.year?.()?.label]);
+  [data?.students,data?.gradebook,data?.participationGrades,data?.dates,data?.marks,gradeView,singleMode(),selectedColumns.get(page.id),page.year?.()?.label]);
  if(renderStamps.get(key)===stamp&&host.childNodes.length){updateTitle();return;}
  renderStamps.set(key,stamp);
  if(page.mode==='kurs'){
@@ -197,18 +212,55 @@ function refresh(){
   (active.some(a=>a.columns.some(c=>!['first','second'].includes(c.term)))?'<p>Nachweise ohne Halbjahr findest du unter „Gesamtes Schuljahr“. Zum Zuordnen den Spaltenkopf öffnen.</p>':'')+
   (gradeView!=='year'&&active.length&&!active.some(a=>a.columns.some(c=>c.term===gradeView))?'<p>Für dieses Halbjahr gibt es noch keine Nachweise. Ordne einen Spaltenkopf im gesamten Schuljahr zu oder ergänze einen Nachweis im Bewertungsbereich.</p>':'')+
   '<p class="grade-ma-note">'+maStatus+' '+(linkedTarget?'„Vorläufig“ zählt nur in der Prognose, „Bestätigt“ in der Berechnung.':'')+' Die Bestätigung erfolgt in der Mitarbeit.</p>'+
-  legacyNotice+tableHtml(linkedBook,active,ordered(data?.students),forecastBook)+'</section>';
+  legacyNotice+'<div class="grade-switch" role="group" aria-label="Notenansicht"><button type="button" data-grade-mode="single">Einzelnachweis</button><button type="button" data-grade-mode="table">Tabelle</button></div>'+tableHtml(linkedBook,active,ordered(data?.students),forecastBook)+'</section>';
  updateTitle();
  host.querySelector('[data-scale]').value=book.scale;
  host.querySelector('[data-view]').value=gradeView;
  host.querySelector('[data-mode]').value=book.mode==='sek2'?'sek2':'sek1';
  host.querySelector('[data-ma-area]').value=ma.areaId(book);
  if(ma.areaId(book)&&!linkedTarget)host.querySelector('.grade-ma-note').textContent='Die zugeordnete Kategorie wurde entfernt. Bitte die Mitarbeit neu zuordnen; bisherige Bestätigungen bleiben erhalten.';
+ const controls=host.querySelector('.grade-switch');
+ controls.querySelectorAll('button').forEach(btn=>{
+  btn.setAttribute('aria-pressed',String((btn.dataset.gradeMode==='single')===singleMode()));
+ });
  const settingsPanel=host.querySelector('details');
  const note=host.querySelector('.grade-ma-note');
  if(note&&settingsPanel&&matchMedia(courseCompact).matches)settingsPanel.append(note);
  const table=host.querySelector('.grade-scroll');
  if(table){table.scrollLeft=scroll[0];table.scrollTop=scroll[1];}
+}
+function scoreCell(area,c,s,choices){
+   if(c.linked){
+    const p=c.display[s.id],previous=p?.confirmed,preview=p?.candidate;
+    const cls=p?.status||'provisional';
+    const label=cls==='confirmed'?'Bestätigt':cls==='changed'?'Aktualisierung ausstehend':'Vorläufig';
+    const value=previous===null?preview:previous;
+    return '<td class="grade-ma-cell"><span class="grade-ma-value">'+(value===null?'–':esc(value))+'</span><small class="grade-ma-'+cls+'">'+label+'</small>'+
+      (cls==='changed'?'<small>Neu: '+(preview===null?'–':esc(preview))+'</small>':'')+'</td>';
+   }
+   const value=Object.hasOwn(c.scores,s.id)?c.scores[s.id]:'';
+   const options=choices.map(n=>'<option'+(value===n?' selected':'')+'>'+n+'</option>').join('');
+   return '<td><select aria-label="'+esc(s.name+' · '+area.name+' · '+c.label)+'" data-student="'+esc(s.id)+'" data-column="'+esc(c.id)+'" data-area="'+esc(area.id)+'"><option value="">–</option>'+options+'</select></td>';
+}
+function singleHtml(active,visible,students,choices){
+ const entries=visible.flatMap(area=>area.columns.map(column=>({area,column})));
+ const selected=selectedColumns.get(page.id);
+ const index=Math.max(0,entries.findIndex(e=>e.area.id===selected?.area&&e.column.id===selected.column));
+ const item=entries[index],area=item?.area||active[0];
+ const add=area?'<button type="button" class="part-button" data-add-column="'+esc(area.id)+'">+ Nachweis</button>':'';
+ if(!item)return '<div class="grade-single"><p>'+(area?'Keine Nachweise im gewählten Zeitraum.':'Bitte einen Bewertungsbereich aktivieren.')+'</p>'+add+'</div>';
+ const c=item.column;
+ const options=entries.map(({area,column},i)=>'<option data-area="'+esc(area.id)+'" value="'+esc(column.id)+'"'+(i===index?' selected':'')+'>'+esc(area.name+' · '+column.label+(column.date?' · '+column.date.split('-').reverse().join('.'):'') )+'</option>').join('');
+ const edit=c.linked?'data-linked-column="'+esc(c.id)+'">Mitarbeit ansehen':'data-edit-column="'+esc(c.id)+'">Bearbeiten';
+ const rows=students.map(s=>'<tr><th scope="row">'+esc(s.number)+' · '+esc(s.name)+'</th>'+scoreCell(area,c,s,choices)+'</tr>').join('');
+ const count=students.filter(s=>Object.hasOwn(c.scores,s.id)).length;
+ return '<section class="grade-single" aria-label="Einzelnachweis">'+
+  '<div class="grade-pick"><button type="button" data-grade-step="-1" aria-label="Voriger Nachweis"'+(!index?' disabled':'')+'>‹</button>'+
+  '<select aria-label="Leistungsnachweis" data-grade-pick>'+options+'</select>'+
+  '<button type="button" data-grade-step="1" aria-label="Nächster Nachweis"'+(index===entries.length-1?' disabled':'')+'>›</button></div>'+
+  '<div class="grade-single-actions"><button type="button" class="part-button" data-area="'+esc(area.id)+'" '+edit+'</button>'+add+'</div>'+
+  '<p>'+esc(periodLabel[c.term]||'Ohne Halbjahr')+' · '+(c.linked?'Änderungen unter Mitarbeit':count+' von '+students.length+' bewertet')+'</p>'+
+  (rows?'<table aria-label="'+esc(area.name+' · '+c.label)+'"><tbody>'+rows+'</tbody></table>':'<p>Bitte zuerst die Schülerliste in der '+link('kurs','Kursübersicht','')+' ergänzen.</p>')+'</section>';
 }
 function tableHtml(book,active,students,forecastBook){
  const [min,max]=grades.limits(book.scale);
@@ -219,6 +271,7 @@ function tableHtml(book,active,students,forecastBook){
  // Die fortlaufende Nummer gehört zum Bewertungsbereich und nicht zur Halbjahresansicht.
  // Daher nummerieren wir VOR dem Filtern: im 2. HJ bleibt z. B. „3“ die „3“.
  const visible=active.map(area=>({...area,columns:area.columns.map((c,i)=>({...c,number:i+1,label:c.title||('Nachweis '+(i+1))})).filter(c=>gradeView==='year'||c.term===gradeView)})).filter(a=>a.columns.length||showMean);
+ if(singleMode())return singleHtml(active,visible,students,choices);
  const groupHead=visible.map(area=>'<th scope="colgroup" colspan="'+(area.columns.length+Number(showMean))+'">'+esc(area.name)+' · '+area.weight.toLocaleString('de-DE')+' %</th>').join('');
  const headings=visible.map(area=>area.columns.map(c=>{
   const period=periodLabel[c.term]||'Ohne Halbjahr';
@@ -234,17 +287,7 @@ function tableHtml(book,active,students,forecastBook){
   const forecast=Object.fromEntries(periods.map(p=>[p,grades.results(forecastBook,s.id,p)]));
   const means=summaries[gradeView]?.means;
   const cells=visible.map(area=>area.columns.map(c=>{
-   if(c.linked){
-    const p=c.display[s.id],previous=p?.confirmed,preview=p?.candidate;
-    const cls=p?.status||'provisional';
-    const label=cls==='confirmed'?'Bestätigt':cls==='changed'?'Aktualisierung ausstehend':'Vorläufig';
-    const value=previous===null?preview:previous;
-    return '<td class="grade-ma-cell"><span class="grade-ma-value">'+(value===null?'–':esc(value))+'</span><small class="grade-ma-'+cls+'">'+label+'</small>'+
-      (cls==='changed'?'<small>Neu: '+(preview===null?'–':esc(preview))+'</small>':'')+'</td>';
-   }
-   const value=Object.hasOwn(c.scores,s.id)?c.scores[s.id]:'';
-   const options=choices.map(n=>'<option'+(value===n?' selected':'')+'>'+n+'</option>').join('');
-   return '<td><select aria-label="'+esc(s.name+' · '+area.name+' · '+c.label)+'" data-student="'+esc(s.id)+'" data-column="'+esc(c.id)+'" data-area="'+esc(area.id)+'"><option value="">–</option>'+options+'</select></td>';
+   return scoreCell(area,c,s,choices);
   }).join('')+(showMean?'<td class="grade-mean">'+(means.get(area.id)===null?'–':format(means.get(area.id)))+'</td>':'')).join('');
   const totals=visiblePeriods.map(p=>{
    const value=summaries[p].total,manual=book.reportMarks?.[p]?.[s.id];
@@ -276,6 +319,10 @@ async function commit(change){
 }
 function onChange(event){
  const el=event.target,d=el.dataset;
+ if(el.matches('[data-grade-pick]')){
+  selectedColumns.set(page.id,{area:el.selectedOptions[0].dataset.area,column:el.value});
+  refresh();document.querySelector('[data-grade-pick]')?.focus({preventScroll:true});return;
+ }
  if(el.matches('[data-view]')){
   gradeView=el.value;gradeFilters.set(page.id,gradeView);refresh();document.querySelector('[data-view]')?.focus({preventScroll:true});return;
  }
@@ -325,6 +372,17 @@ function onClick(event){
   return;
  }
  const book=grades.forCourse(page.read().data),d=button.dataset;
+ if(d.gradeMode){
+  const key=modeKey();
+  gradeModes.set(key,d.gradeMode==='single');
+  try{if(window.hblCloudUser?.()?.id)localStorage.setItem('hbl-grade-view:'+key,d.gradeMode);}catch{}
+  refresh();document.querySelector('[data-grade-mode="'+d.gradeMode+'"]')?.focus({preventScroll:true});return;
+ }
+ if(d.gradeStep){
+  const select=button.parentElement.querySelector('select');
+  select.selectedIndex+=Number(d.gradeStep);
+  select.dispatchEvent(new Event('change',{bubbles:true}));return;
+ }
  if(d.report){reportEditor(d.report,d.personId);return;}
  if(d.linkedColumn){linkedColumnInfo(d.linkedColumn);return;}
  const area=book.areas.find(a=>a.id===(d.editArea||d.addColumn||d.area));
@@ -525,6 +583,12 @@ function editor(kind,area,column){
     const item=current.columns.find(c=>c.id===column?.id)||{id:makeId(),scores:{}};
     item.title=fields.title.value.trim();item.date=fields.date.value;item.term=fields.term.value;
     if(!column)current.columns.push(item);
+    if(singleMode()&&current.active){
+     selectedColumns.set(page.id,{area:current.id,column:item.id});
+     if(gradeView!=='year'&&gradeView!==item.term){
+      gradeView=item.term||'year';gradeFilters.set(page.id,gradeView);
+     }
+    }
    });
    close();
   }catch(error){form.querySelector('[role=status]').textContent=error.message;}
