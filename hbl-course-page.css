@@ -405,3 +405,22 @@ button.seat-place{cursor:pointer}
  .hbl-course-layout .grade-weight.is-balanced{float:left}
  .hbl-course-layout .grade-scroll,.hbl-course-layout .grade-period~p{clear:both}
 }
+
+/* Nur die Anzeige einpassen, nie die Tischkoordinaten des Editors. */
+.seat-viewer{min-width:0}
+.seat-viewer .seat-scroll{position:relative;touch-action:pan-x pan-y}
+.seat-stage{position:relative;overflow:hidden;margin-inline:auto}
+.seat-stage .seat-room{position:absolute;inset:0 auto auto 0;box-sizing:border-box;transform-origin:top left}
+.seat-options>summary{cursor:pointer;padding:10px 0;font-size:.88rem;font-weight:650}
+.seat-zoom{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:5px 0}
+.seat-zoom .part-button{min-width:42px;min-height:44px;padding:5px 9px;font-size:14px}
+.seat-zoom [data-action=screen]{margin-inline-start:auto}
+html body dialog.seat-full[open]{
+ position:fixed;inset:0;box-sizing:border-box;margin:0;border:0;border-radius:0;
+ width:100%;max-width:none;height:100dvh;max-height:none;overflow:hidden;
+ background:var(--panel);color:var(--text);
+ padding:max(4px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left))
+}
+.seat-full .seat-viewer{height:100%;display:flex;flex-direction:column}
+.seat-full .seat-scroll{flex:1;min-height:0;max-height:none;overscroll-behavior:contain}
+body:has(.seat-full[open]){overflow:hidden}

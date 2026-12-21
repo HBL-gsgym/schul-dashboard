@@ -134,7 +134,75 @@ window.hblCreateSeatView=function(host,page){
   }catch(error){alert('PDF konnte nicht erstellt werden: '+error.message);}
   finally{if(clicked)clicked.disabled=false;}
  }
+ // Nur die Anzeige skalieren. Der Editor arbeitet weiter in unveränderten Raumkoordinaten.
+ let zoom=1,viewer;
+ function setupViewer(scroll){
+  const room=scroll.querySelector('.seat-room');
+  const box=document.createElement('div'),frame=document.createElement('div');
+  frame.className='seat-viewer';box.className='seat-stage';
+  scroll.before(frame);
+  frame.innerHTML='<div class="seat-zoom">'+button('out','−')+button('fit','Einpassen')+button('in','+')+button('screen','Vollbild')+'</div>';
+  frame.append(scroll);scroll.append(box);box.append(room);
+  const control=name=>frame.querySelector('[data-action="'+name+'"]');
+  control('out').ariaLabel='Verkleinern';control('in').ariaLabel='Vergrößern';
+  let scale=1,gesture=null;
+  function fit(){
+   const width=scroll.clientWidth;
+   if(!width)return;
+   room.style.width=Math.max(800,width)+'px';
+   const base=Math.min(width/room.offsetWidth,frame.closest('dialog')?scroll.clientHeight/room.offsetHeight:1);
+   scale=base*zoom;
+   room.style.transform='scale('+scale+')';
+   box.style.width=Math.floor(room.offsetWidth*scale)+'px';
+   box.style.height=Math.ceil(room.offsetHeight*scale)+'px';
+   control('out').disabled=zoom<=1;
+   control('in').disabled=zoom>=5;
+  }
+  function change(value,x=scroll.clientWidth/2,y=scroll.clientHeight/2,dx=0,dy=0){
+   const left=(scroll.scrollLeft+x-box.offsetLeft)/scale,top=(scroll.scrollTop+y)/scale;
+   zoom=Math.max(1,Math.min(5,value));fit();
+   scroll.scrollLeft=left*scale+box.offsetLeft-x-dx;
+   scroll.scrollTop=top*scale-y-dy;
+  }
+  control('in').onclick=()=>change(zoom*1.35);
+  control('out').onclick=()=>change(zoom/1.35);
+  control('fit').onclick=()=>{zoom=1;fit();scroll.scrollTo(0,0);};
+  control('screen').onclick=()=>{
+   const current=frame.closest('dialog');
+   if(current){current.close();return;}
+   const modal=document.createElement('dialog'),slot=document.createComment('Sitzplan');
+   modal.className='seat-full';modal.setAttribute('aria-label','Sitzplan im Vollbild');
+   const previous=[zoom,scroll.scrollLeft,scroll.scrollTop];
+   frame.before(slot);host.append(modal);modal.append(frame);
+   control('screen').textContent='Schließen';
+   modal.onclose=()=>{
+    if(!slot.parentNode)return;
+    slot.replaceWith(frame);modal.remove();control('screen').textContent='Vollbild';
+    zoom=previous[0];fit();scroll.scrollTo(previous[1],previous[2]);
+    control('screen').focus({preventScroll:true});
+   };
+   zoom=1;modal.showModal();fit();scroll.scrollTo(0,0);
+  };
+  function fingers(e){
+   const [a,b]=e.touches,r=scroll.getBoundingClientRect();
+   return {distance:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),
+    x:(a.clientX+b.clientX)/2-r.left,y:(a.clientY+b.clientY)/2-r.top};
+  }
+  scroll.addEventListener('touchstart',e=>{
+   if(e.touches.length===2){e.preventDefault();gesture=fingers(e);}
+  },{passive:false});
+  scroll.addEventListener('touchmove',e=>{
+   if(!gesture||e.touches.length!==2)return;
+   e.preventDefault();
+   const next=fingers(e);
+   change(zoom*next.distance/gesture.distance,gesture.x,gesture.y,next.x-gesture.x,next.y-gesture.y);
+   gesture=next;
+  },{passive:false});
+  scroll.ontouchend=scroll.ontouchcancel=()=>{gesture=null;};
+  viewer=new ResizeObserver(fit);viewer.observe(scroll);fit();
+ }
  function render(){
+  viewer?.disconnect();
   const data=page.read().data;
   if(draft&&(data!==source||baseline!==data?.seating||rosterKey!==JSON.stringify(data?.students))){
    reset();message='Der Kurs wurde neu geladen. Bitte den aktuellen Sitzplan prüfen.';
@@ -182,9 +250,13 @@ window.hblCreateSeatView=function(host,page){
   const summary=capacity+' Plätze · '+placed.size+' belegt'+(count?' · '+count+' ohne Platz':'');
   const room=model.roomName(plan.room);
   const headingRoom=!editing&&room?' · Raum '+esc(room):'';
-  host.innerHTML='<div class="seat-heading"><h2>Sitzplan'+headingRoom+'</h2><span>'+summary+'</span></div><fieldset class="seat-fields"'+(busy?' disabled':'')+'>'+(editing?roomEditor():'')+'<div class="seat-tools">'+controls+'</div>'+
+  const viewing=!draft&&capacity>0;
+  const optionsOpen=host.querySelector(".seat-options")?.open??matchMedia("(min-width:1101px)").matches;
+  const full=!!host.querySelector('.seat-full[open]');
+  if(!viewing)zoom=1;
+  host.innerHTML='<div class="seat-heading"><h2>Sitzplan'+headingRoom+'</h2><span>'+summary+'</span></div><fieldset class="seat-fields"'+(busy?' disabled':'')+'>'+(editing?roomEditor():'')+(viewing?'<details class="seat-options"><summary>Sitzplan bearbeiten, drehen &amp; exportieren</summary>':'')+'<div class="seat-tools">'+controls+'</div>'+(viewing?'</details>':'')+
    (!draft&&placed.size&&data.dates?.some(d=>!d.archived)?'<div class="seat-tools"><label>Unterrichtstermin <select data-rating-term></select></label><small data-rating-key hidden>✓ bereits bewertet</small></div>':'')+
-   (preview?'<p><strong>Vorschau der Zufallsverteilung</strong></p>':'')+board+
+   (preview?'<p><strong>Vorschau der Zufallsverteilung</strong></p>':'')+(capacity||draft?board:'')+
    (count&&capacity?'<details><summary>Ohne Platz ('+count+')</summary><p>'+students.filter(s=>!placed.has(s.id)).map(s=>esc(person.get(s.id))).join(', ')+'</p></details>':'')+
    (editing?inspector(person,students):'')+
    (draft&&capacity<students.length?'<p class="seat-hint">Für die ganze Kursliste fehlen '+(students.length-capacity)+' Plätze.</p>':'')+
@@ -192,7 +264,13 @@ window.hblCreateSeatView=function(host,page){
    '</fieldset><p class="seat-status" role="status"></p>';
   host.querySelector('.seat-status').textContent=message;
   rateSeat.sync(true);
-  const scroll=host.querySelector('.seat-scroll');scroll.scrollLeft=left;scroll.scrollTop=top;
+  const scroll=host.querySelector('.seat-scroll');
+  if(viewing){
+   host.querySelector('.seat-options').open=optionsOpen;
+   setupViewer(scroll);
+   if(full&&host.isConnected)host.querySelector('[data-action=screen]').click();
+  }
+  if(scroll){scroll.scrollLeft=left;scroll.scrollTop=top;}
  }
  function inspector(person,students){
   const desk=currentDesk();

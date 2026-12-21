@@ -1,3 +1,7 @@
+## v10.19.1 – 21.12.2026 · Codex
+
+- Sitzplan mit automatischer Breitenanpassung, Zwei-Finger-Zoom und Vollbild. Leere Räume zeigen direkt die Einrichtung.
+
 ## v10.19.0 – 21.12.2026 · Codex
 
 - Kompakte mobile Kurswahl in Übersicht, Mitarbeit und Noten. Halbjahresnoten und Berechnung lassen sich platzsparend aufklappen.
