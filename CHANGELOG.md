@@ -1,3 +1,7 @@
+## v10.19.6 – 21.12.2026 · Codex
+
+- Jede Kurskarte bietet direkte Zugänge zu Sitzplan, Mitarbeit und Noten. Ein Tipp auf den Kartentitel öffnet weiterhin die Übersicht.
+
 ## v10.19.5 – 21.12.2026 · Codex
 
 - Kompakte Kurskarten mit Stern für persönliche Favoriten. Der laufende Unterricht steht mit „Jetzt“ vor den Favoriten.

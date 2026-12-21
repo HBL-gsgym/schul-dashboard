@@ -545,6 +545,20 @@ html[data-world] body :is(#hblSchoolPage button[aria-current],.hbl-links-actions
 #participationOverview .pcourse-note{margin-top:auto;min-height:36px;border-radius:var(--ws-control-radius)}
 #participationOverview .pcourse-action{position:absolute;inset:0;font-size:0;line-height:0;padding:0;border-radius:inherit}
 #participationOverview .pcourse-action::after{border-radius:var(--ws-radius)}
+#participationOverview .pcourse-shortcuts{
+ position:relative;z-index:1;display:grid;grid-template-columns:1fr 1.18fr 1fr;
+ margin:2px -8px -7px;border-top:1px solid var(--ws-line)
+}
+#participationOverview .pcourse-shortcuts a{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;
+ min-width:0;min-height:44px;font-size:10.5px;line-height:1.15;font-weight:650;
+ color:var(--text);text-decoration:none;border-radius:var(--ws-control-radius)
+}
+#participationOverview .pcourse-shortcuts svg{width:18px;height:18px;color:var(--ws-action)}
+#participationOverview .pcourse-shortcuts a:is(:hover,:active,:focus-visible){
+ background:color-mix(in srgb,var(--course-color) 14%,transparent)
+}
+#participationOverview .pcourse-shortcuts a:focus-visible{outline:2px solid var(--ws-action);outline-offset:-2px}
 @media(any-pointer:coarse){#participationOverview .pcourse-note{min-height:44px}}
 
 /* Mein HBL: shared settings list, including optional chat and admin entries. */
