@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="hbl-version" content="10.18.2">
-<title>Schul-Dashboard HBL · v10.18.2</title>
+<meta name="hbl-version" content="10.19.0">
+<title>Schul-Dashboard HBL · v10.19.0</title>
 <style>
 #hblStartup{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:24px;background:var(--start-bg,#f4f6f8);color:var(--start-ink,#18202a);text-align:center;font-family:system-ui,sans-serif}
 html[data-startup-world=organic]{--start-bg:#f5ecdf;--start-ink:#183c2b}
@@ -1192,8 +1192,8 @@ body.dark .hbl-slot-item.shared{background:#253247;color:#ecf2fa}
 <script src="./hbl-seating.js?v=5.9.21"></script>
 <script src="./hbl-seat-rating.js?v=7.6.0"></script>
 <script src="./hbl-seat-view.js?v=10.2.3"></script>
-<script src="./hbl-course-page.js?v=10.17.0"></script>
-<link rel="stylesheet" href="./hbl-course-page.css?v=10.2.3">
+<script src="./hbl-course-page.js?v=10.19.0"></script>
+<link rel="stylesheet" href="./hbl-course-page.css?v=10.19.0">
 <link rel="stylesheet" href="./hbl-quickbar.css?v=9.0.0">
 <script defer src="./mein-hbl.js?v=10.17.0"></script><script defer src="./hbl-music.js?v=10.0.4"></script>
 <link rel="stylesheet" href="./hbl-mini.css?v=10.18.1">
@@ -2962,7 +2962,8 @@ function renderParticipationPage(courseId){
      <button type="button" class="part-button primary" onclick="addParticipationDate()">+ Termin</button></div></div>
    <span id="partHeroStats" hidden></span>
    <div class="part-monthbar"><label for="participationMonthView">Zeitraum anzeigen</label><select id="participationMonthView" onchange="setParticipationMonthView(this.value)"></select><span id="participationMonthInfo" class="part-month-info"></span></div>
-   <div class="ma-panel" id="participationGradePanel" aria-label="Halbjahres-Einstellungen der Mitarbeit"></div>
+   <details class="course-semester"${matchMedia('(max-width:710px), (orientation:landscape) and (max-height:650px) and (max-width:1100px)').matches?'':' open'}><summary>Halbjahresnoten & Einstellungen</summary>
+   <div class="ma-panel" id="participationGradePanel" aria-label="Halbjahres-Einstellungen der Mitarbeit"></div></details>
    <div class="part-status" id="participationStatus">Testversion · Daten werden geladen …</div>
    <div class="part-table-scroll" id="participationTableHost"><div class="part-empty">Mitarbeitsdaten werden geladen …</div></div>
    <div class="part-footer"><span>Durchschnitt: ++ = 1, + = 2, 0 = 3, − = 4, −− = 5; leere Zellen zählen nicht. Alte Endnoten bleiben im Speicher erhalten. Neue Halbjahresnoten bestätigst du rechts in dieser Tabelle; die Zahl gilt für den oben gewählten Bewertungsabschnitt.</span><span>↗ verbessert · → gleichbleibend · ↘ verschlechtert (Vergleich letzte 2 mit vorherigen 2 Bewertungen)</span></div>

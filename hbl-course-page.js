@@ -22,6 +22,7 @@ function switchCourseContent(host,key){
  if(previous){host.append(previous);cachedContents.delete(key);}
  contentKey=key;
 }
+const courseCompact='(max-width:710px), (orientation:landscape) and (max-height:650px) and (max-width:1100px)';
 let gradeView='year';
 const gradeFilters=new Map();
  let focusedStudent='';
@@ -55,9 +56,15 @@ function renderCourseSwitcher(courses){
  const visibleStamp=JSON.stringify(visible);
  if(nav.dataset.visibleStamp!==visibleStamp){
   nav.dataset.visibleStamp=visibleStamp;
-  nav.innerHTML=visible.length?visible.map(c=>
+  nav.innerHTML=visible.length?'<select class="course-mobile-choice" aria-label="Kurs wechseln">'+visible.map(c=>
+   '<option value="'+esc(c.id)+'">'+esc(c.short)+'</option>').join('')+'</select>'+visible.map(c=>
    '<a class="part-tab" data-course-choice="'+esc(c.id)+'" href="?'+view+'='+encodeURIComponent(c.id)+'">'+esc(c.short)+'</a>'
   ).join(''):'<span class="hbl-course-picker-empty">Kurse werden geladen …</span>';
+ }
+ const choice=nav.querySelector('.course-mobile-choice');
+ if(choice){
+  choice.value=current;
+  if(!choice.onchange)choice.onchange=()=>window.hblNavigate('?'+nav.dataset.courseView+'='+encodeURIComponent(choice.value));
  }
  // Die Kursleiste bleibt stehen: nur aktiven Link und Ziel-Ansicht ändern.
  for(const link of nav.querySelectorAll('[data-course-choice]')){
@@ -68,7 +75,7 @@ function renderCourseSwitcher(courses){
   else link.removeAttribute('aria-current');
  }
  const selected=nav.querySelector('[aria-current="page"]');
- if(selected){
+ if(selected&&selected.offsetWidth){
   const outer=nav.getBoundingClientRect(),inner=selected.getBoundingClientRect();
   if(inner.left<outer.left)nav.scrollLeft+=inner.left-outer.left-12;
   else if(inner.right>outer.right)nav.scrollLeft+=inner.right-outer.right+12;
@@ -185,8 +192,8 @@ function refresh(){
  const legacyWeight=Number(book.participationWeight)||0;
  const legacyNotice=legacyWeight>0?'<p class="grade-ma-legacy">Die frühere separate Mitarbeit-Gewichtung ('+legacyWeight.toLocaleString('de-DE')+' %) wird nicht mehr verwendet. Wähle eine Kategorie für die neue Berechnung.</p>':'';
  host.innerHTML='<section class="part-pane"><p class="grade-pilot">Pilotbetrieb · Nur Beispieldaten</p><details '+(expanded?'open':'')+'><summary>Bewertungsbereiche, Skala und Berechnung</summary><div class="grade-settings"><label>Berechnung <select data-mode><option value="sek1">Sek I · ganzes Schuljahr</option><option value="sek2">Sek II · getrennte Halbjahre</option></select></label><label>Kursskala <select data-scale><option value="grades">Noten 1–6</option><option value="points">Punkte 0–15</option></select></label>'+settings+'<button class="part-button primary" type="button" data-new-area>+ Bewertungsbereich</button></div></details>'+
-  (book.areas.length?'<p class="grade-weight">'+(total===100?'Aktive Gewichtung: 100 %':'Aktive Gewichtung: '+total.toLocaleString('de-DE')+' %. Für den Gesamtwert sind 100 % erforderlich.')+'</p>':'<p>Lege zuerst einen Bewertungsbereich und anschließend einen Leistungsnachweis an.</p>')+
-  '<div class="grade-period"><label>Nachweise anzeigen <select data-view><option value="year">Gesamtes Schuljahr</option><option value="first">1. Halbjahr</option><option value="second">2. Halbjahr</option></select></label></div>'+
+  (book.areas.length?'<p class="grade-weight'+(total===100?' is-balanced':'')+'">'+(total===100?'Aktive Gewichtung: 100 %':'Aktive Gewichtung: '+total.toLocaleString('de-DE')+' %. Für den Gesamtwert sind 100 % erforderlich.')+'</p>':'<p>Lege zuerst einen Bewertungsbereich und anschließend einen Leistungsnachweis an.</p>')+
+  '<div class="grade-period"><label><span>Nachweise anzeigen</span> <select aria-label="Nachweise anzeigen" data-view><option value="year">Gesamtes Schuljahr</option><option value="first">1. Halbjahr</option><option value="second">2. Halbjahr</option></select></label></div>'+
   (active.some(a=>a.columns.some(c=>!['first','second'].includes(c.term)))?'<p>Nachweise ohne Halbjahr findest du unter „Gesamtes Schuljahr“. Zum Zuordnen den Spaltenkopf öffnen.</p>':'')+
   (gradeView!=='year'&&active.length&&!active.some(a=>a.columns.some(c=>c.term===gradeView))?'<p>Für dieses Halbjahr gibt es noch keine Nachweise. Ordne einen Spaltenkopf im gesamten Schuljahr zu oder ergänze einen Nachweis im Bewertungsbereich.</p>':'')+
   '<p class="grade-ma-note">'+maStatus+' '+(linkedTarget?'„Vorläufig“ zählt nur in der Prognose, „Bestätigt“ in der Berechnung.':'')+' Die Bestätigung erfolgt in der Mitarbeit.</p>'+
@@ -197,6 +204,9 @@ function refresh(){
  host.querySelector('[data-mode]').value=book.mode==='sek2'?'sek2':'sek1';
  host.querySelector('[data-ma-area]').value=ma.areaId(book);
  if(ma.areaId(book)&&!linkedTarget)host.querySelector('.grade-ma-note').textContent='Die zugeordnete Kategorie wurde entfernt. Bitte die Mitarbeit neu zuordnen; bisherige Bestätigungen bleiben erhalten.';
+ const settingsPanel=host.querySelector('details');
+ const note=host.querySelector('.grade-ma-note');
+ if(note&&settingsPanel&&matchMedia(courseCompact).matches)settingsPanel.append(note);
  const table=host.querySelector('.grade-scroll');
  if(table){table.scrollLeft=scroll[0];table.scrollTop=scroll[1];}
 }

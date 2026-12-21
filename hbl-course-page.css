@@ -355,3 +355,53 @@ button.seat-place{cursor:pointer}
  .hbl-course-layout .course-content-title{font-size:20px;margin-bottom:6px}
  .hbl-course-layout .part-pane{padding:8px}
 }
+
+/* Die mobilen Ansichten teilen sich Kurswahl und Bereichsleiste. */
+.course-mobile-choice{display:none}
+.course-semester>summary{cursor:pointer;font-weight:650;padding:10px 0}
+@media(max-width:710px),(orientation:landscape) and (max-height:650px) and (max-width:1100px){
+ html[data-mini-nav] body .hbl-course-layout{padding:0 8px 20px!important}
+ .hbl-course-layout>.hbl-course-picker{padding:0;margin:0 0 4px;min-height:44px}
+ .hbl-course-picker:has(.course-mobile-choice) .part-tab{display:none}
+ .hbl-course-layout .course-mobile-choice{
+  display:block;width:100%;min-width:0;min-height:44px;text-overflow:ellipsis;
+  font:700 16px var(--ws-font,system-ui);color:var(--text);background:var(--panel);
+  border:1px solid var(--line);border-radius:12px;padding:4px 10px
+ }
+ .hbl-course-layout:has(.course-mobile-choice) .course-content-title{
+  position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0
+ }
+ .hbl-course-layout>.hbl-course-tabs{margin:0 0 5px;gap:4px;clear:both}
+ html[data-mini-nav] .hbl-course-layout>.hbl-course-tabs{position:sticky;top:0;z-index:10;background:var(--panel);border-radius:12px}
+ .hbl-course-tabs .hbl-course-tab{min-height:42px;padding:6px 3px;font-size:14px}
+ body .hbl-course-layout .part-pane{padding:8px}
+ .hbl-course-layout .part-pane>details>summary{min-height:40px;line-height:1.35;padding-block:9px;box-sizing:border-box}
+ .course-semester:has(.ma-panel:empty){display:none}
+ .hbl-course-layout .part-actions{display:flex;flex-flow:row nowrap;gap:6px;align-items:end;width:100%}
+ .hbl-course-layout .part-actions>*{min-width:0;flex:1}
+ .hbl-course-layout .part-actions :is(input,button){width:100%;min-width:0;min-height:44px;box-sizing:border-box}
+ .hbl-course-layout .part-monthbar{margin:5px 0;padding:0;border:0;background:none;gap:3px}
+ .hbl-course-layout .part-monthbar label,.hbl-course-layout .grade-period label span{
+  position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden
+ }
+ .hbl-course-layout .part-monthbar select{min-width:0;min-height:42px;flex:1}
+ .hbl-course-layout .part-status{min-height:0;margin:3px 0}
+ .hbl-course-layout .part-table-scroll,.hbl-course-layout .grade-scroll{margin-top:4px}
+ .hbl-course-layout .grade-period,.hbl-course-layout .grade-weight{margin:4px 0}
+ .hbl-course-layout .grade-period select{width:100%;min-height:42px}
+ .hbl-course-layout .grade-weight.is-balanced{font-size:12px}
+}
+@media(min-width:650px) and (orientation:landscape) and (max-height:650px) and (max-width:1100px){
+ html[data-mini-nav] .hbl-course-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) 46px;gap:5px}
+ html[data-mini-nav] .hbl-course-layout>*{grid-column:1/-1;min-width:0}
+ html[data-mini-nav] .hbl-course-layout>.guide-trigger{grid-area:1/3;margin:2px;position:sticky;top:2px;z-index:10}
+ html[data-mini-nav] .hbl-course-layout>.hbl-course-picker{grid-area:1/1;margin:0;position:sticky;top:0;z-index:10}
+ html[data-mini-nav] .hbl-course-layout>.hbl-course-tabs{grid-area:1/2;margin:0}
+ .part-shell.hbl-course-layout .part-pane{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px;align-items:center}
+ .part-shell.hbl-course-layout .part-pane>*{grid-column:1/-1;min-width:0}
+ .part-shell.hbl-course-layout .part-pane>.part-pane-top{grid-column:1}
+ .part-shell.hbl-course-layout .part-pane>.part-monthbar{grid-column:2}
+ .hbl-course-layout .grade-period{float:right;width:40%;margin-top:0}
+ .hbl-course-layout .grade-weight.is-balanced{float:left}
+ .hbl-course-layout .grade-scroll,.hbl-course-layout .grade-period~p{clear:both}
+}

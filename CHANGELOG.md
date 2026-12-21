@@ -1,3 +1,7 @@
+## v10.19.0 – 21.12.2026 · Codex
+
+- Kompakte mobile Kurswahl in Übersicht, Mitarbeit und Noten. Halbjahresnoten und Berechnung lassen sich platzsparend aufklappen.
+
 ## v10.18.2 – 20.12.2026 · Codex
 
 - Der Chat-Zähler wird auch bei später Initialisierung der Chat-Schaltfläche direkt verbunden.
