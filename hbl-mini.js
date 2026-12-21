@@ -183,7 +183,7 @@
  }
  let frame;
  function refresh(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;sync();});}
- window.HblMini={park,open,save,sync,refresh,observeChat,preference,choose(value){
+ window.HblMini={lesson,park,open,save,sync,refresh,observeChat,preference,choose(value){
   hblWorkspace.change({mini:{...prepDone.__workspace?.mini,[profile()]:value}});sync();
  }};
  for(const event of ['hbl-route-changed','hbl-cloud-status','hbl-work-calendar-changed','hbl-work-mode-changed','pageshow','resize'])window.addEventListener(event,refresh);

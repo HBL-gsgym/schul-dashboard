@@ -1,3 +1,7 @@
+## v10.19.5 – 21.12.2026 · Codex
+
+- Kompakte Kurskarten mit Stern für persönliche Favoriten. Der laufende Unterricht steht mit „Jetzt“ vor den Favoriten.
+
 ## v10.19.4 – 21.12.2026 · Codex
 
 - Schülerprofil mit berechneten Durchschnitten, Zeugnisnoten, Einzelnoten, Sitzplatz sowie Verlauf der Mitarbeit und datierter Nachweise.

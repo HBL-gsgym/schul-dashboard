@@ -153,6 +153,7 @@ function upcomingEvents(){
  return out;
 }
 function renderUpcomingWithDuties(){
+ window.refreshCurrentCourse?.();
  const host=document.getElementById("todayLessons");if(!host)return;
  const cur=new Date(),now=cur.getHours()*60+cur.getMinutes();
  const upcoming=upcomingEvents();
