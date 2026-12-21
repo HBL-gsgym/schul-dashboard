@@ -402,20 +402,20 @@ html[data-platform=desktop] #workspaceNav button[aria-current],
 
 /* Tile headings share the navigation motifs without changing control hit areas. */
 /* Shared accents for navigation surfaces only. Keep activity and event colours independent. */
-:is([data-mini="mitarbeit"],[data-tile="mitarbeit"],.hbl-course-layout){--feature-light:#65dc90;--feature-deep:#008778}
-:is([data-mini="termine"],[data-tile="termine"],[data-create="termine"],#hblPersonalCalendar,.personal-calendar-dialog){--feature-light:#22a9e3;--feature-deep:#0045cc}
-:is([data-mini="aufgaben"],[data-tile="aufgaben"],[data-create="aufgaben"]){--feature-light:#ffcf19;--feature-deep:#f28a00}
-:is([data-mini="chat"],[data-tile="chat"],.hbl-chat-panel){--feature-light:#7466ee;--feature-deep:#3822b7}
-:is([data-mini="stundenplan"],[data-tile="stundenplan"],.class-plan-editor){--feature-light:#23d8db;--feature-deep:#007c9c}
-:is([data-mini="unterricht"],[data-tile="unterricht"]){--feature-light:#ffb765;--feature-deep:#e66116}
-:is([data-mini="wochenplanung"],[data-tile="wochenplanung"]){--feature-light:#f967b4;--feature-deep:#b40963}
-:is([data-mini="notizen"],[data-tile="notizen"],[data-create="notizen"],#hblNotebook){--feature-light:#ff9173;--feature-deep:#dc4436}
-:is([data-mini="links"],[data-tile="links"]){--feature-light:#cc9760;--feature-deep:#85431d}
-:is([data-mini="notenschluessel"],[data-tile="notenschluessel"]){--feature-light:#afc846;--feature-deep:#617907}
-:is([data-mini="arbeitszeit"],[data-tile="arbeitszeit"],#hblWorkPage,#hblWorkMenu,.hbl-work-edit){--feature-light:#ed4258;--feature-deep:#980634}
-:is([data-mini="kalender"],[data-tile="kalender"]){--feature-light:#78a5ba;--feature-deep:#355268}
-:is([data-mini="faecher"],[data-tile="faecher"]){--feature-light:#67bb53;--feature-deep:#247238}
-:is([data-mini="suche"],[data-tile="suche"]){--feature-light:#858590;--feature-deep:#353444}
+:is([data-recent="mitarbeit"],[data-mini="mitarbeit"],[data-tile="mitarbeit"],.hbl-course-layout){--feature-light:#65dc90;--feature-deep:#008778}
+:is([data-recent="termine"],[data-mini="termine"],[data-tile="termine"],[data-create="termine"],#hblPersonalCalendar,.personal-calendar-dialog){--feature-light:#22a9e3;--feature-deep:#0045cc}
+:is([data-recent="aufgaben"],[data-mini="aufgaben"],[data-tile="aufgaben"],[data-create="aufgaben"]){--feature-light:#ffcf19;--feature-deep:#f28a00}
+:is([data-recent="chat"],[data-mini="chat"],[data-tile="chat"],.hbl-chat-panel){--feature-light:#7466ee;--feature-deep:#3822b7}
+:is([data-recent="stundenplan"],[data-mini="stundenplan"],[data-tile="stundenplan"],.class-plan-editor){--feature-light:#23d8db;--feature-deep:#007c9c}
+:is([data-recent="unterricht"],[data-mini="unterricht"],[data-tile="unterricht"]){--feature-light:#ffb765;--feature-deep:#e66116}
+:is([data-recent="wochenplanung"],[data-mini="wochenplanung"],[data-tile="wochenplanung"]){--feature-light:#f967b4;--feature-deep:#b40963}
+:is([data-recent="notizen"],[data-mini="notizen"],[data-tile="notizen"],[data-create="notizen"],#hblNotebook){--feature-light:#ff9173;--feature-deep:#dc4436}
+:is([data-recent="links"],[data-mini="links"],[data-tile="links"]){--feature-light:#cc9760;--feature-deep:#85431d}
+:is([data-recent="notenschluessel"],[data-mini="notenschluessel"],[data-tile="notenschluessel"]){--feature-light:#afc846;--feature-deep:#617907}
+:is([data-recent="arbeitszeit"],[data-mini="arbeitszeit"],[data-tile="arbeitszeit"],#hblWorkPage,#hblWorkMenu,.hbl-work-edit){--feature-light:#ed4258;--feature-deep:#980634}
+:is([data-recent="kalender"],[data-mini="kalender"],[data-tile="kalender"]){--feature-light:#78a5ba;--feature-deep:#355268}
+:is([data-recent="faecher"],[data-mini="faecher"],[data-tile="faecher"]){--feature-light:#67bb53;--feature-deep:#247238}
+:is([data-recent="suche"],[data-mini="suche"],[data-tile="suche"]){--feature-light:#858590;--feature-deep:#353444}
 #dashboardBoard :is(.tile-heading,.tile-collapse-title){
  position:relative;min-width:0;overflow-wrap:anywhere;padding-inline-start:1.55em;
 }

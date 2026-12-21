@@ -1,3 +1,8 @@
+## v11.2.0 – 21.12.2026 · Codex
+
+- „Zuletzt verwendet“ zeigt über den Dashboard-Kacheln bis zu drei Funktionen oder Kurse. Bei Kursen öffnet sich der zuletzt verwendete Reiter. Über × lässt sich die Liste leeren.
+- Die Liste bleibt auf diesem Gerät und ist nach Konto getrennt. Gespeichert werden nur Zielkennungen und Kursreiter. Ausgeblendete Kacheln und archivierte Kurse werden beim Anzeigen gefiltert.
+
 ## v11.1.1 – 21.12.2026 · Codex
 
 - Im Plus-Menü stehen die Symbole und Beschriftungen bündig untereinander. Die kompakteren Buttons übernehmen die Farben der zugehörigen Kacheln für Aufgaben, Kalender und Notizen.

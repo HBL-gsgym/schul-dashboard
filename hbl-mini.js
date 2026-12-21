@@ -15,6 +15,107 @@
  const extra=new Set(['termine','chat','arbeitszeit']);
  const key=()=>[profile(),hblIsBasic()?'basic':hblWorkLayoutMode||'expert'].join('-');
  const txt=(el,value)=>{if(el.textContent!==value)el.textContent=value;};
+ // Only route identifiers are kept on this device. Resolve labels and access from live data.
+ const recentKey=id=>'hbl-recent-v1:'+id;
+ const account=()=>document.documentElement.dataset.access==='ready'?window.hblCloudUser?.()?.id:null;
+ const features=new Map(specs.map(([id,label,icon])=>[id,{label,icon}]));
+ const modes=new Map([['kurs','Übersicht'],['mitarbeit','Mitarbeit'],['noten','Noten']]);
+ let recentOwner,recent=[],recentBar,stamp;
+ function loadRecent(){
+  const user=account();
+  if(recentOwner===user)return;
+  recentOwner=user;recent=[];stamp=null;
+  recentBar?.replaceChildren();
+  if(!user)return;
+  try{
+   const stored=JSON.parse(localStorage.getItem(recentKey(user)));
+   if(Array.isArray(stored))recent=stored.filter(r=>r&&typeof r.id==='string'&&
+    (r.mode?modes.has(r.mode)&&HblCourseIds.valid(r.id):features.has(r.id))).slice(0,3);
+  }catch{/* Storage is optional. */}
+ }
+ function saveRecent(items){
+  recent=items;
+  try{
+   if(items.length)localStorage.setItem(recentKey(recentOwner),JSON.stringify(items));
+   else localStorage.removeItem(recentKey(recentOwner));
+  }catch{/* Keep the current session usable without browser storage. */}
+  refresh();
+ }
+ function resolveRecent({id,mode}){
+  if(mode){
+   const c=PARTICIPATION_COURSES.find(item=>item.id===id);
+   if(!c||c.archived||prepDone.__coursesV1?.courses?.[id]?.archived||!modes.has(mode))return;
+   return {feature:'mitarbeit',icon:'mitarbeit',label:c.short||c.label,tab:modes.get(mode)};
+  }
+  if(!features.has(id))return;
+  if(id==='chat'){
+   const button=by('hblChatToggle');if(!button||button.hidden)return;
+  }else if(!extra.has(id)){
+   const tile=hblTileById(id);
+   if(!tile||tile.hidden)return;
+  }
+  return {feature:id,...features.get(id)};
+ }
+ function remember(id,mode){
+  loadRecent();
+  if(!recentOwner||!id||!resolveRecent({id,mode}))return;
+  if(recent[0]?.id===id&&recent[0].mode===mode)return;
+  saveRecent([{id,mode},...recent.filter(r=>r.id!==id||!!r.mode!==!!mode)].slice(0,3));
+ }
+ function visitRecent(r,user){
+  if(user!==account()||!resolveRecent(r)){refresh();return;}
+  if(r.mode)return hblNavigate('?'+r.mode+'='+encodeURIComponent(r.id));
+  if(r.id==='chat')return by('hblChatToggle').click();
+  if(r.id==='termine')return hblNavigate('?kalender');
+  if(r.id==='arbeitszeit')return hblNavigate('?arbeitszeit');
+  if(open(r.id,false))return;
+  const tile=hblTileById(r.id);
+  if(tile.classList.contains('tile-collapsed'))hblSetTileFold(tile,false,true);
+  remember(r.id);
+  requestAnimationFrame(()=>tile.scrollIntoView({block:'start'}));
+ }
+ function showRecent(detail){
+  loadRecent();
+  if(!recentBar)return;
+  if(!recentOwner||detail){recentBar.hidden=true;return;}
+  const items=recent.map(r=>[r,resolveRecent(r)]).filter(([,target])=>target);
+  const next=JSON.stringify(items);
+  if(recentBar.hidden!==!items.length)recentBar.hidden=!items.length;
+  if(stamp===next)return;
+  stamp=next;recentBar.replaceChildren();
+  const user=recentOwner;
+  if(!items.length)return;
+  const heading=document.createElement('span');
+  heading.textContent='Zuletzt verwendet';recentBar.append(heading);
+  for(const [r,t] of items){
+   const b=document.createElement('button'),text=document.createElement('span');
+   b.type='button';b.dataset.recent=t.feature;
+   b.title=t.label+(t.tab?' · '+t.tab:'');
+   text.textContent=t.label;
+   if(t.tab){
+    const tab=document.createElement('small');tab.textContent=t.tab;text.append(tab);
+   }
+   b.append(hblNavIcon(t.icon),text);b.onclick=()=>visitRecent(r,user);
+   recentBar.append(b);
+  }
+  const clear=document.createElement('button');clear.type='button';clear.textContent='×';
+  clear.title='Liste auf diesem Gerät leeren';clear.setAttribute('aria-label',clear.title);
+  clear.onclick=()=>{if(user===account())saveRecent([]);};recentBar.append(clear);
+ }
+ function trackRoute({view,id,mode}){
+  if(view==='course'||view==='participation')remember(id,mode);
+  if(view==='calendar')remember('termine');
+  if(view==='work-time')remember('arbeitszeit');
+  if(view==='home'&&id&&preference())remember(id);
+ }
+ window.addEventListener('hbl-route-changed',e=>trackRoute(e.detail));
+ window.addEventListener('hbl-cloud-status',()=>{
+  loadRecent();
+  if(hblCurrentRoute)trackRoute({...hblCurrentRoute,view:hblCurrentRoute.kind});
+ });
+ window.addEventListener('storage',e=>{
+  if(recentOwner&&(!e.key||e.key===recentKey(recentOwner))){recentOwner=null;loadRecent();refresh();}
+ });
  function lesson(){
   const now=new Date(),minutes=now.getHours()*60+now.getMinutes();
   const block=dayBlocks(now).find(b=>b.s<=minutes&&minutes<b.e);
@@ -46,7 +147,14 @@
   const toolbar=document.createElement('div');toolbar.id='hblArrange';toolbar.hidden=true;
   toolbar.append('Am Griff verschieben');
   const done=document.createElement('button');done.type='button';done.textContent='Fertig';done.onclick=()=>HblActions.edit(false);
-  toolbar.append(done);board.before(toolbar,grid,back);
+  recentBar=document.createElement('nav');recentBar.id='hblRecent';recentBar.hidden=true;
+  recentBar.setAttribute('aria-label','Zuletzt verwendet');
+  toolbar.append(done);board.before(recentBar,toolbar,grid,back);
+  board.addEventListener('click',e=>{
+   if(preference()||e.target.closest('.tile-controls,.tile-resize'))return;
+   const control=e.target.closest('button,a,input,select,textarea,summary');
+   if(control)remember(control.closest('[data-tile]')?.dataset.tile);
+  },true);
   back.insertAdjacentHTML('afterend','<button type="button" class="guide-trigger" data-help="current" aria-label="Hilfe öffnen">?</button>');
   for(const [id,title,icon] of specs){
    const el=document.createElement('div');el.dataset.mini=id;
@@ -156,6 +264,7 @@
   markChat(shortcut,count);
  }
  function sync(){
+  loadRecent();
   const board=by('dashboardBoard');if(!board){navigation();return;}if(hblPointerDrag)return;
   const grid=by('hblMiniGrid')||build(board);
   const active=preference(),id=new URLSearchParams(location.search).get('mini');
@@ -167,6 +276,7 @@
   board.classList.toggle('mini-detail',!!detail);
   for(const tile of board.children)tile.classList.toggle('mini-selected',tile===detail);
   navigation();
+  showRecent(detail);
   if(grid.hidden||document.documentElement.dataset.access!=='ready')return;
   const entries=new Map(Array.from(grid.children,t=>[t.dataset.mini,t]));
   const saved=prepDone.__miniOrdersV1?.[key()];
@@ -185,7 +295,7 @@
  }
  let frame;
  function refresh(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;sync();});}
- window.HblMini={lesson,park,open,save,sync,refresh,observeChat,preference,choose(value){
+ window.HblMini={remember,lesson,park,open,save,sync,refresh,observeChat,preference,choose(value){
   hblWorkspace.change({mini:{...prepDone.__workspace?.mini,[profile()]:value}});sync();
  }};
  for(const event of ['hbl-route-changed','hbl-cloud-status','hbl-work-calendar-changed','hbl-work-mode-changed','pageshow','resize'])window.addEventListener(event,refresh);

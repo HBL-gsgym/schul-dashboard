@@ -279,6 +279,7 @@ function openChat(open){
  syncChatViewport();
  el("hblChatToggle")?.setAttribute("aria-expanded",String(S.open));
  if(open){
+  window.HblMini?.remember('chat');
   paintThreads();paintRoom();void loadConversation();void reloadInbox();void refreshAccess(true);
   if(!window.matchMedia("(max-width:760px)").matches)el("hblChatInput")?.focus();
  }else{

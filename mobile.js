@@ -79,6 +79,7 @@
           if(!tile)return;
           if(window.HblMini?.open(id,false))return;
           if(tile.classList.contains('tile-collapsed') && typeof hblSetTileFold==='function')hblSetTileFold(tile,false,true);
+          window.HblMini?.remember(id);
           jumpTo(tile);
         });
         shortcut.dataset.tileLink=id;nav.appendChild(shortcut);
