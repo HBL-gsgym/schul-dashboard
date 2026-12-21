@@ -463,17 +463,60 @@ function reportEditor(period,id){
  dialog.onclose=()=>{dialog.remove();document.querySelector('[data-report="'+period+'"][data-person-id="'+CSS.escape(id)+'"]')?.focus({preventScroll:true});};
  document.body.append(dialog);dialog.showModal();select.focus();
 }
+function profileHistory(entries){
+ const recent=entries.slice(-6);
+ if(!recent.length)return '';
+ return '<ol class="profile-history">'+recent.map(({date,label,value,level})=>{
+  const description=partDateFormat(date)+' · '+label+' · '+value;
+  return '<li title="'+esc(description)+'" aria-label="'+esc(description)+'"><b>'+esc(value)+'</b>'+
+   '<span aria-hidden="true" style="--level:'+Math.max(0,Math.min(100,level))+'%"></span><small>'+esc(partDateFormat(date).slice(0,6))+'</small></li>';
+ }).join('')+'</ol>';
+}
 function studentProfile(id){
- const data=page.read().data,person=data?.students?.find(s=>s.id===id);
+ const {data,meta}=page.read(),person=data?.students?.find(s=>s.id===id);
  if(!person)return;
- const book=ma.linkedBook(data,grades.forCourse(data),page.year());
- const areas=book.areas.filter(a=>a.active).map(area=>{
-  const scored=(area.columns||[]).filter(c=>c.scores&&Object.hasOwn(c.scores,id)).map(c=>esc(c.title||'Nachweis')+': '+esc(c.scores[id]));
-  return '<li><strong>'+esc(area.name)+'</strong>: '+(scored.join(' · ')||'Keine bestätigten Noten')+'</li>';
+ const linked=ma.linkedBook(data,grades.forCourse(data),page.year());
+ // Alte leere Spalten können ohne scores gespeichert sein. Nur die Lesekopie ergänzen.
+ const book={...linked,areas:linked.areas.map(area=>({...area,columns:(area.columns||[]).map(c=>({...c,scores:c.scores||{}}))}))};
+ const points=book.scale==='points';
+ let incomplete=false;
+ const periods=grades.periods(book).map(period=>{
+  const {total}=grades.results(book,id,period);
+  if(total===null)incomplete=true;
+  const manual=book.reportMarks?.[period]?.[id];
+  return '<div><small>'+periodLabel[period]+'</small><strong>'+(total===null?'–':format(total))+'</strong>'+
+   (manual!=null?'<small>Zeugnis: '+esc(manual)+'</small>':'')+'</div>';
  }).join('');
+ const dated=[];
+ const areas=book.areas.filter(a=>a.active).map(area=>{
+  const rows=area.columns.map((c,i)=>{
+   if(!Object.hasOwn(c.scores,id))return '';
+   const value=c.scores[id],label=c.title||'Nachweis '+(i+1);
+   if(!c.linked&&c.date)dated.push({date:c.date,label,value,level:points?value/15*100:(6-value)*20});
+   const info=[c.date&&partDateFormat(c.date),periodLabel[c.term],c.linked&&'Bestätigte Mitarbeit'].filter(Boolean).join(' · ');
+   return '<li><span>'+esc(label)+': <b>'+esc(value)+'</b></span><small>'+esc(info)+'</small></li>';
+  }).join('');
+  return '<section><h4>'+esc(area.name)+' · '+esc(area.weight)+' %</h4>'+(rows?'<ul>'+rows+'</ul>':'<small>Keine bestätigten Noten</small>')+'</section>';
+ }).join('');
+ const dates=[...(data.dates||[])].sort((a,b)=>a.date.localeCompare(b.date)||(a.block||0)-(b.block||0));
+ const analysis=partAnalysis({...data,dates},id);
+ const marks=dates.flatMap(d=>{
+  const value=data.marks?.[id]?.[d.id]?.rating;
+  return Object.hasOwn(PART_VALUES,value)?[{date:d.date,label:d.block?'Block '+d.block:'Mitarbeit',value,level:(5-PART_VALUES[value])*25}]:[];
+ });
+ const trend={'↗':'steigend','↘':'fallend','→':'stabil'}[analysis.trend];
+ const seat=data.seating?.desks?.findIndex(d=>d.seats.includes(id))??-1;
+ const info=['Nr. '+rosters.numberOf(person,data.students.indexOf(person)),meta?.subject,meta?.group,seat>=0&&'Tisch '+(seat+1)].filter(Boolean);
  document.querySelector('dialog.course-profile')?.close();
  const dialog=document.createElement('dialog');dialog.className='grade-dialog course-profile';
- dialog.innerHTML='<h2>'+esc(person.name)+'</h2><p>Nr. '+esc(rosters.numberOf(person,data.students.indexOf(person)))+' · '+esc(page.read().meta?.subject||'')+'</p><ul>'+areas+'</ul><div class="grade-actions"><a class="part-button primary" href="?noten='+encodeURIComponent(page.id)+'&student='+encodeURIComponent(id)+'">Zum Notenbuch</a><a class="part-button" href="?mitarbeit='+encodeURIComponent(page.id)+'&student='+encodeURIComponent(id)+'">Zur Mitarbeit</a><button type="button" class="part-button" data-close>Schließen</button></div>';
+ dialog.innerHTML='<div class="profile-head"><div><h2>'+esc(person.name)+'</h2><small>'+esc(info.join(' · '))+'</small></div><button type="button" class="part-button" data-close aria-label="Schließen">×</button></div>'+
+  '<div class="profile-body"><h3>Berechneter Durchschnitt · '+(points?'Punkte':'Noten')+'</h3><div class="profile-totals">'+periods+'</div>'+
+  (incomplete?'<small>– bedeutet, dass die Berechnung noch unvollständig ist.</small>':'')+
+  '<h3>Mitarbeit</h3>'+(analysis.count?'<p>'+analysis.count+(analysis.count===1?' Bewertung':' Bewertungen')+' · Ø '+format(analysis.avg)+' (1–5)</p>'+
+   profileHistory(marks)+(trend?'<small>'+analysis.trend+' '+trend+' · letzte zwei Bewertungen im Vergleich zu den zwei davor</small>':''):'<p>Noch keine Bewertungen</p>')+
+  (dated.length>=2?'<h3>Letzte datierte Nachweise</h3>'+profileHistory(dated.sort((a,b)=>a.date.localeCompare(b.date))):'')+
+  '<h3>Einzelnoten</h3>'+areas+'</div>'+
+  '<div class="grade-actions"><a class="part-button primary" href="?noten='+encodeURIComponent(page.id)+'&student='+encodeURIComponent(id)+'">Zum Notenbuch</a><a class="part-button" href="?mitarbeit='+encodeURIComponent(page.id)+'&student='+encodeURIComponent(id)+'">Zur Mitarbeit</a></div>';
  dialog.querySelector('[data-close]').onclick=()=>dialog.close();
  dialog.setAttribute('aria-labelledby','studentProfileTitle');
  dialog.querySelector('h2').id='studentProfileTitle';

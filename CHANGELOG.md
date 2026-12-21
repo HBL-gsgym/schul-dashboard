@@ -1,3 +1,7 @@
+## v10.19.4 – 21.12.2026 · Codex
+
+- Schülerprofil mit berechneten Durchschnitten, Zeugnisnoten, Einzelnoten, Sitzplatz sowie Verlauf der Mitarbeit und datierter Nachweise.
+
 ## v10.19.3 – 21.12.2026 · Codex
 
 - Noten für einen Leistungsnachweis als Klassenliste eintragen. Im Handy-Hochformat startet der Einzelnachweis, sonst die Tabelle. Die Auswahl wird auf dem Gerät je Konto und Ansichtsformat gespeichert.
