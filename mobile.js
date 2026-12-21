@@ -36,13 +36,13 @@
     if(groups.has(mode)){
       nav.append(...groups.get(mode));
       if(mode==='dashboard')syncDashboard();
-      if(mode==='calendar')nav.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';
-      if(mode==='course')nav.style.gridTemplateColumns='repeat(5,minmax(0,1fr))';
+      if(mode==='calendar')nav.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
+      if(mode==='course')nav.style.gridTemplateColumns='repeat(6,minmax(0,1fr))';
       return;
     }
     if(secondaryPage){
       nav.append(createButton('home','Dashboard',()=>window.hblNavigate('./')),createButton('kalender','Kalender',()=>window.hblNavigate('?kalender')),createButton('settings','Mein HBL',()=>window.openMeinHbl()));
-      nav.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';
+      nav.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';
     }else if(onCourse){
       const link=document.createElement('a');link.href='./';
       const icon=document.createElement('span');icon.className='hbl-mobile-icon';icon.append(window.hblNavIcon('home'));
@@ -68,7 +68,7 @@
           if(id)window.hblNavigate?.('?'+view+'='+encodeURIComponent(id));
         }));
       }
-      nav.style.gridTemplateColumns='repeat(5,minmax(0,1fr))';
+      nav.style.gridTemplateColumns='repeat(6,minmax(0,1fr))';
     }else if(onDashboard){
       // Frühere Kachel-Schnellzugriffe bleiben erhalten. Konto und Chat sind
       // unabhängig von ausgeblendeten Kacheln immer über die Leiste erreichbar.
@@ -132,6 +132,7 @@
       window.addEventListener('hbl-profile-changed',syncAccount);
       window.addEventListener('hbl-chat-access-changed',syncChat);
     }else{return;}
+    nav.insertBefore(createButton('search','Suche',()=>window.HblSearch.open()),onDashboard||secondaryPage?nav.lastElementChild:null);
     if(!previous)document.body.appendChild(nav);
   }
   window.addEventListener('hbl-route-changed',init);

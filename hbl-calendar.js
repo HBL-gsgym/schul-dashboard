@@ -318,6 +318,18 @@
   host.append(legend);
  }
  window.HblCalendar={
+  showCompleted(t){
+   openDetails({title:t.title,source:'task',sourceId:t.id,done:true,start:t.due||'Ohne Datum',end:t.due||'Ohne Datum',allDay:true});
+  },
+  searchDates(previous){
+   if(!owner||owner!==window.hblCloudUser?.()?.id)return null;
+   const today=M.berlinToday(),first=M.add(today,-90),last=M.add(today,180);
+   if(previous?.current(today,events))return previous;
+   const snapshot=events;
+   return {available,current:(day,data)=>day===today&&data===snapshot,entries:M.occurrences(events,first,last,rules).map(e=>({id:e.seriesId+'|'+e.original,title:e.title,place:e.place,
+    start:e.start,end:e.end,time:e.allDay?'Ganztägig':e.startTime,
+    open:()=>openDetails(e)}))};
+  },
   quickAdd(){
    if(!available||loading||owner!==window.hblCloudUser?.()?.id){
     alert('Bitte die Kalendersynchronisierung abwarten oder den Kalender öffnen.');return;

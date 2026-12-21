@@ -30,9 +30,12 @@ function mount(){
   const target=box.querySelector('#hblQ'+id+(id==='Chat'?' span:first-child':''));
   target.append(window.hblNavIcon(key));
  }
+ const search=document.createElement('button');search.type='button';search.title='Suche';
+ search.setAttribute('aria-label','Suche');search.append(window.hblNavIcon('search'));
+ search.onclick=()=>window.HblSearch.open();box.querySelector('.hbl-q-links').append(search);
  document.body.append(box);handle=get("hblQGrip");
  get("hblQCalendar").onclick=()=>window.hblNavigate("?kalender");
- get("hblQChat").onclick=openChat;get("hblQSettings").onclick=()=>window.openMeinHbl?.();
+ get("hblQChat").setAttribute("aria-label","Chat");get("hblQChat").onclick=openChat;get("hblQSettings").onclick=()=>window.openMeinHbl?.();
  handle.addEventListener("dblclick",()=>{location=null;place();save()});
  handle.addEventListener("keydown",e=>{
   if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home"].includes(e.key))return;

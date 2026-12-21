@@ -127,6 +127,9 @@ async function refreshSession(){
  }else await loadEvents();
 }
 const linkExtras=()=>Array.isArray(prepDone?.__linksV1)?prepDone.__linksV1.filter(x=>x&&categories.some(c=>c.id===x.category)&&/^https?:\/\//i.test(x.url||"")):[];
+window.hblSearchLinks=()=>categories.flatMap(c=>
+ (c.id==='music'?window.hblSearchMusic().map(x=>({title:x.name,url:x.url})):categoryLinks(c.id))
+ .map(x=>({title:x.title,url:x.url,category:c.label})));
 function categoryLinks(id){
  return [
   ...(defaults[id]||[]).map((x,i)=>({id:"default-"+id+"-"+i,title:x[0],url:x[1],icon:x[2],custom:false})).filter(x=>!prepDone.__hiddenDefaultLinksV1?.includes(x.url)),

@@ -572,7 +572,16 @@ canvas.onwheel=e=>{
 window.addEventListener('hbl-sync-state',()=>{
  showStatus();
 });
-window.HblNotes={sync,editing:()=>note?.id};
+window.HblNotes={sync,
+ searchTitles(){
+  if(!owner||owner!==account()||!store.ready)return null;
+  return notes().map(n=>({id:n.id,title:n.title,protocol:!!n.minutes,local:!!n.pages}));
+ },
+ openById(id){
+  const n=owner&&owner===account()&&store.ready&&notes().find(item=>item.id===id);
+  if(n)withContent(n,open);
+ },
+ editing:()=>note?.id};
 window.addEventListener('hbl-cloud-status',sync);
 sync();
 })();

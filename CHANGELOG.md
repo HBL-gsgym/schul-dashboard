@@ -1,3 +1,8 @@
+## v11.0.0 – 21.12.2026 · Codex
+
+- Die Lupe oder Strg+K bzw. ⌘K öffnet die persönliche HBL-Suche. Kurse, Schülerprofile, Aufgaben, Kalendertermine, Notizen und Links lassen sich direkt öffnen.
+- Die Suche arbeitet lokal ohne Suchverlauf. Sie berücksichtigt verfügbare Dokumenttitel und persönliche Termine von 90 Tagen zurück bis 180 Tage voraus. Offline können Treffer fehlen. Die Websuche bleibt separat.
+
 ## v10.19.6 – 21.12.2026 · Codex
 
 - Jede Kurskarte bietet direkte Zugänge zu Sitzplan, Mitarbeit und Noten. Ein Tipp auf den Kartentitel öffnet weiterhin die Übersicht.

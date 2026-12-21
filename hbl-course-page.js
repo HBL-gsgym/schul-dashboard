@@ -645,5 +645,5 @@ function editor(kind,area,column){
  dialog.onclose=()=>dialog.remove();
  document.body.appendChild(dialog);dialog.showModal();fields.title.focus();
 }
-window.HblCoursePage={mount,refresh,navigate,syncNavigation,courseTabs,courseSwitcher,renderCourseSwitcher};
+window.HblCoursePage={studentProfile,mount,refresh,navigate,syncNavigation,courseTabs,courseSwitcher,renderCourseSwitcher};
 })();

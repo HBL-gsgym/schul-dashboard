@@ -20,6 +20,7 @@ function items(){
  return input.slice(0,MAX).filter(x=>x&&typeof x.name==="string"&&validUrl(x.url))
   .map(x=>({name:x.name.trim().slice(0,50),url:validUrl(x.url)})).filter(x=>x.name);
 }
+window.hblSearchMusic=items;
 function render(){
  const list=byId("hblMusicLinks");if(!list)return;
  list.replaceChildren();
