@@ -1,3 +1,7 @@
+## v10.19.2 – 21.12.2026 · Codex
+
+- Mitarbeit per Tagesliste mit direkter Bewertung, Kommentar und Terminwechsel. Im Handy-Hochformat startet die Liste, quer die Tabelle. Die Auswahl wird je Konto und Ansicht auf dem Gerät gespeichert.
+
 ## v10.19.1 – 21.12.2026 · Codex
 
 - Sitzplan mit automatischer Breitenanpassung, Zwei-Finger-Zoom und Vollbild. Leere Räume zeigen direkt die Einrichtung.

@@ -109,7 +109,7 @@ function status(message){
 }
 function mount(options){
  if(page)Object.assign(page,options);else page=options;
- if(window.hblActivateView?.('course')){navigate(page.id,page.mode);return;}
+ if(window.hblActivateView?.('course')){navigate(page.id,page.mode);seatViews.get(page.mode+':'+page.id)?.syncRating();return;}
  window.hblSetView('course','<main class="course-workspace hbl-course-layout"><button type="button" class="guide-trigger" data-help="mitarbeit" aria-label="Hilfe öffnen">?</button><nav class="part-nav"><a class="part-back" href="./">← Schul-Dashboard</a></nav>'+
   courseSwitcher(page.id,page.mode==='noten'?'noten':'kurs')+
   courseTabs(page.id,page.mode==='noten'?'noten':'kurs')+

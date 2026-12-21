@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="hbl-version" content="10.19.1">
-<title>Schul-Dashboard HBL · v10.19.1</title>
+<meta name="hbl-version" content="10.19.2">
+<title>Schul-Dashboard HBL · v10.19.2</title>
 <style>
 #hblStartup{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:24px;background:var(--start-bg,#f4f6f8);color:var(--start-ink,#18202a);text-align:center;font-family:system-ui,sans-serif}
 html[data-startup-world=organic]{--start-bg:#f5ecdf;--start-ink:#183c2b}
@@ -1190,10 +1190,10 @@ body.dark .hbl-slot-item.shared{background:#253247;color:#ecf2fa}
 <script src="./hbl-participation-grades.js?v=7.4.0"></script>
 <script src="./hbl-class-rosters.js?v=10.0.5"></script>
 <script src="./hbl-seating.js?v=5.9.21"></script>
-<script src="./hbl-seat-rating.js?v=7.6.0"></script>
-<script src="./hbl-seat-view.js?v=10.19.1"></script>
-<script src="./hbl-course-page.js?v=10.19.0"></script>
-<link rel="stylesheet" href="./hbl-course-page.css?v=10.19.1">
+<script src="./hbl-seat-rating.js?v=10.19.2"></script>
+<script src="./hbl-seat-view.js?v=10.19.2"></script>
+<script src="./hbl-course-page.js?v=10.19.2"></script>
+<link rel="stylesheet" href="./hbl-course-page.css?v=10.19.2">
 <link rel="stylesheet" href="./hbl-quickbar.css?v=9.0.0">
 <script defer src="./mein-hbl.js?v=10.17.0"></script><script defer src="./hbl-music.js?v=10.0.4"></script>
 <link rel="stylesheet" href="./hbl-mini.css?v=10.18.1">
@@ -2957,6 +2957,17 @@ function renderParticipationPage(courseId){
   ${HblCoursePage.courseSwitcher(courseId,'mitarbeit')}
   ${HblCoursePage.courseTabs(courseId,'mitarbeit')}
    <section class="part-pane">
+   <div class="ma-views" aria-label="Mitarbeitsansicht" role="group">
+    <button type="button" data-ma-view="day">Tagesliste</button>
+    <a href="?kurs=${encodeURIComponent(courseId)}">Sitzplan</a>
+    <button type="button" data-ma-view="table">Tabelle</button>
+   </div>
+   <div class="ma-day-picker" hidden>
+    <button type="button" aria-label="Voriger Termin" data-step="-1">‹</button>
+    <select aria-label="Unterrichtstermin"></select>
+    <button type="button" aria-label="Nächster Termin" data-step="1">›</button>
+    <button type="button" data-new-term aria-label="Termin ergänzen" aria-expanded="false">+</button>
+   </div>
    <div class="part-pane-top"><h1 class="course-content-title" id="hblCurrentCourseTitle">${header}</h1>
     <div class="part-actions"><label class="part-date-group">Termin ergänzen<input type="date" id="participationNewDate"></label>
      <button type="button" class="part-button primary" onclick="addParticipationDate()">+ Termin</button></div></div>
@@ -2965,6 +2976,7 @@ function renderParticipationPage(courseId){
    <details class="course-semester"${matchMedia('(max-width:710px), (orientation:landscape) and (max-height:650px) and (max-width:1100px)').matches?'':' open'}><summary>Halbjahresnoten & Einstellungen</summary>
    <div class="ma-panel" id="participationGradePanel" aria-label="Halbjahres-Einstellungen der Mitarbeit"></div></details>
    <div class="part-status" id="participationStatus">Testversion · Daten werden geladen …</div>
+   <div class="ma-day" hidden></div>
    <div class="part-table-scroll" id="participationTableHost"><div class="part-empty">Mitarbeitsdaten werden geladen …</div></div>
    <div class="part-footer"><span>Durchschnitt: ++ = 1, + = 2, 0 = 3, − = 4, −− = 5; leere Zellen zählen nicht. Alte Endnoten bleiben im Speicher erhalten. Neue Halbjahresnoten bestätigst du rechts in dieser Tabelle; die Zahl gilt für den oben gewählten Bewertungsabschnitt.</span><span>↗ verbessert · → gleichbleibend · ↘ verschlechtert (Vergleich letzte 2 mit vorherigen 2 Bewertungen)</span></div>
   </section>
@@ -3102,7 +3114,11 @@ function addParticipationDate(){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(value)){setParticipationStatus("Bitte ein gültiges Datum auswählen.",true);return;}
  const c=partCourseData(true);
  if(c.dates.some(d=>d.date===value)){setParticipationStatus("Dieses Datum ist bereits angelegt.",true);return;}
- c.dates.push({id:partId(),date:value});c.dates.sort((a,b)=>a.date.localeCompare(b.date));
+ const added={id:partId(),date:value};
+ c.dates.push(added);
+ const picker=document.querySelector('.ma-day-picker');
+ if(picker&&!picker.hidden){HblRatingDates.remember(currentParticipationCourse,HblRatingDates.selection(c,currentParticipationCourse).context,added.id);picker.removeAttribute('data-adding');}
+ c.dates.sort((a,b)=>a.date.localeCompare(b.date));
  participationMonthView=value.slice(0,7);renderParticipationTable();partPersist();
 }
 function editParticipationDate(dateId,newDate){
@@ -3290,14 +3306,93 @@ function onMAClick(event){
  }catch(error){setParticipationStatus(error.message,true);}
 }
 
+// Ansicht pro Gerät und Ausrichtung. Bewertungen bleiben in c.marks.
+const maPortrait=matchMedia('(max-width:710px) and (orientation:portrait)');
+maPortrait.addEventListener('change',()=>{if(document.querySelector('.ma-views'))renderParticipationTable();});
+function renderDayView(host,c,students){
+ const pane=host.closest('.part-pane'),picker=pane.querySelector('.ma-day-picker'),list=pane.querySelector('.ma-day');
+ const user=window.hblCloudUser?.()?.id;
+ const key='hbl-ma-view:'+user+':'+(maPortrait.matches?'portrait':'wide');
+ let mode=maPortrait.matches?'day':'table';
+ try{if(user)mode=localStorage.getItem(key)||mode;}catch{}
+ if(picker.modeKey===key)mode=picker.mode;
+ const day=mode==='day';
+ pane.classList.toggle('ma-daily',day);
+ host.hidden=day;picker.hidden=list.hidden=!day;
+ for(const btn of pane.querySelectorAll('[data-ma-view]')){
+  btn.setAttribute('aria-pressed',String(btn.dataset.maView===mode));
+  btn.onclick=()=>{
+   picker.modeKey=key;picker.mode=btn.dataset.maView;
+   try{if(user)localStorage.setItem(key,picker.mode);}catch{}
+   renderParticipationTable();
+  };
+ }
+ if(!day)return false;
+ const state=HblRatingDates.selection(c,currentParticipationCourse);
+ const {dates,today,context}=state;
+ const select=picker.querySelector('select');
+ const term=dates.find(d=>d.id===state.id);
+ const choose=id=>{HblRatingDates.remember(currentParticipationCourse,context,id);picker.removeAttribute('data-adding');renderParticipationTable();};
+ const options=JSON.stringify([today,dates.map(d=>[d.id,d.date,d.block])]);
+ if(select.dataset.options!==options){
+  HblRatingDates.populate(select,state);select.dataset.options=options;
+ }else select.value=state.id;
+ select.onchange=()=>choose(select.value);
+ const index=dates.indexOf(term);
+ for(const btn of picker.querySelectorAll('[data-step]')){
+  const step=Number(btn.dataset.step);
+  const target=term?dates[index+step]:step<0?dates.findLast(d=>d.date<today):dates.find(d=>d.date>=today);
+  btn.disabled=!target;btn.onclick=()=>choose(target.id);
+ }
+ const add=picker.querySelector('[data-new-term]');
+ const adding=picker.hasAttribute('data-adding');
+ if(!adding)document.getElementById('participationNewDate').value=today;
+ pane.classList.toggle('ma-adding',adding);add.setAttribute('aria-expanded',String(adding));
+ add.onclick=()=>{picker.toggleAttribute('data-adding');renderParticipationTable();};
+ const stamp=JSON.stringify([currentParticipationCourse,students,term?.id]);
+ if(list.dataset.stamp!==stamp){
+  list.dataset.stamp=stamp;
+  list.innerHTML=!students.length?'<p>Bitte zuerst in der Übersicht die Schülerliste ergänzen.</p>':
+   !term?'<p>Termin auswählen oder mit + ergänzen.</p>':
+   '<div class="ma-progress"></div>'+students.map(student=>
+    '<div class="ma-person" role="group" aria-label="'+partEsc(student.name)+'">'+
+    '<button type="button" class="ma-name" aria-label="Kommentar für '+partEsc(student.name)+'">'+partEsc(student.number)+' · '+partEsc(student.name)+'</button>'+
+    PART_OPTIONS.filter(Boolean).map(r=>'<button type="button" data-score="'+r+'">'+r.replaceAll('-','−')+'</button>').join('')+'</div>').join('');
+ }
+ if(!term||!students.length)return true;
+ let rated=0;
+ list.querySelectorAll('.ma-person').forEach((row,i)=>{
+  const student=students[i],mark=partMark(c,student.id,term.id);
+  if(mark.rating)rated++;
+  const name=row.querySelector('.ma-name');
+  name.classList.toggle('has-comment',!!mark.comment);
+  name.onclick=()=>openParticipationComment(student.id,term.id);
+  for(const btn of row.querySelectorAll('[data-score]')){
+   const value=btn.dataset.score;
+   btn.setAttribute('aria-pressed',String(mark.rating===value));
+   btn.onclick=()=>{
+    const live=partCourseData();
+    const latest=HblRatingDates.selection(live,currentParticipationCourse);
+    if(latest.context!==context||latest.id!==term.id||partMark(live,student.id,term.id).rating!==mark.rating){
+     renderParticipationTable();setParticipationStatus('Termin geändert. Bitte nochmals prüfen.',true);return;
+    }
+    setParticipationMark(student.id,term.id,mark.rating===value?'':value);
+   };
+  }
+ });
+ list.querySelector('.ma-progress').textContent=rated+' von '+students.length+' bewertet · Name für Kommentar · erneut tippen zum Leeren';
+ return true;
+}
 function renderParticipationTable(){
  const host=document.getElementById("participationTableHost");if(!host||!currentParticipationCourse)return;
  if(serverReady&&!Object.hasOwn(prepDone.__coursesV1?.courses||{},currentParticipationCourse)){
   document.getElementById('participationGradePanel')?.replaceChildren();
-  host.textContent='Dieser Kurs ist nicht verfügbar.';
+  host.parentElement.querySelector('.ma-day').replaceChildren();
+  host.hidden=false;host.textContent='Dieser Kurs ist nicht verfügbar.';
   return;
  }
  const c=partCourseData(),students=HblClassRosters.sorted(c.students.map((student,index)=>({...student,number:HblClassRosters.numberOf(student,index)})));
+ if(renderDayView(host,c,students))return;
  refreshParticipationMonthSelector(c); // Erst gültigen Monat ermitteln, dann Halbjahr zuordnen.
  renderParticipationGradePanel(c);
  if(!host.dataset.maHandlers){
@@ -3407,7 +3502,7 @@ function hblRenderRoute(route){
    rosterWarning:()=>hblRosterConflicts.has(coursePageId),
    linkClass:()=>hblLinkClassRoster(coursePageId),
    manageRoster:(action,names)=>hblManageCourseRoster(coursePageId,action,names),
-   participation:{blocks:BLOCKS,ratings:PART_OPTIONS.filter(Boolean),today:taskDateString,formatDate:partDateFormat,write:writeParticipationMark},
+   participation:{ratings:PART_OPTIONS.filter(Boolean),write:writeParticipationMark},
    year:()=>hblMAYear(coursePageId),
    rooms:()=>HblSeating.roomsForCourse(coursePageId,prepDone.__timetableV1?.slots,prepDone.__coursesV1?.courses,prepDone.__participation?.classes),
    read:()=>({meta:prepDone.__coursesV1?.courses?.[coursePageId],data:prepDone.__participation?.classes?.[coursePageId]}),

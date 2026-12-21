@@ -11,14 +11,16 @@ function suggestedDate(dates,today,block,remembered){
 }
 if(typeof module!=='undefined'&&module.exports){module.exports={suggestedDate};return;}
 
-root.hblSeatRating=function(page,host,report){
- let remembered=null,timer;
- const api=page.participation;
- const dateLabel=d=>api.formatDate(d.date)+(d.block>0?' · Block '+d.block:' · ohne Block');
- function selection(data){
-  const now=new Date(),today=api.today(now);
+ const dateLabel=d=>partDateFormat(d.date)+(d.block>0?' · Block '+d.block:' · ohne Block');
+ // Ein Termin je Konto, Kurs und aktuellem Unterrichtsblock, nur für diese Sitzung.
+ const selected=new Map();
+ const key=id=>JSON.stringify([root.hblCloudUser?.()?.id,id]);
+ function remember(course,context,id){selected.set(key(course),{context,id});}
+ function selection(data,course){
+  const remembered=selected.get(key(course));
+  const now=new Date(),today=taskDateString(now);
   const time=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-  const block=api.blocks.find(b=>b.start<=time&&time<b.end)?.n;
+  const block=BLOCKS.find(b=>b.start<=time&&time<b.end)?.n;
   const dates=(data.dates||[]).filter(d=>!d.archived);
   return {dates,today,context:today+'|'+(block||''),id:suggestedDate(dates,today,block,remembered)};
  }
@@ -33,11 +35,15 @@ root.hblSeatRating=function(page,host,report){
   }
   select.value=id;
  }
+root.HblRatingDates={selection,populate,remember};
+root.hblSeatRating=function(page,host,report){
+ let timer;
+ const api=page.participation;
  function sync(rebuild=false){
   clearTimeout(timer);
   const select=host.querySelector('[data-rating-term]'),data=page.read().data;
   if(!host.isConnected||!select||!data)return;
-  const state=selection(data);
+  const state=selection(data,page.id);
   if(rebuild||select.dataset.today!==state.today){
    populate(select,state);select.dataset.today=state.today;
   }else select.value=state.id;
@@ -48,7 +54,7 @@ root.hblSeatRating=function(page,host,report){
    button.setAttribute('aria-label','Mitarbeit für '+button.textContent+' erfassen'+(button.hasAttribute('data-fixed')?' · fester Platz':'')+(marked?' · bereits bewertet':''));
   }
   select.onchange=()=>{
-   remembered={context:selection(data).context,id:select.value};
+   remember(page.id,selection(data,page.id).context,select.value);
    sync();
   };
   timer=setTimeout(sync,60000-Date.now()%60000);
@@ -57,7 +63,7 @@ root.hblSeatRating=function(page,host,report){
   const {meta,data}=page.read(),id=button.dataset.rate;
   const person=data?.students?.find(s=>s.id===id);
   if(!meta||!person)return;
-  const state=selection(data),dates=state.dates;
+  const state=selection(data,page.id),dates=state.dates;
   const dialog=document.createElement('dialog');
   dialog.className='grade-dialog seat-rating';
   dialog.setAttribute('aria-labelledby','seatRatingTitle');
@@ -90,7 +96,7 @@ root.hblSeatRating=function(page,host,report){
    saving=true;select.disabled=true;close.disabled=true;reflect();status.textContent='Speichert …';
    try{
     await page.save();
-    remembered={context:state.context,id:d.id};
+    remember(page.id,state.context,d.id);
     sync();
     dialog.close();
     report(person.name+' · '+dateLabel(d)+' · '+(value?'Mitarbeit '+value+' gespeichert.':'Eintrag geleert.'));
@@ -105,7 +111,7 @@ root.hblSeatRating=function(page,host,report){
    key.onclick=()=>save(rating);group.append(key);
   }
   select.onchange=()=>{
-   remembered={context:state.context,id:select.value};
+   remember(page.id,state.context,select.value);
    reflect();sync();
   };
   clear.onclick=()=>save('');close.onclick=()=>dialog.close();

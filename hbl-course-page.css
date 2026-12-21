@@ -424,3 +424,35 @@ html body dialog.seat-full[open]{
 .seat-full .seat-viewer{height:100%;display:flex;flex-direction:column}
 .seat-full .seat-scroll{flex:1;min-height:0;max-height:none;overscroll-behavior:contain}
 body:has(.seat-full[open]){overflow:hidden}
+
+/* Mitarbeit – Tagesliste und Tabellenansicht nutzen dieselben Kursdaten. */
+.part-pane .ma-views,.part-pane .ma-day-picker{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
+ grid-column:1/-1;margin-bottom:6px
+}
+.part-pane .ma-day-picker{grid-template-columns:42px minmax(0,1fr) 42px 42px}
+.part-pane :is(.ma-views,.ma-day-picker,.ma-person) :is(a,button,select){
+ box-sizing:border-box;min-width:0;min-height:44px;background:var(--panel2);border:1px solid var(--line);
+ color:var(--text);border-radius:10px;font:650 14px/1.2 var(--ws-font,system-ui);
+ padding:4px;text-decoration:none;touch-action:manipulation
+}
+.ma-views a{display:grid;place-items:center}
+.part-pane .ma-day-picker button{font-size:21px}
+.part-pane .ma-day-picker button:disabled{opacity:.45}
+.part-pane .ma-views [aria-pressed=true]{box-shadow:inset 0 -3px var(--accent);border-color:var(--accent)}
+.part-pane .ma-person{display:grid;grid-template-columns:minmax(0,1fr) repeat(5,clamp(38px,11vw,56px));gap:3px;padding:4px 0;border-bottom:1px solid var(--line)}
+.part-pane .ma-person .ma-name{text-align:left;overflow-wrap:anywhere;background:transparent;border:0}
+.ma-name.has-comment::after{content:' ✎';color:var(--accent)}
+.part-pane .ma-person [data-score]{font-size:17px;font-weight:750}
+.part-pane .ma-person [aria-pressed=true]{background:#126348;color:white;border-color:transparent;box-shadow:inset 0 -3px #0003}
+.part-pane .ma-person [data-score="0"][aria-pressed=true]{background:#76520c}
+.part-pane .ma-person [data-score^="-"][aria-pressed=true]{background:#a62e42}
+.ma-progress{font-size:12px;color:var(--muted);padding:5px 0}
+.part-pane .ma-day[hidden],.part-pane .ma-day-picker[hidden],
+.part-pane.ma-daily>:is(.part-monthbar,.course-semester,.part-table-scroll,.part-footer,.part-swipe-tip),
+.part-pane.ma-daily:not(.ma-adding) .part-actions{display:none!important}
+.part-pane.ma-daily .part-pane-top{grid-column:1/-1}
+@media(max-width:359px){
+ .part-pane .ma-person{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .ma-person .ma-name{grid-column:1/-1}
+}
