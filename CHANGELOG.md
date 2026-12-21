@@ -1,3 +1,8 @@
+## v11.1.0 – 21.12.2026 · Codex
+
+- Über **+ Neu** in der Navigation erstellst du Aufgaben, Korrekturen und Termine direkt in der aktuellen Ansicht. Bei aktivierten Notizen gibt es die Schnellnotiz, im Expertenmodus auch das Protokoll.
+- Im Kalender ist das ausgewählte Datum voreingestellt. Im Kurs wird bei Korrekturen der passende Kurs vorausgewählt. Bereits geöffnete Aufgaben lassen sich über „Eingabe fortsetzen“ weiterbearbeiten.
+
 ## v11.0.0 – 21.12.2026 · Codex
 
 - Die Lupe oder Strg+K bzw. ⌘K öffnet die persönliche HBL-Suche. Kurse, Schülerprofile, Aufgaben, Kalendertermine, Notizen und Links lassen sich direkt öffnen.

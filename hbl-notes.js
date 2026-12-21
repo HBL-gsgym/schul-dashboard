@@ -312,7 +312,11 @@ function sync(){
  add.onclick=()=>toggle(formats.hidden);
  tile.querySelector('[data-book]').textContent=window.hblIsBasic()?'Alle Notizen →':'Alle Dokumente →';
  tile.querySelector('[data-book]').onclick=()=>{toggle(false);open(null);store.acknowledge();void store.refresh();};
- const form=document.querySelector('form[data-quick]');
+ bindQuick(document.querySelector('form[data-quick]'));
+ list();
+}
+function bindQuick(form){
+ const id=account();
  form.querySelector('button').disabled=!store.ready;
  if(form.dataset.owner!==String(id)){form.reset();form.dataset.owner=String(id);}
  form.onsubmit=e=>{
@@ -320,7 +324,6 @@ function sync(){
   const text=form.querySelector('input').value.trim();
   if(text&&owner&&serverReady&&store.ready){create('portrait',text);if(!failed)form.reset();}
  };
- list();
 }
 function setFull(full){
  book.classList.toggle('full',full);
@@ -572,7 +575,9 @@ canvas.onwheel=e=>{
 window.addEventListener('hbl-sync-state',()=>{
  showStatus();
 });
-window.HblNotes={sync,
+window.HblNotes={sync,bindQuick,
+ canCreate:()=>!!owner&&owner===account()&&serverReady&&store.ready&&hblFeatureEnabled('notes'),
+ newProtocol(){if(!hblIsBasic()&&window.HblNotes.canCreate())create('minutes');},
  searchTitles(){
   if(!owner||owner!==account()||!store.ready)return null;
   return notes().map(n=>({id:n.id,title:n.title,protocol:!!n.minutes,local:!!n.pages}));

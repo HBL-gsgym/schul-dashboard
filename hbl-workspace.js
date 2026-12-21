@@ -38,7 +38,7 @@
  const items=[
   ["home","Dashboard"],["unterricht","Heute"],["aufgaben","Aufgaben"],
   ["mitarbeit","Kurse"],["stundenplan","Stundenplan"],["kalender","Kalender"],
-  ["search","Suche"],["chat","Chat"],["account","Konto"],["settings","Einstellungen"],["fold","Menü"]
+  ["plus","Neu"],["search","Suche"],["chat","Chat"],["account","Konto"],["settings","Einstellungen"],["fold","Menü"]
  ];
  function active(key){
   for(const button of nav.children){
@@ -57,6 +57,7 @@
    if(key==="fold"){change({collapsed:root.dataset.compact!=="true"});return;}
    if(key==="kalender"){window.hblNavigate("?kalender");return;}
    if(key==="settings"){window.openMeinHbl();return;}
+   if(key==="plus")return window.HblActions.createMenu();
    if(key==="search")return window.HblSearch.open();
    if(key==="chat"){document.getElementById("hblQChat")?.click();return;}
    if(key==="account"){window.openMeinHbl?.();document.querySelector("dialog.mein-hbl [data-account]")?.click();return;}

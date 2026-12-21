@@ -139,6 +139,7 @@
    add('home','Dashboard',()=>{
     if(history.state?.miniFromHome)history.back();else hblNavigate('./');
    }).append('Dashboard');
+   add('plus','Neu erstellen',()=>window.HblActions.createMenu());
    add('search','Suche',()=>window.HblSearch.open());
    add('chat','Chat',()=>open('chat'));
    add('settings','Mein HBL',()=>openMeinHbl());

@@ -67,32 +67,72 @@
  }
  function action(d,label,fn){
   const button=document.createElement('button');button.type='button';button.textContent=label;
-  button.onclick=()=>{d.close();if(ready())fn?.();};d.append(button);
+  button.onclick=()=>{d.close();if(ready())fn?.();};d.append(button);return button;
  }
  // Borrow the existing form for the dialog and put the same node back on close.
- function formDialog(form,title,task=false){
+ function formDialog(form,title,task=false,prepare){
   if(!form||form.closest('dialog')||!ready())return;
   const d=modal(title),slot=document.createComment('HBL form');
-  form.before(slot);d.append(form);
+  form.before(slot);d.append(form);prepare?.();
   if(!task)action(d,'Abbrechen');
   const restore=()=>{
-   if(!slot.parentNode)return;
-   slot.replaceWith(form);
-   if(task&&!form.hidden)toggleTaskForm(false);
+   if(!d.contains(form))return;
+   if(task&&!form.hidden&&!form.querySelector('#taskText').value&&!form.querySelector('#taskDetails').value&&!editingTaskId)toggleTaskForm(false);
+   if(slot.parentNode)slot.replaceWith(form);else form.remove();
   };
-  d.addEventListener('close',restore,{once:true});
+  d.addEventListener('close',restore,{once:true,capture:true});
   d.addEventListener('submit',()=>queueMicrotask(()=>{
    if(task?form.hidden:!form.querySelector('input').value){restore();d.close();}
   }));
   d.addEventListener('click',()=>{if(task&&form.hidden){restore();d.close();}});
   d.showModal();
  }
+ // The dashboard may be cached or not yet mounted on a direct link.
+ function dashboardForm(selector){
+  return document.querySelector(selector)||hblViewCache.get('home')?.querySelector(selector);
+ }
+ function fromMarkup(markup){
+  const template=document.createElement('template');template.innerHTML=markup;
+  return template.content.firstElementChild;
+ }
  function task(type){
-  const form=by('taskForm');
-  if(form.hidden){
+  const form=dashboardForm('#taskForm')||fromMarkup(hblTaskMarkup);
+  const title=form.hidden?(type==='correction'?'Neue Korrektur':'Neue Aufgabe'):form.querySelector('#taskFormHeading').textContent;
+  formDialog(form,title,true,()=>{
+   if(!form.hidden)return;
    toggleTaskForm(true);by('taskType').value=type;updateTaskForm();
+   const c=prepDone.__coursesV1?.courses?.[coursePageId];
+   if(c&&!c.archived&&hblCurrentView==='course'){
+    const name=c.subject+' · '+c.group;
+    if([...by('taskCourse').options].some(o=>o.value===name))by('taskCourse').value=name;
+   }
+  });
+ }
+ function createMenu(){
+  if(!ready()||!window.hblCloudUser?.()?.id||document.querySelector('dialog[open]'))return;
+  const d=modal('Neu erstellen');
+  d.classList.add('create-menu');
+  function option(icon,label,fn,enabled=true){
+   const b=action(d,label,fn);b.prepend(hblNavIcon(icon));b.disabled=!enabled;
   }
-  formDialog(form,by('taskFormHeading').textContent,true);
+  const draft=dashboardForm('#taskForm');
+  if(draft&&!draft.hidden)option('aufgaben','Eingabe fortsetzen',()=>task());
+  else{
+   option('aufgaben','Aufgabe',()=>task('other'));
+   if(taskCourses().length)option('feedback','Korrektur',()=>task('correction'));
+  }
+  const calendar=HblCalendar.canCreate();
+  option('kalender',calendar?'Termin':'Termin · Synchronisierung abwarten',()=>HblCalendar.quickAdd(),calendar);
+  if(hblFeatureEnabled('notes')){
+   const notes=HblNotes.canCreate();
+   option('notebook',notes?'Schnellnotiz':'Notizen werden geladen …',()=>{
+    if(!HblNotes.canCreate())return;
+    const form=dashboardForm('form[data-quick]')||fromMarkup(hblQuickNoteMarkup);
+    HblNotes.bindQuick(form);formDialog(form,'Schnellnotiz');
+   },notes);
+   if(!hblIsBasic())option('subjects','Protokoll',()=>HblNotes.newProtocol(),notes);
+  }
+  action(d,'Abbrechen');d.showModal();
  }
  function edit(value){
   const grid=by('hblMiniGrid');if(!grid)return;
@@ -238,5 +278,5 @@
  }
  window.addEventListener('hbl-cloud-status',()=>{if(!ready())clearNotice();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearNotice();});
- window.HblActions={notify,orient,pulse,hapticsAvailable,bind,edit,phone,formDialog};
+ window.HblActions={createMenu,notify,orient,pulse,hapticsAvailable,bind,edit,phone,formDialog};
 })();

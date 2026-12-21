@@ -20,4 +20,4 @@
 }
 #hblMobileNav[data-nav-mode=dashboard]:has([data-nav-icon=search]){grid-template-columns:repeat(4,minmax(0,1fr))}
 #hblQChat>span:nth-child(2){display:none}
-.hbl-quickbar:has([data-nav-icon=search]){grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"grip sync chat calendar settings search"}
+.hbl-quickbar:has([data-nav-icon=search]){gap:1px;padding:2px;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-areas:"grip sync chat calendar settings plus search"}

@@ -9,6 +9,16 @@ dialog.hbl-actions::backdrop{background:#121c3066}
 dialog.hbl-actions h2{margin:0 0 12px;font-size:19px}
 dialog.hbl-actions>button{display:block;width:100%;margin-top:7px;text-align:left}
 dialog.hbl-actions>button:last-child{text-align:center;background:transparent}
+dialog.hbl-actions.create-menu>button:not(:last-child){display:flex;align-items:center;gap:12px;padding:12px 14px;font-weight:600}
+dialog.create-menu button svg{flex:none;color:var(--accent)}
+dialog.create-menu button:disabled{opacity:.65;cursor:default}
+#hblMiniNav [data-mini-action=plus],#workspaceNav [data-action=plus] svg{color:var(--accent)}
+#hblMiniNav [data-mini-action=plus] svg,#workspaceNav [data-action=plus] svg{stroke-width:2.6}
+@media(max-width:390px){
+ #hblAppRoot>#hblMiniNav{gap:3px;padding-inline:0}
+ #hblAppRoot>#hblMiniNav [data-mini-action=home]{font-size:12px;gap:3px;padding-inline:4px}
+ #hblWorkControls #hblMiniNav button,#hblWorkControls #hblMiniNav #hblSyncNotice{min-width:36px;width:36px;padding:5px}
+}
 dialog.hbl-actions .formheadline{display:none}
 dialog.hbl-actions :is(form,input,select){min-width:0;max-width:100%;box-sizing:border-box}
 dialog.hbl-actions [data-quick]{display:grid;gap:10px}

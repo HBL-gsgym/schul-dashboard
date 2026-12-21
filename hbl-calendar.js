@@ -330,11 +330,12 @@
     start:e.start,end:e.end,time:e.allDay?'Ganztägig':e.startTime,
     open:()=>openDetails(e)}))};
   },
+  canCreate:()=>available&&!loading&&owner===window.hblCloudUser?.()?.id,
   quickAdd(){
    if(!available||loading||owner!==window.hblCloudUser?.()?.id){
     alert('Bitte die Kalendersynchronisierung abwarten oder den Kalender öffnen.');return;
    }
-   openEntry(null,M.berlinToday());
+   openEntry(null,host?.isConnected?date:M.berlinToday());
   },
   preview(){
    if(!available||owner!==window.hblCloudUser?.()?.id)return '';

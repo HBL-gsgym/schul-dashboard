@@ -33,6 +33,9 @@ function mount(){
  const search=document.createElement('button');search.type='button';search.title='Suche';
  search.setAttribute('aria-label','Suche');search.append(window.hblNavIcon('search'));
  search.onclick=()=>window.HblSearch.open();box.querySelector('.hbl-q-links').append(search);
+ const plus=document.createElement('button');plus.type='button';plus.title='Neu erstellen';
+ plus.setAttribute('aria-label',plus.title);plus.append(window.hblNavIcon('plus'));
+ plus.onclick=()=>window.HblActions.createMenu();search.before(plus);
  document.body.append(box);handle=get("hblQGrip");
  get("hblQCalendar").onclick=()=>window.hblNavigate("?kalender");
  get("hblQChat").setAttribute("aria-label","Chat");get("hblQChat").onclick=openChat;get("hblQSettings").onclick=()=>window.openMeinHbl?.();
