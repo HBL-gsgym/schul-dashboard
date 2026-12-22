@@ -6,8 +6,13 @@ html[data-world] body button.guide-trigger{
  background:var(--panel2);color:var(--text);cursor:pointer
 }
 html[data-world] .tile-controls button.guide-trigger{width:26px;height:26px;font-size:14px}
-#hblMiniBack[hidden]+.guide-trigger,#hblGuideInvite[hidden]{display:none}
-#hblMiniBack:not([hidden])+.guide-trigger,.hbl-course-layout>.guide-trigger{float:right;margin:4px 4px 6px}
+#hblGuideInvite[hidden]{display:none}
+html[data-world] body #dashboardBoard button.mini-heading-help{
+ width:32px;height:32px;min-width:32px;min-height:32px;margin:0 0 0 6px;padding:0;
+ vertical-align:middle;border-radius:50%;font:700 15px/1 system-ui
+}
+#dashboardBoard .mini-selected h2:has(.mini-heading-help){min-width:0;overflow-wrap:anywhere}
+.hbl-course-layout>.guide-trigger{float:right;margin:4px 4px 6px}
 #hblGuideInvite{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 10px;margin-bottom:8px;
  background:var(--panel);color:var(--text);border-radius:var(--ws-radius);border:1px solid var(--line)}
 #hblGuideInvite span{font-weight:650;margin-inline-end:auto}

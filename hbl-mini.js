@@ -155,7 +155,6 @@
    const control=e.target.closest('button,a,input,select,textarea,summary');
    if(control)remember(control.closest('[data-tile]')?.dataset.tile);
   },true);
-  back.insertAdjacentHTML('afterend','<button type="button" class="guide-trigger" data-help="current" aria-label="Hilfe öffnen">?</button>');
   for(const [id,title,icon] of specs){
    const el=document.createElement('div');el.dataset.mini=id;
    const button=document.createElement('button'),grip=document.createElement('button');
@@ -263,6 +262,11 @@
   shortcut.hidden=home||!chat||chat.hidden;
   markChat(shortcut,count);
  }
+ // One contextual shortcut inside the active tile, never beside the board.
+ const detailHelp=document.createElement('button');
+ detailHelp.type='button';
+ detailHelp.className='guide-trigger mini-heading-help';
+ detailHelp.textContent='?';
  function sync(){
   loadRecent();
   const board=by('dashboardBoard');if(!board){navigation();return;}if(hblPointerDrag)return;
@@ -272,6 +276,13 @@
   const detail=target&&!target.hidden?target:null;
   if(!active||detail)HblActions.edit(false);
   grid.hidden=!active||!!detail;by('hblMiniBack').hidden=!detail;
+  const heading=detail?.querySelector('h2, .searchbar');
+  if(heading){
+   const source=detail.querySelector('.tile-controls [data-help]');
+   detailHelp.dataset.help=source?.dataset.help||'current';
+   detailHelp.setAttribute('aria-label',source?.getAttribute('aria-label')||'Hilfe öffnen');
+   if(detailHelp.parentNode!==heading)heading.append(detailHelp);
+  }else detailHelp.remove();
   board.classList.toggle('mini-away',active&&!detail);
   board.classList.toggle('mini-detail',!!detail);
   for(const tile of board.children)tile.classList.toggle('mini-selected',tile===detail);

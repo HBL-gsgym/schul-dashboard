@@ -1,3 +1,7 @@
+## v11.5.2 – 22.12.2026 · Codex
+
+- In geöffneten Mini-Kacheln steht die Hilfe direkt bei der Überschrift. Die gesamte Breite bleibt für den Inhalt verfügbar. In der Websuche sitzt die Hilfe beim Suchfeld.
+
 ## v11.5.1 – 22.12.2026 · Codex
 
 - Die Lupe funktioniert auch bei einem zurückgelegten Aufgabenentwurf. Vor dem Bearbeiten einer anderen Aufgabe erinnert HBL daran, den Entwurf über „+ Neu“ abzuschließen.
