@@ -138,12 +138,27 @@ function feedback(message,problem=false){
  el.hidden=false;el.textContent=message;el.classList.toggle('problem',problem);
  clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>{el.hidden=true;},problem?5200:2400);
 }
-async function confirmWrite(n,deleted=false){
+async function confirmWrite(n,deleted=false,offer,index,token){
  const user=owner,id=n.id;
  const ok=!failed&&await store.saveNow(id);
- if(!user||user!==account()||!book.open||(!deleted&&note!==n))return;
+ if(!user||user!==account())return;
+ if(ok&&deleted&&offer&&store.canRestore(n.id,token)){
+  offer(n.minutes?'Protokoll gelöscht':'Notiz gelöscht',async()=>{
+   if(!serverReady||owner!==user||!store.canRestore(n.id,token))return false;
+   notes().splice(index,0,n);
+   try{store.edit(n);}catch(error){notes().splice(notes().indexOf(n),1);throw error;}
+   list();
+   if(!await store.saveNow(n.id))throw Error('Dokument nicht bestätigt');
+   return true;
+  });
+ }
+ if(!book.open||(!deleted&&note!==n))return;
  const label=n.minutes?'Protokoll':'Notiz';
- if(ok)feedback(label+(deleted?' gelöscht':' gespeichert'));
+ if(ok){
+  feedback(label+(deleted?' gelöscht':' gespeichert'));
+  // The actionable message already shows the deletion confirmation.
+  if(deleted&&book.querySelector('#hblUndo'))$('[data-notice]').hidden=true;
+ }
  else feedback(failed?$('small').textContent:store.status?.state==='error'?store.status.message:
   'Noch keine Bestätigung. Bitte den Synchronisationsstand prüfen.',true);
 }
@@ -161,7 +176,7 @@ function askDelete(n){
  d.className='nb-delete';
  d.setAttribute('aria-labelledby','nbDeleteTitle');
  d.setAttribute('aria-describedby','nbDeleteName nbDeleteInfo');
- d.innerHTML='<h2 id="nbDeleteTitle"></h2><strong id="nbDeleteName"></strong><p id="nbDeleteInfo">Das Dokument wird auf allen deinen Geräten gelöscht. Das lässt sich nicht rückgängig machen.</p><div><button autofocus>Abbrechen</button><button data-remove>Löschen</button></div>';
+ d.innerHTML='<h2 id="nbDeleteTitle"></h2><strong id="nbDeleteName"></strong><p id="nbDeleteInfo">Das Dokument wird auf allen deinen Geräten gelöscht. Nach dem Löschen hast du 15 Sekunden Zeit, das Dokument wiederherzustellen.</p><div><button autofocus>Abbrechen</button><button data-remove>Löschen</button></div>';
  d.querySelector('h2').textContent=n.minutes?'Protokoll löschen?':'Notiz löschen?';
  d.querySelector('strong').textContent=n.title||'Ohne Titel';
  d.querySelector('button').onclick=()=>d.close();
@@ -170,9 +185,11 @@ function askDelete(n){
   d.close();
   const index=notes().indexOf(n);
   if(index<0||owner!==account()||!serverReady){feedback('Dokument geändert. Bitte erneut öffnen.',true);return;}
-  notes().splice(index,1);persist(n,true);
+  const offer=window.HblActions?.prepareUndo?.();
+  notes().splice(index,1);
+  const token=persist(n,true);
   if(failed)notes().splice(index,0,n);
-  list();void confirmWrite(n,true);
+  list();void confirmWrite(n,true,offer,index,token);
  };
  book.append(d);d.showModal();
 }
@@ -182,7 +199,7 @@ function save(){
 }
 function persist(n,deleted=false){
  failed=false;
- try{store.edit(n,deleted);}
+ try{return store.edit(n,deleted);}
  catch{failed=true;$('small').textContent='Speicherung fehlgeschlagen – bitte geöffnet lassen und Daten sichern.';}
 }
 function create(format,text=''){

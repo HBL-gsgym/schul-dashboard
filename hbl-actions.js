@@ -280,5 +280,55 @@
  }
  window.addEventListener('hbl-cloud-status',()=>{if(!ready())clearNotice();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearNotice();});
- window.HblActions={createMenu,notify,orient,pulse,hapticsAvailable,bind,edit,phone,formDialog};
+ // One short-lived action. Only a confirmed write can publish its inverse.
+ let serial=0,shown=0,activeUndo;
+ const undoUser=()=>ready()&&window.hblCloudUser?.()?.id;
+ function dismissUndo(){
+  if(!activeUndo)return;
+  clearTimeout(activeUndo.timer);
+  activeUndo.host?.removeEventListener('close',activeUndo.move);
+  activeUndo.bar.remove();activeUndo=null;
+ }
+ function prepareUndo(){
+  const user=undoUser(),order=++serial;
+  return (label,reverse)=>{
+   if(!user||user!==undoUser()||order<=shown)return;
+   shown=order;dismissUndo();clearNotice();
+   const bar=document.createElement('div'),message=document.createElement('span');
+   bar.id='hblUndo';bar.setAttribute('role','status');bar.setAttribute('aria-live','polite');
+   const button=document.createElement('button');button.type='button';button.textContent='Rückgängig';
+   const close=document.createElement('button');close.type='button';close.textContent='×';
+   close.setAttribute('aria-label','Hinweis schließen');
+   const expires=Date.now()+15000;
+   const state={bar,user,expires};
+   activeUndo=state;
+   close.onclick=dismissUndo;
+   button.onclick=async()=>{
+    if(activeUndo!==state||button.disabled)return;
+    if(user!==undoUser()||Date.now()>=expires){dismissUndo();return;}
+    clearTimeout(state.timer);button.disabled=true;button.textContent='Speichert …';
+    let result;
+    try{result=await reverse()?'Rückgängig gemacht':'Eintrag inzwischen geändert. Bitte prüfen.';}
+    catch{result='Änderung nicht bestätigt. Bitte Synchronisation prüfen.';}
+    if(activeUndo!==state||user!==undoUser())return;
+    message.textContent=result;button.remove();
+    state.timer=setTimeout(dismissUndo,4500);
+   };
+   bar.append(message,button,close);
+   state.host=document.querySelector('#hblNotebook[open]');
+   state.move=()=>{if(activeUndo===state)document.body.append(bar);};
+   state.host?.addEventListener('close',state.move,{once:true});
+   (state.host||document.body).append(bar);
+   message.textContent=label;
+   state.timer=setTimeout(dismissUndo,15000);
+  };
+ }
+ function checkUndo(){
+  if(!undoUser())shown=serial;
+  if(activeUndo&&(activeUndo.user!==undoUser()||Date.now()>=activeUndo.expires))dismissUndo();
+ }
+ new MutationObserver(checkUndo).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
+ window.addEventListener('hbl-cloud-status',checkUndo);
+ document.addEventListener('visibilitychange',checkUndo);
+ window.HblActions={prepareUndo,createMenu,notify,orient,pulse,hapticsAvailable,bind,edit,phone,formDialog};
 })();

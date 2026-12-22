@@ -61,6 +61,7 @@ function edit(n,deleted=false){
  s.changes.set(n.id,change);
  persist(s,change);schedule(s);
  if(!s.localError)status(s);
+ return change.token;
 }
 async function upload(s){
  const batch=[...s.changes.values()].slice(0,20).map(c=>structuredClone(c));
@@ -277,6 +278,10 @@ async function resume(){
  if(!s.lastRead||Date.now()-s.lastRead>30000){s.lastRead=Date.now();await refresh(s);}
 }
 window.HblDocuments={stageLegacy,start,load,edit,flush,saveNow,backup,localBackup,refresh,acknowledge,
+ canRestore(id,token){
+  const s=current;
+  return !!token&&live(s)&&s.ready&&s.versions.get(id)===token&&!s.changes.has(id)&&!s.items.some(n=>n.id===id);
+ },
  get items(){return live(current)?current.items:[];},
  get ready(){return live(current)&&current.ready;},
  get pending(){return live(current)&&current.changes.size>0;},

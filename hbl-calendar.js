@@ -118,8 +118,20 @@
   };
   async function commit(replacement){
    submit.disabled=true;if(remove)remove.disabled=true;
+   const offer=!replacement&&window.HblActions?.prepareUndo?.();
+   const index=offer?events.findIndex(e=>e.id===entry?.seriesId):-1;
+   const removed=events[index];
    try{await save(M.update(events,entry?.seriesId,entry?.original,scope?.value||'series',replacement,crypto.randomUUID()),expected);dialog.close();
-    window.HblActions?.notify(replacement?'Termin gespeichert':'Termin gelöscht');
+    if(replacement)window.HblActions?.notify('Termin gespeichert');
+    else if(removed&&offer){
+     const after=revision;
+     offer('Termin gelöscht',async()=>{
+      if(revision!==after||!available||loading)return false;
+      const next=events.filter(e=>e.id!==removed.id);
+      next.splice(index,0,removed);
+      await save(next,after);return true;
+     });
+    }
    }
    catch(error){notice.textContent=error.message;}
    finally{submit.disabled=false;if(remove)remove.disabled=false;}

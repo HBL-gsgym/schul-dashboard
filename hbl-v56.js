@@ -206,13 +206,34 @@ async function removeLink(id){
  if(!serverReady){byId("hblLinksStatus").textContent="Speicherung noch nicht bereit.";return;}
  if(!item||!confirm('Link „'+item.title+'“ entfernen?'))return;
  const key=item.custom?"__linksV1":"__hiddenDefaultLinksV1";
+ const offer=window.HblActions?.prepareUndo?.(),user=window.hblCloudUser?.()?.id;
+ const index=item.custom?prepDone[key].findIndex(x=>x.id===id):-1;
+ const original=item.custom?prepDone[key][index]:null;
  const previous=prepDone[key];
  prepDone[key]=item.custom?previous.filter(x=>x.id!==id):[...(previous||[]),item.url];
  linkSaving=true;
- try{await savePrepFile();renderLinks();byId("hblLinksEdit").focus();}
+ const changed=prepDone[key];
+ try{
+  await savePrepFile();
+  if(user!==window.hblCloudUser?.()?.id)return;
+  renderLinks();byId("hblLinksEdit")?.focus();
+  offer?.('Link entfernt',async()=>{
+   if(!serverReady||linkSaving||!Array.isArray(prepDone[key]))return false;
+   const current=prepDone[key];
+   if(original){
+    if(current.some(x=>x.id===id||x.url===original.url&&x.category===original.category))return false;
+    current.splice(index,0,original);
+   }else{
+    if(!current.includes(item.url))return false;
+    prepDone[key]=current.filter(url=>url!==item.url);
+   }
+   renderLinks();await savePrepFile();return true;
+  });
+ }
  catch(e){
+  if(user!==window.hblCloudUser?.()?.id||prepDone[key]!==changed)return;
   if(previous===undefined)delete prepDone[key];else prepDone[key]=previous;
-  byId("hblLinksStatus").textContent=e.message;
+  const status=byId("hblLinksStatus");if(status)status.textContent=e.message;
  }finally{linkSaving=false;}
 }
 window.hblAfterPrepLoad=function(){renderLinks();};

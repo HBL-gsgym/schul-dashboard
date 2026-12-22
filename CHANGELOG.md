@@ -1,3 +1,8 @@
+## v11.3.0 – 22.12.2026 · Codex
+
+- Nach dem Erledigen einer Aufgabe oder Korrektur sowie nach dem Löschen eines privaten Termins, einer Notiz, eines Protokolls oder eines Links in „Meine Links“ erscheint **Rückgängig** für 15 Sekunden. Musiklinks mit eigenem Editor sind ausgenommen.
+- Die letzte bestätigte Aktion lässt sich im selben Fenster und Konto zurücknehmen. Nach dem Neuladen ist der Hinweis weg. Bei einer zwischenzeitlichen Kalenderänderung bleibt der neuere Stand geschützt.
+
 ## v11.2.0 – 21.12.2026 · Codex
 
 - „Zuletzt verwendet“ zeigt über den Dashboard-Kacheln bis zu drei Funktionen oder Kurse. Bei Kursen öffnet sich der zuletzt verwendete Reiter. Über × lässt sich die Liste leeren.
