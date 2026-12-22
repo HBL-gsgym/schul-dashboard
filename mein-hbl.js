@@ -7,6 +7,8 @@ window.openMeinHbl=function(){
  dialog.innerHTML=`
   <header><h2 id="meinHblTitle">Einstellungen</h2><button type="button" data-close>Schließen</button></header>
   <section data-home>
+   <div class="settings-search"><input type="search" data-settings-search placeholder="Einstellungen suchen …" aria-label="Einstellungen suchen" autocomplete="off" spellcheck="false"><button type="button" data-clear-filter hidden aria-label="Suche leeren">×</button></div>
+   <small role="status" data-settings-result hidden></small>
    <div class="settings-group" role="group" aria-labelledby="workspaceGroup">
     <h3 id="workspaceGroup">Arbeitsplatz</h3>
     <label class="mode-choice"><span>Modus</span><select data-workspace-mode aria-describedby="hblModeInfo"><option value="basic">Basis</option><option value="expert">Experte</option></select></label>
@@ -196,6 +198,7 @@ window.openMeinHbl=function(){
   tracking.parentElement.hidden=basic;
   tracking.value=window.hblWorkTrackingMode();
   tilesButton.lastChild.textContent=basic?'Extras auswählen':'Dashboard anpassen';
+  if(dialog.open)filterSettings();
  }
  mode.onchange=async()=>{
   mode.disabled=true;tilesButton.disabled=true;modeStatus.hidden=false;modeStatus.textContent='Speichert …';
@@ -228,6 +231,7 @@ window.openMeinHbl=function(){
   const allowed=schoolAdmin||!!window.hblCanManageUsers?.();
   if(allowed&&!admin.isConnected)get('[data-services]').append(admin);
   else if(!allowed&&admin.isConnected)admin.remove();
+  if(dialog.open)filterSettings();
  }
  syncAdminAccess();
  window.HblSchool?.accountAccess().then(data=>{
@@ -254,6 +258,10 @@ window.openMeinHbl=function(){
  }
  get('[data-design]').onclick=()=>{
   showDesign(true);
+  if(query.value.trim()){
+   const match=designFields.find(([,terms,allowed])=>(!allowed||allowed())&&normalize(query.value).split(/\s+/).every(word=>normalize(terms).includes(word)));
+   if(match)get('[data-'+match[0]+']').focus();
+  }
  };
  get('[data-world-choice]').onchange=e=>window.hblWorkspace.change({theme:e.target.value});
  get('[data-mini-view]').onchange=e=>HblMini.choose(e.target.value==='mini');
@@ -264,5 +272,80 @@ window.openMeinHbl=function(){
  };
  get('[data-close]').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>{dialog.remove();if(!handedOff)opener?.focus();},{once:true});
+ // Filter the actual controls. An unavailable action never becomes a search result.
+ const home=get('[data-home]'),query=get('[data-settings-search]'),status=get('[data-settings-result]');
+ const clear=get('[data-clear-filter]');
+ const normalize=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u').replace(/[-/]/g,' ').trim();
+ const available=id=>byId(id)&&!byId(id).hidden;
+ const designFields=[
+  ['mode','Darstellung Hell Dunkel Dunkelmodus Nachtmodus Dark Mode Light'],
+  ['world-choice','Designwelt Farben Theme Organic Professional Glass Futuristic'],
+  ['mini-view','Dashboard Ansicht Mini Kacheln Minikacheln Klassisch'],
+  ['position','Desktop Navigation Menüleiste Position oben unten rechts links',()=>document.documentElement.dataset.platform==='desktop'],
+  ['haptics','Haptisches Feedback Vibration vibrieren Berührung',()=>window.HblActions?.hapticsAvailable()]
+ ];
+ const hints=new Map([
+  [get('[data-design]'),'Farben, Hell- oder Dunkelmodus und Ansicht'],
+  [arrange,'Reihenfolge der Mini-Kacheln ändern'],
+  [get('[data-account]'),'Profil und Zugang verwalten'],
+  [notifications,'Push-Mitteilungen und Ruhezeiten festlegen'],
+  [get('[data-help]'),'Anleitungen und Antworten finden'],
+  [get('[data-sync]'),'Speicherstand prüfen und Daten abgleichen'],
+  [chatEntry,'Nachrichten im Kollegium öffnen'],
+  [admin,'Benutzer und Zugänge verwalten']
+ ]);
+ function describe(button,hint){
+  let span=button.querySelector('.setting-name');
+  if(!span){
+   span=document.createElement('span');span.className='setting-name';
+   span.append(button.lastChild);button.append(span);
+  }
+  span.dataset.hint=hint;button.setAttribute('aria-description',hint);
+ }
+ for(const [button,hint] of hints)describe(button,hint);
+ function filterSettings(){
+  const basic=window.hblIsBasic();
+  describe(tilesButton,basic?'Zusätzliche Werkzeuge aktivieren':'Kacheln einblenden oder minimieren');
+  const words=normalize(query.value).split(/\s+/).filter(Boolean);
+  const matches=text=>words.every(word=>normalize(text).includes(word));
+  const options=designFields.filter(([, ,allowed])=>!allowed||allowed());
+  const keys=new Map([
+   [get('[data-design]'),options.map(o=>o[1]).join(' ')],
+   [tilesButton,basic?Object.values(HBL_BASIC_EXTRAS).join(' '):HBL_TILE_SPECS.map(s=>s.title).join(' ')+' Standardansicht zurücksetzen'],
+   [mode.parentElement,'Basis Experte Arbeitszeit einfach detailliert'],
+   [tracking.parentElement,'Timer Stoppuhr Arbeitszeit einfach detailliert'],
+   [get('[data-account]'),[available('hblProfileButton')?'Benutzername Passwort Kennwort ändern':'',available('hblCloudLogout')?'Abmelden Logout':'',school.dataset.available==='true'?'Schule Schulzugehörigkeit Fachgruppen Gremien':''].join(' ')],
+   [get('[data-sync]'),[available('hblLocalBackup')?'Backup Sicherung herunterladen':'',available('hblCloudRetry')?'Erneut speichern':'',available('hblCloudImport')?'Import Testdaten übertragen':'','Cloud Sync'].join(' ')],
+   [admin,schoolAdmin?'Schule Lehrkräfte Anträge Fachgruppen Gremien':'Einladen Einladung'],
+   [notifications,'Nachrichten Benachrichtigung Push']
+  ]);
+  let count=0;
+  for(const group of home.querySelectorAll('.settings-group')){
+   let found=0;
+   for(const el of group.querySelectorAll(':scope > button,:scope > label')){
+    const name=el.querySelector('.setting-name');
+    const text=[group.querySelector('h3').textContent,el.textContent,name?.dataset.hint,keys.get(el)].join(' ');
+    const hit=!el.hidden&&matches(text);
+    el.toggleAttribute('data-filtered',!hit);
+    if(hit)found++;
+   }
+   group.toggleAttribute('data-filtered',!found);count+=found;
+  }
+  get('#hblModeInfo').toggleAttribute('data-filtered',mode.parentElement.hasAttribute('data-filtered'));
+  get('footer').hidden=!!words.length;
+  clear.hidden=!query.value;status.hidden=!words.length;
+  status.textContent=count?count+' passende '+(count===1?'Einstellung':'Einstellungen'):'Keine Treffer. Versuche einen anderen Begriff.';
+ }
+ function resetSearch(){query.value='';filterSettings();query.focus();}
+ query.oninput=filterSettings;clear.onclick=resetSearch;
+ query.onkeydown=e=>{
+  if(e.key==='Escape'&&query.value){e.preventDefault();resetSearch();}
+  if(e.key==='Enter'&&query.value.trim()&&!e.isComposing){
+   e.preventDefault();
+   const target=home.querySelector('.settings-group > :is(button,label):not([hidden],[data-filtered])');
+   if(target?.matches('button'))target.click();else target?.querySelector('select')?.focus();
+  }
+ };
+ filterSettings();
  document.body.append(dialog);dialog.showModal();
 };

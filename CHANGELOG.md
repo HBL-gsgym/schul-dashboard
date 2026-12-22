@@ -1,3 +1,8 @@
+## v11.5.0 – 22.12.2026 · Codex
+
+- In „Mein HBL“ kannst du die Einstellungen nach Begriffen wie „Dunkelmodus“, „Passwort“ oder „Backup“ durchsuchen. Kurzbeschreibungen erklären die Bereiche. Enter öffnet den ersten Treffer oder setzt den Fokus auf die Auswahl.
+- Die Suche filtert lokal. Beim Zurückgehen bleibt der Suchbegriff im geöffneten Fenster erhalten. Über × oder Escape lässt er sich löschen.
+
 ## v11.4.0 – 22.12.2026 · Codex
 
 - Aufgaben und Korrekturen stehen gemeinsam nach Fälligkeit unter „Überfällig“, „Heute“, „Demnächst“ (nächste sieben Tage) und „Später“. Die beiden Zähler bleiben getrennt.

@@ -569,6 +569,15 @@ html[data-world] body dialog.mein-hbl > header{
  background:var(--ws-panel);border-bottom:1px solid var(--ws-line);
 }
 .mein-hbl #meinHblTitle{margin:0;font-size:1.18rem;overflow-wrap:anywhere}
+html[data-world] body .mein-hbl [data-home] [data-filtered],
+.mein-hbl .settings-search button[hidden]{display:none!important}
+.mein-hbl .settings-search{display:flex;gap:6px;min-width:0}
+.mein-hbl .settings-search input{min-width:0;flex:1;min-height:44px;font:inherit;font-size:16px;background:var(--ws-soft);color:var(--ws-ink);padding:8px 12px;border:1px solid var(--ws-line);border-radius:var(--ws-control-radius)}
+.mein-hbl .settings-search input::-webkit-search-cancel-button{display:none}
+.mein-hbl .settings-search button{min-width:44px;font-size:20px}
+.mein-hbl .setting-name{min-width:0}
+.mein-hbl .setting-name::after{content:attr(data-hint);display:block;font-size:.78rem;line-height:1.35;font-weight:400;color:var(--ws-muted);margin-top:2px}
+.mein-hbl .settings-group svg{flex:none}
 .mein-hbl [data-home] .settings-group{min-width:0;display:grid;grid-template-columns:minmax(0,1fr)}
 .mein-hbl .settings-group h3{margin:4px 0 6px;font:750 .76rem var(--ws-font);color:var(--ws-muted);letter-spacing:.055em;text-transform:uppercase}
 html[data-world] body .mein-hbl .settings-group > :is(button,label){
