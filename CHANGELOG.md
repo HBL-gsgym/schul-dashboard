@@ -1,3 +1,7 @@
+## v11.5.3 – 22.12.2026 · Codex
+
+- Uhrzeiten in HBL mit zwei scrollbaren Spalten oder direkt per Tastatur auswählen. Auch im Querformat bleiben die Aktionen im Dialog erreichbar.
+
 ## v11.5.2 – 22.12.2026 · Codex
 
 - In geöffneten Mini-Kacheln steht die Hilfe direkt bei der Überschrift. Die gesamte Breite bleibt für den Inhalt verfügbar. In der Websuche sitzt die Hilfe beim Suchfeld.

@@ -1,0 +1,24 @@
+input[type=time]::-webkit-calendar-picker-indicator{pointer-events:none}
+html body dialog#hblClock {
+ box-sizing:border-box;width:min(22rem,calc(100vw - 20px));min-width:0;
+ max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;
+ margin:auto;padding:14px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;
+}
+#hblClock::backdrop{background:#0b152266}
+#hblClock form{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#hblClock strong{font-size:1.1rem;overflow-wrap:anywhere}
+#hblClock .clock-columns,#hblClock .clock-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#hblClock label{display:grid;text-align:center;gap:4px;font-size:.9rem}
+#hblClock input,#hblClock button{box-sizing:border-box;width:100%;min-width:0;min-height:44px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:5px;font:inherit;overflow-wrap:anywhere}
+#hblClock input{text-align:center;font-size:1.4rem;font-weight:700}
+#hblClock button.primary{grid-column:1/-1;background:var(--ws-action);color:var(--ws-bg);font-weight:700}
+#hblClock .clock-wheel{--row:2.75rem;height:calc(3 * var(--row));overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;font-variant-numeric:tabular-nums}
+#hblClock .clock-wheel:before,#hblClock .clock-wheel:after{content:'';display:block;height:var(--row)}
+#hblClock .clock-wheel div{height:var(--row);line-height:var(--row);text-align:center;cursor:pointer;scroll-snap-align:center;user-select:none}
+#hblClock .selected{background:var(--panel2);border-radius:10px;font-weight:750;box-shadow:inset 0 0 0 2px var(--ws-action)}
+@media(max-height:460px) and (min-width:500px){
+ html body dialog#hblClock{width:min(32rem,calc(100vw - 20px))}
+ #hblClock form{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+ #hblClock strong{grid-column:1/-1}
+ #hblClock .clock-actions{grid-template-columns:minmax(0,1fr)}
+}
