@@ -379,6 +379,12 @@ html[data-world] #hblMobileNav #hblSyncNotice{grid-column:1/-1;display:flex;min-
  }
 }
 
+@media screen and (max-width:1280px){
+ html[data-platform=desktop]:is([data-dock=top],[data-dock=bottom]):not([data-compact=true]) #workspaceNav button:not(#hblSyncNotice){
+  flex-direction:column;gap:2px;min-height:44px;padding:2px 5px;font-size:12px
+ }
+ html[data-platform=desktop]:is([data-dock=top],[data-dock=bottom]) #workspaceNav #hblSyncNotice .sync-label{display:none}
+}
 /* Consistent optical size without changing the controls' hit areas. */
 #hblMobileNav #hblSyncNotice{flex-direction:row;gap:6px}
 svg[data-nav-icon]{display:block;flex:none;margin:auto;pointer-events:none;color:inherit}

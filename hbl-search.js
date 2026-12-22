@@ -119,6 +119,14 @@ function choose(row){
  if(!live||live.title!==row.title||live.detail!==row.detail){
   render();status.textContent='Eintrag verändert oder nicht mehr verfügbar. Bitte erneut auswählen.';return;
  }
+ if(row.group===2){
+  const form=document.getElementById('taskForm')||hblViewCache.get('home')?.querySelector('#taskForm');
+  const task=getTasks().find(t=>JSON.stringify([2,t.id])===row.key);
+  if(task&&!task.done&&form&&!form.hidden&&editingTaskId!==task.id){
+   status.textContent='Bitte zuerst über + Neu den Aufgabenentwurf fortsetzen und speichern oder abbrechen.';
+   return;
+  }
+ }
  if(row.group===5){live.open();close();return;}
  close(launch);
 }
@@ -162,7 +170,7 @@ function fitKeyboard(){
  dialog.style.setProperty('--search-inset',Math.max(0,innerHeight-viewport.height-viewport.offsetTop)+'px');
 }
 function open(){
- if(after||!account()||document.querySelector('dialog[open],#taskForm:not([hidden]),.hbl-plan-overlay:not([hidden])'))return;
+ if(after||!account()||document.querySelector('dialog[open],.hbl-plan-overlay:not([hidden])'))return;
  focus=document.activeElement;y=scrollY;owner=account();
  history.pushState({hblSearch:true},'',location.href);
  dialog.showModal();input.focus();fitKeyboard();render();

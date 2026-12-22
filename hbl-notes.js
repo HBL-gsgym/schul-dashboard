@@ -62,6 +62,7 @@ let owner,note,page=0,zoom=1,x=0,y=0,w,h,stroke,gesture,failed=false;
 const pointers=new Map(),history=[],redo=[];
 const items=()=>note.pages[page];
 const size=()=>note.minutes?[794,320]:note.format==='free'?null:note.format==='portrait'?[794,1123]:[1123,794];
+const visibleNote=n=>window.hblFeatureEnabled('notes')&&(!window.hblIsBasic()||(!n.minutes&&n.format==='portrait'));
 function list(){
  const recent=document.querySelector('.hbl-notes [data-recent]');
  recent?.replaceChildren();
@@ -71,7 +72,7 @@ function list(){
  const query=$('[type=search]').value.toLowerCase();
  const folders=new Set();
  const filter=window.hblIsBasic()?'':$('[data-filter]').value,select=$('[data-folders]');
- const sorted=[...notes()].filter(n=>!window.hblIsBasic()||(!n.minutes&&n.format==='portrait')).reverse().sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||b.time-a.time);
+ const sorted=notes().filter(visibleNote).reverse().sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)||b.time-a.time);
  for(const n of sorted)if(n.folder)folders.add(n.folder);
  const previous=select.value;
  select.replaceChildren(new Option('Alle Ordner',''));
@@ -597,11 +598,11 @@ window.HblNotes={sync,bindQuick,
  newProtocol(){if(!hblIsBasic()&&window.HblNotes.canCreate())create('minutes');},
  searchTitles(){
   if(!owner||owner!==account()||!store.ready)return null;
-  return notes().map(n=>({id:n.id,title:n.title,protocol:!!n.minutes,local:!!n.pages}));
+  return notes().filter(visibleNote).map(n=>({id:n.id,title:n.title,protocol:!!n.minutes,local:!!n.pages}));
  },
  openById(id){
   const n=owner&&owner===account()&&store.ready&&notes().find(item=>item.id===id);
-  if(n)withContent(n,open);
+  if(n&&visibleNote(n))withContent(n,value=>{if(visibleNote(value))open(value);});
  },
  editing:()=>note?.id};
 window.addEventListener('hbl-cloud-status',sync);

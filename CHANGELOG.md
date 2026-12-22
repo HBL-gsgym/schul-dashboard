@@ -1,3 +1,9 @@
+## v11.5.1 – 22.12.2026 · Codex
+
+- Die Lupe funktioniert auch bei einem zurückgelegten Aufgabenentwurf. Vor dem Bearbeiten einer anderen Aufgabe erinnert HBL daran, den Entwurf über „+ Neu“ abzuschließen.
+- Notizbuch und Suche verwenden denselben Modusfilter. Protokolle bleiben im Expertenmodus erhalten.
+- Auf schmaleren Desktops stehen die Beschriftungen der oberen und unteren Menüleiste unter den Symbolen.
+
 ## v11.5.0 – 22.12.2026 · Codex
 
 - In „Mein HBL“ kannst du die Einstellungen nach Begriffen wie „Dunkelmodus“, „Passwort“ oder „Backup“ durchsuchen. Kurzbeschreibungen erklären die Bereiche. Enter öffnet den ersten Treffer oder setzt den Fokus auf die Auswahl.
