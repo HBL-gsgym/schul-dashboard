@@ -22,10 +22,12 @@ async function local(s,store,operation){
  });
 }
 const live=s=>s&&s===current&&s.owner===window.hblCloudUser?.()?.id;
-function status(s,message='',error=false){
+function status(s,message='',error=false,code){
  if(!live(s))return;
- const state=error?'error':s.changes.size?'pending':'synced';
- s.status={state,message:message||(s.changes.size?'Notizbuch · Änderungen ausstehend':'Notizbuch synchronisiert')};
+ if(s.localError)code='S203';
+ else if(s.conflict)code='S201';
+ const state=error||code?'error':s.changes.size?'pending':'synced';
+ s.status={state,code:code||(error?'S204':undefined),message:message||(s.changes.size?'Notizbuch · Änderungen ausstehend':'Notizbuch synchronisiert')};
  window.dispatchEvent(new Event('hbl-sync-state'));
 }
 async function rpc(s,name,args){
@@ -108,7 +110,7 @@ function flush(s=current){
  if(!live(s)||!s.ready)return Promise.resolve();
  clearTimeout(s.timer);s.timer=null;
  if(s.writing)return s.writing;
- s.writing=upload(s).catch(()=>status(s,'Notizbuch nicht synchronisiert · erneut speichern',true)).finally(()=>{s.writing=null;});
+ s.writing=upload(s).catch(()=>status(s,'Notizbuch nicht synchronisiert · erneut speichern',true,'S202')).finally(()=>{s.writing=null;});
  return s.writing;
 }
 // Confirm the exact revision requested by the editor, including an in-flight batch.
@@ -169,7 +171,7 @@ async function refresh(s=current){
   s.lastRead=Date.now();
   s.listReady=true;
   if(!s.changes.size&&!s.conflict)status(s);
- }catch{s.listReady=false;status(s,'Dokumentliste offline · lokal verfügbare Fassungen',true);}
+ }catch{s.listReady=false;status(s,'Dokumentliste offline · lokal verfügbare Fassungen',true,'S202');}
  finally{s.reading=false;notify(s);}
 }
 // Stage old unsent notes before removing them from a pending dashboard backup.
@@ -277,7 +279,7 @@ async function resume(){
  if(s.changes.size)await flush(s);
  if(!s.lastRead||Date.now()-s.lastRead>30000){s.lastRead=Date.now();await refresh(s);}
 }
-window.HblDocuments={stageLegacy,start,load,edit,flush,saveNow,backup,localBackup,refresh,acknowledge,
+window.HblDocuments={resume,stageLegacy,start,load,edit,flush,saveNow,backup,localBackup,refresh,acknowledge,
  canRestore(id,token){
   const s=current;
   return !!token&&live(s)&&s.ready&&s.versions.get(id)===token&&!s.changes.has(id)&&!s.items.some(n=>n.id===id);

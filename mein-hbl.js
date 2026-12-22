@@ -160,11 +160,15 @@ window.openMeinHbl=function(){
  };
  function syncStatus(){
   const output=extra.querySelector('[data-sync-status]');
+  const info=extra.querySelector('[data-sync-info]');
+  if(info)window.HblSyncInfo?.details(info);
   if(output)output.textContent=(navigator.onLine?'':'Offline · ')+(byId('hblCloudState')?.textContent||byId('prepStorageStatus')?.textContent||'Speicherstatus noch nicht verfügbar')+(window.HblDocuments?.status?' · '+window.HblDocuments.status.message:'');
  }
  get('[data-sync]').onclick=()=>{
   openSection(get('[data-sync]'));
-  const state=document.createElement('p');state.dataset.syncStatus='';state.setAttribute('role','status');extra.append(state);syncStatus();
+  const state=document.createElement('p');state.dataset.syncStatus='';state.setAttribute('role','status');const info=document.createElement('div');info.dataset.syncInfo='';
+  info.innerHTML='<div data-current-issues role="status"></div><details><summary></summary><ol></ol></details><button type="button" data-help="sync">Fehlercodes erklären</button>';
+  extra.append(info,state);syncStatus();
   existing('hblLocalBackup','Lokale Sicherung herunterladen',false);
   existing('hblCloudRefresh','Jetzt abgleichen',false);
   existing('hblCloudRetry','Erneut speichern',false);
@@ -175,11 +179,11 @@ window.openMeinHbl=function(){
  if(byId('prepStorageStatus'))observer.observe(byId('prepStorageStatus'),{childList:true,subtree:true,characterData:true});
  function accountChanged(){if(accountId()!==initialId&&dialog.open)dialog.close();}
  window.addEventListener('hbl-cloud-status',accountChanged);
- window.addEventListener('hbl-sync-state',syncStatus);
+ window.addEventListener('hbl-sync-details',syncStatus);
  window.addEventListener('online',syncStatus);window.addEventListener('offline',syncStatus);
  dialog.addEventListener('close',()=>{
   observer.disconnect();window.removeEventListener('hbl-cloud-status',accountChanged);
-  window.removeEventListener('hbl-sync-state',syncStatus);
+  window.removeEventListener('hbl-sync-details',syncStatus);
   window.removeEventListener('online',syncStatus);window.removeEventListener('offline',syncStatus);
  },{once:true});
  get('[data-version]').textContent='v'+document.querySelector('meta[name="hbl-version"]').content+' Pre-Alpha';

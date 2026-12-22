@@ -1,3 +1,7 @@
+## v11.5.4 – 22.12.2026 · Codex
+
+- Sync-Ampel mit Fehlercodes, Handlungshinweisen und lokaler Liste der letzten zehn Probleme je Konto. Codes im Hilfe-Center nachschlagen. Verbindungsfehler erscheinen zunächst gelb, Konflikte sofort rot.
+
 ## v11.5.3 – 22.12.2026 · Codex
 
 - Uhrzeiten in HBL mit zwei scrollbaren Spalten oder direkt per Tastatur auswählen. Auch im Querformat bleiben die Aktionen im Dialog erreichbar.

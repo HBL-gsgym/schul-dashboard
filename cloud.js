@@ -15,9 +15,18 @@ let bootVersion=0,sessionVersion=0,changeVersion=0,readVersion=0,restoring=false
 let loggingOut=false,retrying=false,pendingBackupFailed=false;
 function userKey(){return user ? "hbl-cloud-pending-"+user.id : "";}
 function validDemoData(data){return data&&typeof data==="object"&&!Array.isArray(data);}
-function status(message,issue=false,state){
+function syncFailure(error){
+ const text=error?.message||'';
+ if(/VERSION_CONFLICT/.test(text))return 'S101';
+ if(/offline|failed to fetch|network|timeout|load failed|fetch failed|aborted/i.test(text)||[408,429,502,503,504].includes(error?.status))return 'S102';
+ return 'S103';
+}
+function status(message,issue=false,state,code){
  state=state||(issue||paused?"error":(!active||dirty?"pending":window.hblSyncState?.state||"pending"));
- window.hblSyncState={message,state};
+ if(state==='error')code=code||(paused&&window.hblSyncState?.code)||'S103';
+ if(paused&&code&&code===window.hblSyncState?.code&&state===window.hblSyncState.state&&!issue)
+  window.hblSyncState.message=message;
+ else window.hblSyncState={message,state,code};
  const badge=el("hblCloudState");
  if(badge){badge.textContent=message;badge.style.color=issue?"#ffc387":"";}
  const notice=el("hblSyncNotice");
@@ -45,7 +54,7 @@ function controls(){
  if(!signed)status("Anmeldung erforderlich");
 }
 function rememberPending(snapshot){
- try{localStorage.setItem(userKey(),JSON.stringify({content:snapshot,expectedRevision:revision,at:Date.now()}));pendingBackupFailed=false;}catch(e){pendingBackupFailed=true;status("Lokale Sicherung fehlgeschlagen – App offen lassen und Daten exportieren!",true);throw e;}
+ try{localStorage.setItem(userKey(),JSON.stringify({content:snapshot,expectedRevision:revision,at:Date.now()}));pendingBackupFailed=false;}catch(e){pendingBackupFailed=true;status("Lokale Sicherung fehlgeschlagen – App offen lassen und Daten exportieren!",true,undefined,'S104');throw e;}
 }
 async function downloadLocalBackup(){
  try{
@@ -137,17 +146,20 @@ async function verifyConflict(session,changes){
 async function cloudWrite(snapshot){
  if(!active||!client||!user)throw Error("Nicht angemeldet");
  if(paused){
-  status("Nicht synchronisiert · lokale Änderungen gesichert. Einstellungen → Daten & Synchronisierung öffnen.",true);
+  status("Nicht synchronisiert · lokale Änderungen gesichert. Einstellungen → Daten & Synchronisierung öffnen.",false,"error");
   throw Error("Cloud-Synchronisierung pausiert. Bitte Konflikt lösen.");
  }
  const session=sessionVersion;
- const {data,error}=await client.rpc("hbl_save_snapshot",{p_content:snapshot,p_expected_revision:revision});
+ let result;
+ try{result=await client.rpc("hbl_save_snapshot",{p_content:snapshot,p_expected_revision:revision});}
+ catch(error){result={error};}
+ const {data,error}=result;
  if(session!==sessionVersion)throw Error("Sitzung wurde gewechselt. Lokale Sicherung bleibt erhalten.");
  changeVersion++;
  if(error){
   paused=true;lastError=error.message||"Synchronisierung fehlgeschlagen";
   if(/VERSION_CONFLICT/.test(lastError))void verifyConflict(session,changeVersion);
-  status(/VERSION_CONFLICT/.test(lastError)?"Cloud-Stand geändert · lokale Änderungen bleiben gesichert" :("Cloud nicht gespeichert: "+lastError),true);
+  status(/VERSION_CONFLICT/.test(lastError)?"Cloud-Stand geändert · lokale Änderungen bleiben gesichert" :("Cloud nicht gespeichert: "+lastError),true,undefined,syncFailure(error));
   throw error;
  }
  revision=Number(data);
@@ -168,7 +180,7 @@ window.savePrepFile=function(){
  changeVersion++;
  dirty=true;
  try{rememberPending(snapshot);}catch(e){return Promise.reject(e);}
- status("Speichert in der Cloud …");
+ if(!paused)status("Speichert in der Cloud …");
  queue=queue.catch(()=>{}).then(()=>{
   if(session!==sessionVersion)throw Error("Sitzung wurde gewechselt. Lokale Sicherung bleibt erhalten.");
   return cloudWrite(snapshot);
@@ -227,7 +239,7 @@ async function startSession(session){
    restoring=true;
    try{applyPrepData(pending.content);}finally{restoring=false;}
    rememberPending(JSON.parse(JSON.stringify(prepDone)));
-   status("Lokale Änderungen wiederhergestellt – bitte exportieren oder erneut speichern",true);
+   status("Lokale Änderungen wiederhergestellt – bitte exportieren oder erneut speichern",true,undefined,'S105');
   }else await loadRemote();
   if(version!==sessionVersion)return;
   access(true);window.hblStartup?.finish("ready");showModal(false);
@@ -295,7 +307,7 @@ async function initializeAuth(){
  el("hblLocalBackup").onclick=downloadLocalBackup;
  el("hblCloudLogout").onclick=()=>window.hblLogout();
  el("hblCloudRefresh").onclick=async()=>{
-  try{await loadRemote({force:true});await window.HblDocuments?.refresh();}catch(e){status("Abgleich fehlgeschlagen: "+e.message,true);}
+  try{await loadRemote({force:true});await window.HblDocuments?.refresh();}catch(e){status("Abgleich fehlgeschlagen: "+e.message,true,undefined,syncFailure(e));}
  };
  el("hblCloudRetry").onclick=async()=>{
   await retryPending();
@@ -347,7 +359,7 @@ async function initializeAuth(){
   else {controls();window.hblStartup?.finish("login");showModal(true);window.dispatchEvent(new Event("hbl-cloud-status"));}
  }catch(e){if(attempt===bootVersion)startupFailure(e);}
  window.addEventListener("hbl-profile-changed",controls);
- window.addEventListener("offline",()=>status(paused?"Sync-Problem · offline. Lokale Änderungen prüfen":"Offline · Änderungen bleiben lokal, Verbindung wird benötigt",false,paused?"error":"pending"));
+ window.addEventListener("offline",()=>status(paused?"Sync-Problem · offline. Lokale Änderungen prüfen":"Offline · Änderungen bleiben lokal, Verbindung wird benötigt",false,paused?"error":"pending",paused?window.hblSyncState?.code:"S100"));
  let lastWake=0;
  function wake(){
   if(document.hidden||!navigator.onLine)return;
@@ -393,12 +405,12 @@ async function retryPending(){
      if(acknowledgeMatchingSnapshot(remote.data,pending))return;
      if(validDemoData(remote.data?.content)&&remote.data.revision===data.revision)comparedConflict=key;
     }
-    status("Konflikt: Cloud wurde geändert. Bitte lokale Daten als JSON exportieren, bevor du neu lädst.",true);return;
+    status("Konflikt: Cloud wurde geändert. Bitte lokale Daten als JSON exportieren, bevor du neu lädst.",true,undefined,'S101');return;
    }
    revision=Number(pending.expectedRevision);paused=false;active=true;
    queue=cloudWrite(pending.content);
    await queue;
-  }catch(e){if(session===sessionVersion&&!loggingOut)status("Erneut speichern fehlgeschlagen: "+e.message,true);}
+  }catch(e){if(session===sessionVersion&&!loggingOut)status("Erneut speichern fehlgeschlagen: "+e.message,true,undefined,window.hblSyncState?.code==='S101'?'S101':syncFailure(e));}
    }finally{retrying=false;}
 }
 async function resumeSync(){
@@ -407,7 +419,7 @@ async function resumeSync(){
   await retryPending();
   return;
  }
- try{await checkRemote();}catch(e){status("Abgleich fehlgeschlagen: "+e.message,true);}
+ try{await checkRemote();}catch(e){status("Abgleich fehlgeschlagen: "+e.message,true,undefined,syncFailure(e));}
 }
 let remoteRead;
 function checkRemote(){
@@ -421,13 +433,13 @@ async function readRemoteRevision(){
  if(!user||!active||dirty||paused)return;
  const session=sessionVersion,changes=changeVersion;
  const {data,error}=await client.from("hbl_dashboard_snapshots").select("revision").eq("user_id",user.id).maybeSingle();
- if(error){status("Abgleich fehlgeschlagen: "+error.message,true);return;}
  if(session!==sessionVersion||changes!==changeVersion||dirty||paused)return;
+ if(error){status("Abgleich fehlgeschlagen: "+error.message,true,undefined,syncFailure(error));return;}
  const newest=Number(data?.revision||0);
  if(newest>revision){
   const typing=/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName||"");
   if(typing)status("Neue Cloud-Daten verfügbar · ↻ Abgleichen",true,"pending");
-  else try{await loadRemote();}catch(e){status("Abgleich fehlgeschlagen",true);}
+  else try{await loadRemote();}catch(e){status("Abgleich fehlgeschlagen",true,undefined,syncFailure(e));}
  }else if(!dirty&&!paused)status("Cloud synchronisiert · Stand "+revision+" ✓",false,"synced");
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initializeAuth,{once:true});

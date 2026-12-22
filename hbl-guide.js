@@ -44,7 +44,7 @@
  konto:['Profil und Einstellungen','mein hbl design modus passwort dunkel benutzer',settings,
  ['Öffne Mein HBL. Unter „Mein Konto“ findest du dein Profil.','Unter „Design“ wählst du die Darstellung. Im Browser kannst du die Desktop-Navigation positionieren.'],
  'Was ändert der Arbeitsmodus?','Basis reduziert die Auswahl. Experte bietet die umfangreicheren Funktionen und eigenen Layouts.'],
- sync:['Synchronisierung','cloud konflikt offline speichern sicherung','.mein-hbl[open] [data-sync],#hblSyncIndicator',
+ sync:['Synchronisierung','cloud konflikt offline speichern sicherung','.mein-hbl[open] [data-sync],#hblSyncNotice',
  ['Prüfe den Synchronisierungsstatus. Bei einem Konflikt unterbrich die Bearbeitung auf weiteren Geräten.','Sichere lokale Änderungen unter „Daten & Synchronisierung“, bevor du neu lädst.'],
  'Ist offline alles abgeglichen?','Erst eine bestätigte Synchronisierung bedeutet, dass der Server die Änderungen übernommen hat.'],
  notizen:['Notizen und Protokolle','stift schreiben pdf abstimmung',tile('notizen')+',.hbl-notes',
@@ -234,7 +234,7 @@
   function search(){
    const term=norm(q.value.trim());
    const entries=Object.keys(articles).filter(allowed);
-   const words=id=>norm([articles[id][0],articles[id][1],...articles[id][3],articles[id][4]].join(' '));
+   const words=id=>norm([articles[id][0],articles[id][1],...articles[id][3],articles[id][4],id==='sync'?Object.keys(window.HblSyncInfo?.codes||{}).join(' '):''].join(' '));
    let ids=entries.filter(id=>term.split(/\s+/).every(t=>words(id).includes(t)));
    status.textContent=term?ids.length+' Treffer':'';
    if(!ids.length){
@@ -267,7 +267,15 @@
   header(title);
   const list=node('ol','');for(const line of steps)list.append(node('li',line));
   if(['home','stundenplan','mitarbeit'].includes(id))panel.append(button('Musterstundenplan ausprobieren',()=>practice()));
-  panel.append(list,node('h3',question),node('p',answer),
+  if(id==='sync'){
+   panel.append(list,node('h3','Fehlercodes'));
+   const glossary=node('dl','');
+   for(const [code,[name,tip]] of Object.entries(window.HblSyncInfo?.codes||{})){
+    glossary.append(node('dt',code+' · '+name),node('dd',tip));
+   }
+   panel.append(glossary);
+  }
+  panel.append(...(id==='sync'?[]:[list]),node('h3',question),node('p',answer),
    button('Interaktive Einführung starten',()=>start(id==='home'?null:id),true),button('Hilfe-Center',center));
  }
  function target(id){
