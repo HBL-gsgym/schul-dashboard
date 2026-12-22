@@ -1,3 +1,9 @@
+## v11.4.0 – 22.12.2026 · Codex
+
+- Aufgaben und Korrekturen stehen gemeinsam nach Fälligkeit unter „Überfällig“, „Heute“, „Demnächst“ (nächste sieben Tage) und „Später“. Die beiden Zähler bleiben getrennt.
+- Titel oder Datum antippen zum Bearbeiten, Häkchen zum Erledigen. Über **•••** kannst du duplizieren, verschieben oder nach Bestätigung löschen. Für „Nächste Woche“ gilt der kommende Montag. Ein eigenes Datum ist ebenfalls möglich.
+- Über „Rückgängig“ kannst du die letzte bestätigte Aktion 15 Sekunden lang zurücknehmen. Alle Aktionen sind ohne Wischgesten erreichbar.
+
 ## v11.3.0 – 22.12.2026 · Codex
 
 - Nach dem Erledigen einer Aufgabe oder Korrektur sowie nach dem Löschen eines privaten Termins, einer Notiz, eines Protokolls oder eines Links in „Meine Links“ erscheint **Rückgängig** für 15 Sekunden. Musiklinks mit eigenem Editor sind ausgenommen.

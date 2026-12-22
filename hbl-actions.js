@@ -67,7 +67,7 @@
  }
  function action(d,label,fn){
   const button=document.createElement('button');button.type='button';button.textContent=label;
-  button.onclick=()=>{d.close();if(ready())fn?.();};d.append(button);return button;
+  button.onclick=()=>{d.closest('dialog').close();if(ready())fn?.();};d.append(button);return button;
  }
  // Borrow the existing form for the dialog and put the same node back on close.
  function formDialog(form,title,task=false,prepare){
@@ -107,6 +107,50 @@
     if([...by('taskCourse').options].some(o=>o.value===name))by('taskCourse').value=name;
    }
   });
+ }
+ function taskMenu(item){
+  if(!ready()||document.querySelector('dialog[open]'))return;
+  const d=modal(item.title);
+  d.classList.add('task-menu');
+  const current=JSON.stringify(item),owner=window.hblCloudUser?.()?.id;
+  function change(kind,due){
+   if(!ready()||!owner||owner!==window.hblCloudUser?.()?.id)return;
+   if(!serverReady||!getTasks().includes(item)||JSON.stringify(item)!==current){
+    const stale=modal('Aufgabe nicht mehr aktuell');
+    action(stale,'Schließen');stale.showModal();return;
+   }
+   taskChange(item,kind,due);
+  }
+  if(editingTaskId===item.id){
+   action(d,'Bearbeitung fortsetzen',()=>task());
+  }else{
+   const group=document.createElement('fieldset');
+   const legend=document.createElement('legend');legend.textContent='Fälligkeit verschieben';
+   group.append(legend);
+   const now=new Date();
+   for(const [label,day] of [['Heute',now],['Morgen',dayOffset(now,1)],['Nächste Woche',dayOffset(startOfWeek(new Date()),7)]]){
+    const date=taskDateString(day);
+    const b=action(group,label,()=>change('move',date));
+    b.title=taskDateLabel(date);b.disabled=date===item.due;
+   }
+   const input=document.createElement('input');input.type='date';input.required=true;
+   input.setAttribute('aria-label','Neues Fälligkeitsdatum');input.value=item.due;
+   group.append(input);
+   const move=action(group,'Verschieben',()=>change('move',input.value));
+   input.oninput=()=>{move.disabled=!input.validity.valid||input.value===item.due;};
+   input.oninput();
+   d.append(group);
+   action(d,'Duplizieren',()=>change('duplicate'));
+   action(d,'Löschen',()=>{
+    const confirm=modal(item.type==='correction'?'Korrektur löschen?':'Aufgabe löschen?');
+    confirm.classList.add('task-menu');
+    const text=document.createElement('p');text.textContent=item.title;confirm.append(text);
+    action(confirm,'Abbrechen');
+    action(confirm,'Löschen',()=>change('delete')).className='task-delete';
+    confirm.showModal();
+   }).className='task-delete';
+  }
+  action(d,'Abbrechen');d.showModal();
  }
  function createMenu(){
   if(!ready()||!window.hblCloudUser?.()?.id||document.querySelector('dialog[open]'))return;
@@ -330,5 +374,5 @@
  new MutationObserver(checkUndo).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
  window.addEventListener('hbl-cloud-status',checkUndo);
  document.addEventListener('visibilitychange',checkUndo);
- window.HblActions={prepareUndo,createMenu,notify,orient,pulse,hapticsAvailable,bind,edit,phone,formDialog};
+ window.HblActions={taskMenu,prepareUndo,createMenu,notify,orient,pulse,hapticsAvailable,bind,edit,phone,formDialog};
 })();
