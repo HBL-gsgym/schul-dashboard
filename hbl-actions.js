@@ -95,12 +95,17 @@
   const template=document.createElement('template');template.innerHTML=markup;
   return template.content.firstElementChild;
  }
- function task(type){
+ function task(type,seed){
   const form=dashboardForm('#taskForm')||fromMarkup(hblTaskMarkup);
   const title=form.hidden?(type==='correction'?'Neue Korrektur':'Neue Aufgabe'):form.querySelector('#taskFormHeading').textContent;
   formDialog(form,title,true,()=>{
    if(!form.hidden)return;
    toggleTaskForm(true);by('taskType').value=type;updateTaskForm();
+   if(seed){
+    by('taskText').value=seed.title;
+    by('taskDue').value=seed.date;
+    return;
+   }
    const c=prepDone.__coursesV1?.courses?.[coursePageId];
    if(c&&!c.archived&&hblCurrentView==='course'){
     const name=c.subject+' · '+c.group;
@@ -160,6 +165,11 @@
    const b=action(d,label,fn);
    b.dataset.create={aufgaben:'aufgaben',feedback:'aufgaben',kalender:'termine',notebook:'notizen',subjects:'notizen'}[icon];
    b.prepend(hblNavIcon(icon));b.disabled=!enabled;
+  }
+  for(const item of window.HblSmart?.shortcuts()||[]){
+   const b=action(d,item.label,item.run);
+   b.dataset.create=item.feature;
+   b.prepend(hblNavIcon(item.icon));
   }
   const draft=dashboardForm('#taskForm');
   if(draft&&!draft.hidden)option('aufgaben','Eingabe fortsetzen',()=>task());
@@ -374,5 +384,13 @@
  new MutationObserver(checkUndo).observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
  window.addEventListener('hbl-cloud-status',checkUndo);
  document.addEventListener('visibilitychange',checkUndo);
- window.HblActions={taskMenu,prepareUndo,createMenu,notify,orient,pulse,hapticsAvailable,bind,edit,phone,formDialog};
+ function prepareLesson(seed){
+  const draft=dashboardForm('#taskForm');
+  if(draft&&!draft.hidden){
+   notify('Bitte zuerst die offene Aufgabe über „+ Neu“ abschließen.');
+   return;
+  }
+  task('other',seed);
+ }
+ window.HblActions={prepareLesson,taskMenu,prepareUndo,createMenu,notify,orient,pulse,hapticsAvailable,bind,edit,phone,formDialog};
 })();

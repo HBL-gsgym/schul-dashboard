@@ -1,3 +1,10 @@
+## v11.6.0 – Smart Workspace · Codex
+
+- Im Expertenmodus unter dem Kopf die Arbeitsansicht wählen oder der Automatik folgen. Die Auswahl gilt bis zum Neuladen und ändert die Zeiterfassung nicht.
+- Im Unterricht Kurs, Sitzplan, Mitarbeit und die letzte Kursnotiz direkt erreichen. Bei geplanten Stunden erscheinen die Restzeit und, sofern vorhanden, der nächste Block des Tages. Über „+“ bleiben die gewohnten Aktionen erreichbar.
+- Zehn Minuten vor und bis zu zehn Minuten nach regulärem Blockende die Kursnotiz freiwillig ergänzen oder die nächste Vorbereitung als Aufgabe entwerfen. Der Termin wird für die nächsten sechs Wochen gesucht. Ohne Treffer die Frist selbst wählen. Die Wochenplanung bleibt unverändert.
+- Unterrichtshinweise lassen sich ausblenden. Bei einfacher Zeiterfassung die Unterrichtsansicht bei Bedarf manuell auswählen.
+
 ## v11.5.4 – 22.12.2026 · Codex
 
 - Sync-Ampel mit Fehlercodes, Handlungshinweisen und lokaler Liste der letzten zehn Probleme je Konto. Codes im Hilfe-Center nachschlagen. Verbindungsfehler erscheinen zunächst gelb, Konflikte sofort rot.

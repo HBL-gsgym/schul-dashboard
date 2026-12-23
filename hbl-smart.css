@@ -1,0 +1,17 @@
+#hblSmart{margin:8px 0;min-width:0;color:var(--text);font-size:.9rem}
+#hblSmart .smart-line,#hblSmart label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+#hblSmart label{font-weight:600;max-width:100%}
+#hblSmart :is(select,button){min-width:0;max-width:100%;width:auto;min-height:36px;border-radius:var(--ws-radius,12px);padding:5px 10px;background:var(--panel);color:var(--text);border:1px solid var(--line);font:inherit;cursor:pointer}
+#hblSmart [data-lesson]{margin-top:7px;background:var(--panel);border-radius:14px;padding:10px 12px;border:1px solid var(--line);border-inline-start:4px solid var(--ws-action);overflow-wrap:anywhere}
+#hblSmart [data-hints]{font-size:.85em;background:transparent;border-color:transparent;text-decoration:underline}
+dialog.create-menu [data-create=mitarbeit]{--feature-light:#65dc90;--feature-deep:#008778}
+dialog.create-menu [data-create=wochenplanung]{--feature-light:#f967b4;--feature-deep:#b40963}
+#hblSmart [data-left]{margin-inline-start:auto;font-weight:650;font-variant-numeric:tabular-nums}
+#hblSmart [data-next]:not([hidden]){display:block;margin-top:8px}
+#hblSmart p{margin:8px 0;line-height:1.4}
+#hblSmart [data-tools]:not(:empty){margin-top:7px}
+#hblSmart [data-tools] button{background:var(--panel2)}
+#hblSmart button:hover{border-color:var(--ws-action)}
+@media(pointer:coarse){#hblSmart :is(select,button){min-height:44px;font-size:16px}}
+@media(max-width:480px){#hblSmart select{flex:1;max-width:100%}#hblSmart [data-tools] button{flex:1 1 43%}}
+@media print{#hblSmart{display:none}}
