@@ -21,6 +21,7 @@ window.openMeinHbl=function(){
     </label>
     <label hidden>Intelligente Arbeitsansichten aktivieren<input type="checkbox" role="switch" data-smart-enabled></label>
     <label hidden>Arbeitsansicht<select data-smart-picker></select></label>
+    <label hidden>Vorbereitungshinweise anzeigen<input type="checkbox" data-smart-prep></label>
     <label hidden>Unterrichtshinweise anzeigen<input type="checkbox" data-smart-lesson></label>
     <small data-work-tracking-status role="status" hidden></small>
    </div>
@@ -198,8 +199,8 @@ window.openMeinHbl=function(){
  school.onclick=()=>{handedOff=true;dialog.close();window.hblNavigate('?schule');};
  const tracking=get('[data-work-tracking]'),trackingStatus=get('[data-work-tracking-status]');
  const mode=get('[data-workspace-mode]'),modeStatus=get('[data-mode-status]');
- const smart=get('[data-smart-enabled]'),lesson=get('[data-smart-lesson]'),picker=get('[data-smart-picker]');
- for(const [field,key] of [[smart,'enabled'],[lesson,'lesson']]){
+ const prepHints=get('[data-smart-prep]'),smart=get('[data-smart-enabled]'),lesson=get('[data-smart-lesson]'),picker=get('[data-smart-picker]');
+ for(const [field,key] of [[smart,'enabled'],[lesson,'lesson'],[prepHints,'preparation']]){
   field.onchange=async()=>{
    field.disabled=true;trackingStatus.hidden=true;
    try{
@@ -219,6 +220,8 @@ window.openMeinHbl=function(){
   get('#hblModeInfo').textContent=basic?'Einfacher Zeitschalter und vier wählbare Extras.':'Alle Werkzeuge, Aktivitätslayouts und detaillierte Zeiterfassung verfügbar.';
   smart.parentElement.hidden=basic;
   smart.checked=prepDone.__smartHintsV1?.enabled!==false;
+  prepHints.checked=prepDone.__smartHintsV1?.preparation!==false;
+  prepHints.parentElement.hidden=basic||!smart.checked;
   lesson.checked=prepDone.__smartHintsV1?.lesson!==false;
   lesson.parentElement.hidden=basic||!smart.checked;
   picker.parentElement.hidden=basic||!smart.checked||window.hblWorkTrackingMode()!=='simple';

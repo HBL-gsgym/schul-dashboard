@@ -1,3 +1,9 @@
+## v11.6.2 – Intelligente Vorbereitung · Codex
+
+- Im Expertenmodus „Vorbereitung“ starten oder als Arbeitsansicht wählen. Die nächste offene Stunde dieser oder der nächsten Woche ist vorausgewählt. Über die Liste lässt sich ein anderer kommender Block wählen.
+- Bei eindeutiger Zuordnung sind die letzte Kursnotiz und der Sitzplan erreichbar. „Materialien“ zeigt die persönlichen Links dieser Kategorie. „+“ öffnet passende Aktionen für die Kursnotiz oder einen Aufgabenentwurf mit Unterrichtsdatum.
+- „Vorbereitet“ aktualisiert die Wochenplanung und wechselt zum nächsten offenen Block. 15 Sekunden lang lässt sich die Aktion rückgängig machen. Die Hinweise können unter „Mein HBL“ ausgeblendet werden.
+
 ## v11.6.1 – Kompakte Arbeitsansichten · Codex
 
 - Im Expertenmodus unter „Arbeit starten“ oder über die laufende Tätigkeit die Arbeitsansicht wechseln. Die Auswahl unter dem Dashboard-Kopf entfällt.
