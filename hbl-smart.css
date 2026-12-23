@@ -3,7 +3,9 @@
 #hblSmart label{font-weight:600;max-width:100%}
 #hblSmart :is(select,button){min-width:0;max-width:100%;width:auto;min-height:36px;border-radius:var(--ws-radius,12px);padding:5px 10px;background:var(--panel);color:var(--text);border:1px solid var(--line);font:inherit;cursor:pointer}
 #hblSmart [data-lesson]{margin-top:7px;background:var(--panel);border-radius:14px;padding:10px 12px;border:1px solid var(--line);border-inline-start:4px solid var(--ws-action);overflow-wrap:anywhere}
-#hblSmart [data-hints]{font-size:.85em;background:transparent;border-color:transparent;text-decoration:underline}
+#hblWorkMenu #hblSmartChoice:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--text)}
+#hblSmartChoice select,.mein-hbl select[data-smart-picker]{flex:1;min-width:0;max-width:100%;min-height:42px;font-size:16px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:5px}
+dialog.mein-hbl input:is([data-smart-enabled],[data-smart-lesson]){width:22px;height:22px;flex:none;accent-color:var(--ws-action)}
 dialog.create-menu [data-create=mitarbeit]{--feature-light:#65dc90;--feature-deep:#008778}
 dialog.create-menu [data-create=wochenplanung]{--feature-light:#f967b4;--feature-deep:#b40963}
 #hblSmart [data-left]{margin-inline-start:auto;font-weight:650;font-variant-numeric:tabular-nums}

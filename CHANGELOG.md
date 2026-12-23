@@ -1,3 +1,8 @@
+## v11.6.1 – Kompakte Arbeitsansichten · Codex
+
+- Im Expertenmodus unter „Arbeit starten“ oder über die laufende Tätigkeit die Arbeitsansicht wechseln. Die Auswahl unter dem Dashboard-Kopf entfällt.
+- Unter „Mein HBL“ lassen sich intelligente Arbeitsansichten und Unterrichtshinweise abschalten. Bei einfacher Zeiterfassung liegt dort auch die Ansichtsauswahl. Der Timer bleibt unabhängig.
+
 ## v11.6.0 – Smart Workspace · Codex
 
 - Im Expertenmodus unter dem Kopf die Arbeitsansicht wählen oder der Automatik folgen. Die Auswahl gilt bis zum Neuladen und ändert die Zeiterfassung nicht.

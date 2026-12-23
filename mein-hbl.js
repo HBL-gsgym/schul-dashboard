@@ -19,6 +19,9 @@ window.openMeinHbl=function(){
     <label><span data-tracking-label>Arbeitszeiterfassung</span>
      <select data-work-tracking><option value="detailed">Detailliert</option><option value="simple">Einfach (An/Aus)</option></select>
     </label>
+    <label hidden>Intelligente Arbeitsansichten aktivieren<input type="checkbox" role="switch" data-smart-enabled></label>
+    <label hidden>Arbeitsansicht<select data-smart-picker></select></label>
+    <label hidden>Unterrichtshinweise anzeigen<input type="checkbox" data-smart-lesson></label>
     <small data-work-tracking-status role="status" hidden></small>
    </div>
    <div class="settings-group" data-services role="group" aria-labelledby="servicesGroup">
@@ -195,10 +198,31 @@ window.openMeinHbl=function(){
  school.onclick=()=>{handedOff=true;dialog.close();window.hblNavigate('?schule');};
  const tracking=get('[data-work-tracking]'),trackingStatus=get('[data-work-tracking-status]');
  const mode=get('[data-workspace-mode]'),modeStatus=get('[data-mode-status]');
+ const smart=get('[data-smart-enabled]'),lesson=get('[data-smart-lesson]'),picker=get('[data-smart-picker]');
+ for(const [field,key] of [[smart,'enabled'],[lesson,'lesson']]){
+  field.onchange=async()=>{
+   field.disabled=true;trackingStatus.hidden=true;
+   try{
+    if(!serverReady||initialId!==accountId()||window.hblIsBasic())throw Error('Bitte zuerst synchronisieren.');
+    prepDone.__smartHintsV1={...prepDone.__smartHintsV1,[key]:field.checked};
+    window.dispatchEvent(new Event('hbl-work-mode-changed'));
+    await savePrepFile();
+   }catch(error){
+    trackingStatus.textContent=error.message||'Bitte Synchronisierung prüfen.';
+    trackingStatus.hidden=false;
+   }finally{field.disabled=false;paintMode();}
+  };
+ }
  function paintMode(){
   const basic=window.hblIsBasic();
   mode.value=basic?'basic':'expert';
   get('#hblModeInfo').textContent=basic?'Einfacher Zeitschalter und vier wählbare Extras.':'Alle Werkzeuge, Aktivitätslayouts und detaillierte Zeiterfassung verfügbar.';
+  smart.parentElement.hidden=basic;
+  smart.checked=prepDone.__smartHintsV1?.enabled!==false;
+  lesson.checked=prepDone.__smartHintsV1?.lesson!==false;
+  lesson.parentElement.hidden=basic||!smart.checked;
+  picker.parentElement.hidden=basic||!smart.checked||window.hblWorkTrackingMode()!=='simple';
+  if(!picker.parentElement.hidden)window.HblSmart.picker(picker);
   tracking.parentElement.hidden=basic;
   tracking.value=window.hblWorkTrackingMode();
   tilesButton.lastChild.textContent=basic?'Extras auswählen':'Dashboard anpassen';
@@ -317,6 +341,7 @@ window.openMeinHbl=function(){
    [get('[data-design]'),options.map(o=>o[1]).join(' ')],
    [tilesButton,basic?Object.values(HBL_BASIC_EXTRAS).join(' '):HBL_TILE_SPECS.map(s=>s.title).join(' ')+' Standardansicht zurücksetzen'],
    [mode.parentElement,'Basis Experte Arbeitszeit einfach detailliert'],
+   [smart.parentElement,'Smart Workspace Automatik Dashboard Arbeitsansicht'],
    [tracking.parentElement,'Timer Stoppuhr Arbeitszeit einfach detailliert'],
    [get('[data-account]'),[available('hblProfileButton')?'Benutzername Passwort Kennwort ändern':'',available('hblCloudLogout')?'Abmelden Logout':'',school.dataset.available==='true'?'Schule Schulzugehörigkeit Fachgruppen Gremien':''].join(' ')],
    [get('[data-sync]'),[available('hblLocalBackup')?'Backup Sicherung herunterladen':'',available('hblCloudRetry')?'Erneut speichern':'',available('hblCloudImport')?'Import Testdaten übertragen':'','Cloud Sync'].join(' ')],

@@ -25,7 +25,7 @@
   HblActions.prepareLesson({title:'Unterricht vorbereiten · '+c.short,date:due});
  }
  function shortcuts(){
-  if(!context||prepDone.__smartHintsV1?.lesson===false||hblIsBasic()||owner!==account())return [];
+  if(!context||prepDone.__smartHintsV1?.lesson===false||!enabled()||owner!==account())return [];
   const c=courses().find(c=>c.id===context.course);
   if(!c)return [];
   return [
@@ -34,58 +34,41 @@
    {label:'Vorbereitung · '+c.short,feature:'wochenplanung',icon:'preparation',run:()=>prepare(c)}
   ];
  }
+ const enabled=()=>!hblIsBasic()&&prepDone.__smartHintsV1?.enabled!==false;
+ function picker(select){
+  if(!select.options.length){
+   select.add(new Option('Automatisch',''));
+   select.add(new Option('Allgemein','general'));
+   for(const [key,title] of Object.entries(HblWorkTimeModel.labels))select.add(new Option(title,key));
+   select.onchange=()=>{
+    if(!enabled()||owner!==account())return;
+    override=select.value;
+    wrapUp=null;
+    select.closest('dialog')?.close();
+    refresh();
+   };
+  }
+  select.value=override;
+ }
  function mount(host){
-  host.innerHTML=`<div class="smart-line">
-    <label>Ansicht <select aria-label="Arbeitsansicht"></select></label>
-    <small data-tracking></small>
-    <button type="button" data-hints hidden></button>
-   </div>
-   <div data-lesson hidden>
+  host.innerHTML=`   <div data-lesson hidden>
     <div class="smart-line"><strong></strong><select aria-label="Kurs für diese Ansicht"></select><span data-left></span></div>
     <p></p><div class="smart-line" data-tools></div><small data-next hidden></small>
    </div>`;
-  const mode=host.querySelector('select');
-  mode.add(new Option('Automatisch',''));
-  mode.add(new Option('Allgemein','general'));
-  for(const [key,title] of Object.entries(HblWorkTimeModel.labels))mode.add(new Option(title,key));
-  mode.onchange=()=>{
-   override=mode.value;
-   wrapUp=null;
-   refresh();
-  };
   host.querySelector('[data-lesson] select').onchange=e=>{
    selection=e.target.value;
    if(wrapUp)wrapUp.course=selection;
    refresh();
-  };
-  host.querySelector('[data-hints]').onclick=async()=>{
-   if(!serverReady||owner!==account())return;
-   prepDone.__smartHintsV1={...prepDone.__smartHintsV1,lesson:prepDone.__smartHintsV1?.lesson===false};
-   refresh();
-   try{await savePrepFile();}catch{HblActions.notify('Ansicht noch nicht synchronisiert. Bitte Sync-Status prüfen.');}
   };
   stamp=null;
  }
  function refresh(){
   if(last)hblSetDashboardWorkMode(last.mode,last.item,now);
  }
- function draw(host,item,actual){
+ function draw(host){
   if(!host.firstChild)mount(host);
-  const picker=host.querySelector('select');
-  const label=HblWorkTimeModel.labels[actual]||'Allgemein';
-  const auto='Auto · '+label;
-  if(picker.options[0].text!==auto)picker.options[0].text=auto;
-  picker.value=override;
-  const info=host.querySelector('[data-tracking]');
-  const text=override?(item?'Erfassung · '+(hblWorkTrackingMode()==='simple'?'Arbeit':label):'Keine Erfassung'):'';
-  if(info.textContent!==text)info.textContent=text;
   const box=host.querySelector('[data-lesson]');
-  const hints=host.querySelector('[data-hints]');
-  const enabled=prepDone.__smartHintsV1?.lesson!==false;
-  hints.hidden=!context;
-  const caption=enabled?'Hinweise ausblenden':'Unterrichtshinweise anzeigen';
-  if(hints.textContent!==caption)hints.textContent=caption;
-  box.hidden=!context||!enabled;
+  box.hidden=!context;
   if(box.hidden){stamp=null;return;}
   const choices=courses(),c=choices.find(c=>c.id===context.course);
   const minutes=context.end?Math.ceil((context.end-now)/60000):0;
@@ -134,11 +117,14 @@
   const host=by('hblSmart');
   const user=account();
   now=time;
-  if(user!==owner||!user||hblIsBasic()){
+  const choice=by('hblSmartChoice');
+  if(choice)choice.hidden=!user||!enabled()||hblWorkTrackingMode()==='simple';
+  if(user!==owner||!user||!enabled()){
    owner=user;override=instance=selection='';last=wrapUp=context=null;
    if(host&&(!host.hidden||host.firstChild)){host.hidden=true;host.replaceChildren();}
-   if(!user||hblIsBasic())return '';
+   if(!user||!enabled())return '';
   }
+  if(choice&&!choice.hidden&&!choice.closest('dialog').open)picker(choice.querySelector('select'));
   last={mode,item};
   const effective=override==='general'?'':override||mode;
   if(workLayoutBusy())return effective;
@@ -153,11 +139,17 @@
    context={course:selection??lesson?.courseId??'',end:lesson?.source==='plan'?lesson.end:null};
   }else context=wrapUp;
   if(host){
-   host.hidden=!!new URLSearchParams(location.search).get('mini');
-   if(!host.hidden)draw(host,item,mode);
+   host.hidden=!context||prepDone.__smartHintsV1?.lesson===false||!!new URLSearchParams(location.search).get('mini');
+   if(!host.hidden)draw(host);
+   else if(!context&&stamp!==null&&host.firstChild){
+    host.querySelector('[data-lesson]').hidden=true;
+    host.querySelector('p').textContent='';
+    host.querySelector('[data-tools]').replaceChildren();
+    stamp=null;
+   }
   }
   return effective;
  }
  window.addEventListener('hbl-work-plan-changed',()=>{stamp=null;});
- window.HblSmart={update,shortcuts};
+ window.HblSmart={update,shortcuts,picker,enabled};
 })();
