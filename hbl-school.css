@@ -50,6 +50,17 @@
 .school-intake .hbl-school-form [hidden]{display:none}
 .school-intake :is(input,select){min-width:0;box-sizing:border-box}
 .school-intake input[type=search]{width:100%}
+.school-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));column-gap:12px;align-items:start}
+.school-settings section{min-width:0;overflow-wrap:anywhere}
+.school-settings section:last-child{grid-column:1/-1}
+.school-settings dt{font-size:.87rem;font-weight:700;margin-top:12px}
+.school-settings dd{margin:3px 0;white-space:pre-wrap}
+.school-settings .hbl-school-form{grid-template-columns:minmax(0,1fr)}
+.school-settings .hbl-school-form input{width:100%;min-width:0;box-sizing:border-box}
+.school-profile-status{display:block;margin-top:6px}
+.school-audit{list-style:none;padding:0}
+.school-audit li{display:grid;gap:4px;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.school-audit-title{scroll-margin-block:90px}
 .school-catalog summary{padding:10px 0;overflow-wrap:anywhere}
 .school-catalog>details:first-of-type>summary{color:var(--accent);font-weight:700}
 .school-catalog>input{margin-top:10px}

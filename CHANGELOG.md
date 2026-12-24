@@ -1,3 +1,8 @@
+## v11.7.5 – Schuleinstellungen und Verwaltungsprotokoll · Codex
+
+- Schulprofil ansehen und gezielt bearbeiten. Die Rollenübersicht erklärt die eigenen Verwaltungsrechte und trennt Schuladministration, Kontoverwaltung und Schulleitung. Die Rechtevergabe bleibt unverändert.
+- Die Zentrale zeigt drei aktuelle Aktionen. Das Protokoll in den Schuleinstellungen zeigt bis zu 20 Einträge in Berliner Zeit. Namen und Gruppen stammen aus dem aktuellen Verzeichnis, soweit die gespeicherten Zuordnungen das erlauben.
+
 ## v11.7.4 – Fachgruppen und Gremien · Codex
 
 - Gruppenkarten zeigen bestätigte Mitglieder und offene Einladungen getrennt. Gruppen und Lehrkräfte lassen sich durchsuchen. Bereits zugeordnete Personen stehen beim ersten Öffnen oben.

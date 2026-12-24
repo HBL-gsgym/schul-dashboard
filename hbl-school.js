@@ -358,6 +358,76 @@
   if(!requests.length)box.append(node('p','Keine offenen Anträge.'));
   return box;
  }
+ function auditList(limit){
+  const operations={bootstrap:'Schule eingerichtet',invite:'Lehrkraft eingeladen',assign_existing:'Konto zugeordnet',allow_existing:'Konto zur Übernahme freigegeben',group_member:'Gruppe geändert',member_status:'Schulzugang geändert',create_group:'Gruppe angelegt',group_settings:'Gruppe geändert',decide:'Antrag entschieden',school_settings:'Schulprofil geändert',accept_existing_invitation:'Einladung angenommen'};
+  const list=node('ol');list.className='school-audit';
+  const person=id=>{
+   if(id===window.hblCloudUser?.()?.id)return 'Du';
+   const member=adminData.members.find(m=>m.user_id===id);
+   if(!member||![member.first_name,member.last_name].some(Boolean))return 'Name nicht verfügbar';
+   return memberName(member);
+  };
+  const time=new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Berlin'});
+  for(const item of adminData.audit.slice(0,limit)){
+   const row=node('li'),d=item.details||{};
+   let title=operations[item.action]||'Verwaltungsaktion';
+   if(item.action==='group_member'&&typeof d.enabled==='boolean')title=d.enabled?'Mitglied hinzugefügt':'Mitglied entfernt';
+   if(item.action==='decide'&&typeof d.approved==='boolean')title=d.approved?'Antrag bestätigt':'Antrag abgelehnt';
+   if(item.action==='member_status'&&statuses[d.status])title='Schulzugang · '+statuses[d.status];
+   const names=[d.group_id,...(Array.isArray(d.groups)?d.groups:[])].filter(Boolean).map(id=>groupName(id)||'Gruppenname nicht verfügbar');
+   const who=['Von: '+person(item.actor_id)];
+   if(item.target_id&&item.target_id!==item.actor_id)who.push('Für: '+person(item.target_id));
+   row.append(node('small',time.format(new Date(item.recorded_at))),node('strong',[title,...names].join(' · ')),node('span',who.join(' · ')));
+   list.append(row);
+  }
+  return list.children.length?list:node('p','Noch keine Änderungen protokolliert.');
+ }
+ function settingsPane(){
+  const pane=node('div');pane.className='school-settings';
+  const school=adminData.school;
+  const fields=[['name','Schulname',160],['state','Bundesland',80],['address','Anschrift',400],['contact','Kontakt',200]];
+  const profile=section('Schulprofil');
+  const facts=node('dl');
+  for(const [key,label] of fields)facts.append(node('dt',label),node('dd',school[key]||'Nicht angegeben'));
+  const edit=button('Schulprofil bearbeiten',()=>{
+   const inputs=fields.map(([key,label,max],i)=>{
+    const row=input(label,key,'text',school[key]||'',i<2);
+    row.querySelector('input').maxLength=max;return row;
+   });
+   const editor=form(inputs,'Speichern',async data=>{
+    const params=Object.fromEntries(fields.map(([key])=>[key,data.get(key).trim()]));
+    if(!params.name||!params.state)throw Error('Bitte Schulname und Bundesland eintragen.');
+    await call('school_settings',params);
+    if(!profile.isConnected)return;
+    const page=host;
+    if(await load()&&host===page&&view==='settings'){
+     const note=page.querySelector('.school-profile-status');
+     if(note)note.textContent='Schulprofil gespeichert.';
+    }
+   });
+   const cancel=button('Abbrechen',()=>{if(editor.querySelector('[type=submit]').disabled)return;editor.remove();facts.hidden=edit.hidden=false;edit.focus();});
+   editor.append(cancel);
+
+   facts.hidden=edit.hidden=true;notice.textContent='';profile.append(editor);editor.querySelector('input').focus();
+  });
+  const notice=node('small');notice.className='school-profile-status';notice.setAttribute('role','status');
+  profile.append(facts,edit,notice);
+  const roles=section('Rollen und Berechtigungen');
+  const owner=!!window.hblCanManageUsers?.();
+  roles.append(node('strong',owner?'Deine Rechte · Schuladministration und globale Kontoverwaltung':'Deine Rechte · Schuladministration'));
+  if(adminData.sole_admin)roles.append(node('p','Du bist der einzige aktive Schuladmin und kannst eigene Gruppenanträge und Katalogvorschläge entscheiden.'));
+  const rights=node('dl');
+  for(const [name,info] of [
+   ['Hauptadministrator','Verwaltet die globalen Dashboard-Konten.'],
+   ['Schuladministrator','Verwaltet Schulprofil, Lehrkräfte, Gruppen und Anträge.'],
+   ['Schulleitung','Für spätere offizielle Schulfunktionen vorgesehen. Weder Schuladministration noch Gremienmitgliedschaft verleihen diese Rechte.'],
+   ['Lehrkraft','Verwaltet den persönlichen Arbeitsplatz. Private Noten und Kalender bleiben geschützt.']
+  ])rights.append(node('dt',name),node('dd',info));
+  roles.append(rights);
+  const log=section('Verwaltungsprotokoll',node('small','Bis zu 20 letzte Änderungen · Berliner Zeit · Namen aus dem aktuellen Schulverzeichnis'),auditList(20));
+  const title=log.querySelector('h2');title.className='school-audit-title';title.tabIndex=-1;
+  pane.append(profile,roles,log);return pane;
+ }
  function renderAdmin(){
   if(!overview.admin||!adminData){host.append(node('p','Die Schulverwaltung ist für dieses Konto nicht freigegeben.'));return;}
   if(view!=='overview'){
@@ -371,10 +441,7 @@
   if(view==='teachers'){host.append(teacherPane());return;}
   if(view==='subjects'||view==='committees'){host.append(groupPane(view==='subjects'?'subject':'committee'));return;}
   if(view==='requests'){host.append(requestPane());return;}
-  if(view==='settings'){
-   host.append(section('Schuleinstellungen',form(['name','state','address','contact'].map((key,i)=>input(['Schulname','Bundesland','Anschrift','Kontakt'][i],key,'text',adminData.school[key],i<2)),'Speichern',d=>change('school_settings',Object.fromEntries(d))),
-    node('p','Schuladministratoren verwalten die Organisation. Schulleitungsrechte werden separat vergeben.')));return;
-  }
+  if(view==='settings'){host.append(settingsPane());return;}
   const grid=node('nav');grid.className='school-hub';grid.setAttribute('aria-label','Schulverwaltung');
   const members=status=>adminData.members.filter(m=>m.status===status).length;
   const pending=adminData.requests.length;
@@ -398,10 +465,11 @@
   if(window.hblCanManageUsers?.())tile('accounts','shield','Global verwalten',()=>window.hblOpenAdminUsers?.());
   tile('settings','settings',[adminData.school.name,adminData.school.state].filter(Boolean).join(' · '));
   host.append(grid);
-  const audit=section('Letzte Änderungen');
-  const operations={bootstrap:'Schule eingerichtet',invite:'Lehrkraft eingeladen',assign_existing:'Konto zugeordnet',allow_existing:'Konto zur Übernahme freigegeben',group_member:'Gruppe geändert',member_status:'Schulzugang geändert',create_group:'Gruppe angelegt',group_settings:'Gruppe geändert',decide:'Antrag entschieden',school_settings:'Schulprofil geändert',accept_existing_invitation:'Einladung angenommen'};
-  for(const item of adminData.audit)audit.append(node('p',new Date(item.recorded_at).toLocaleString('de-DE')+' · '+(operations[item.action]||item.action)));
-  host.append(audit);
+  const preview=section('Letzte Änderungen',auditList(3));
+  preview.append(button('Verwaltungsprotokoll öffnen',()=>{
+   view='settings';render();host.querySelector('.school-audit-title').focus();
+  }));
+  host.append(preview);
  }
  function renderSelf(){
   const school=overview.school;
