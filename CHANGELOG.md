@@ -1,3 +1,8 @@
+## v11.7.3 – Antragsverwaltung · Codex
+
+- Die Antragskarten zeigen Person, Anliegen und betroffene Gruppe. Bei Katalogvorschlägen erklärt ein Hinweis, dass die Bestätigung keine Mitgliedschaft vergibt.
+- Nach einer Entscheidung zeigt die aktualisierte Liste das Ergebnis. Während der Verarbeitung sind weitere Entscheidungen gesperrt. Die bestehenden Berechtigungen bleiben erhalten.
+
 ## v11.7.2 – Lehrkräfte einladen und Konten übernehmen · Codex
 
 - „Neu einladen“ und „Konto übernehmen“ stehen direkt über der Lehrkräfteliste. Einmalige Links lassen sich kopieren. Bei bereits vorhandenen Konten führt „Konto suchen“ zur Übernahme.

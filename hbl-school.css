@@ -31,6 +31,15 @@
 .hbl-school-directory,#hblSchoolPage article{overflow-wrap:anywhere}
 #hblSchoolPage article p{margin:5px 0}
 #hblSchoolPage article details{border:0;padding-bottom:0}
+.school-request{display:grid;gap:6px;min-width:0}
+#hblSchoolPage .hbl-school-section article.school-request{padding:14px;margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.school-request>strong{font-size:1.1em}
+.school-request>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+#hblSchoolPage [data-decision]{flex:1 1 110px;min-height:44px;font-weight:650}
+#hblSchoolPage [data-decision=approve]{background:#176449;color:white}
+#hblSchoolPage [data-decision=reject]{background:#ffe5e5;color:#8b1924}
+.school-request [role=status]:empty,.school-decision:empty{display:none}
+.school-decision{padding:10px;border-inline-start:4px solid var(--accent);overflow-wrap:anywhere;scroll-margin-block:90px}
 .school-intake{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 #hblSchoolPage .school-intake details{flex:1 1 135px;min-width:0;padding:0;border:0}
 .school-intake details[open]{flex-basis:100%}

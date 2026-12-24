@@ -228,6 +228,77 @@
    return change('create_group',{kind,name});
   }),list);
  }
+ function requestPane(){
+  const requests=adminData.requests;
+  const box=section('Anträge · '+requests.length+' offen');
+  const notice=node('p');notice.className='school-decision';notice.setAttribute('role','status');
+  box.append(notice);
+  const errors={
+   'Account unavailable':'Das Konto ist nicht verfügbar. Bitte den Kontostatus prüfen.',
+   'Restore suspended member explicitly':'Bitte zuerst unter „Lehrkräfte“ den Schulzugang wieder aktivieren.',
+   'Confirm school membership first':'Bitte zuerst den Schulbeitritt bestätigen.',
+   'Group unavailable':'Diese Gruppe ist nicht mehr verfügbar. Bitte den Katalog prüfen.'
+  };
+  for(const [index,r] of requests.entries()){
+   const row=node('article');row.className='school-request';
+   const own=r.user_id===window.hblCloudUser?.()?.id;
+   const name=memberName(r),target=r.proposed_name||groupName(r.group_id);
+   const group=(adminData.groups||groups()).find(g=>g.id===r.group_id);
+   const kind=r.kind==='membership'&&group?(group.kind==='subject'?'Fachgruppe':'Gremium'):kinds[r.kind];
+   row.append(node('small',kind),node('strong',name+(own?' (du)':'')));
+   if(target)row.append(node('span',target));
+   if(r.kind==='subject'||r.kind==='committee')row.append(node('small','Die Bestätigung ergänzt den Katalog. Sie vergibt keine Mitgliedschaft.'));
+   if(own&&(!adminData.sole_admin||!['membership','subject','committee'].includes(r.kind))){
+    row.append(node('p','Ein anderer Schuladmin muss deinen Antrag entscheiden.'));
+   }else{
+    const actions=node('div'),status=node('small');
+    status.setAttribute('role','status');
+    for(const [label,approved] of [['Bestätigen',true],['Ablehnen',false]]){
+     const choice=button(label,async()=>{
+      if(box.hasAttribute('aria-busy'))return;
+      box.setAttribute('aria-busy','true');
+      const buttons=box.querySelectorAll('button');
+      buttons.forEach(b=>b.disabled=true);
+      status.textContent='Entscheidung wird gespeichert …';
+      let result;
+      try{
+       await call('decide',{request_id:r.id,approved});
+       result=[name,target||kind,approved?'bestätigt':'abgelehnt'].join(' · ');
+      }catch(error){
+       if(error.message==='Open request not found')result='Dieser Antrag ist nicht mehr offen. Die Liste wurde aktualisiert.';
+       else{
+        status.textContent=errors[error.message]||error.message;
+        box.removeAttribute('aria-busy');buttons.forEach(b=>b.disabled=false);choice.focus();return;
+       }
+      }
+      if(!box.isConnected)return;
+      status.textContent='Antrag abgeschlossen. Liste wird aktualisiert …';
+      const page=host;
+      const refreshed=await load();
+      if(page!==host||!page.isConnected||view!=='requests')return;
+      if(!refreshed){
+       if(box.isConnected)status.replaceChildren(node('span','Antrag abgeschlossen. Liste konnte nicht aktualisiert werden.'),button('Erneut laden',()=>void load()));
+       return;
+      }
+      const feedback=page.querySelector('.school-decision');
+      if(!feedback)return;
+      const cards=page.querySelectorAll('.school-request');
+      const next=cards[Math.min(index,cards.length-1)];
+      const output=feedback;
+      if(next)next.before(output);
+      output.textContent=result;output.tabIndex=-1;output.focus();
+     });
+     choice.dataset.decision=approved?'approve':'reject';
+     choice.setAttribute('aria-label',[label,name,target||kind].join(' · '));
+     actions.append(choice);
+    }
+    row.append(actions,status);
+   }
+   box.append(row);
+  }
+  if(!requests.length)box.append(node('p','Keine offenen Anträge.'));
+  return box;
+ }
  function renderAdmin(){
   if(!overview.admin||!adminData){host.append(node('p','Die Schulverwaltung ist für dieses Konto nicht freigegeben.'));return;}
   if(view!=='overview'){
@@ -240,31 +311,7 @@
   }
   if(view==='teachers'){host.append(teacherPane());return;}
   if(view==='subjects'||view==='committees'){host.append(groupPane(view==='subjects'?'subject':'committee'));return;}
-  if(view==='requests'){
-   const box=section('Anträge');
-   for(const r of adminData.requests){
-    const row=node('article');row.append(node('p',[kinds[r.kind],memberName(r),r.proposed_name||groupName(r.group_id)].filter(Boolean).join(' · ')));
-    const own=r.user_id===window.hblCloudUser?.()?.id;
-    if(own&&(!adminData.sole_admin||r.kind==='join'))row.append(node('p','Eigener Antrag. Ein anderer Schuladmin muss entscheiden.'));
-    else {
-     const actions=node('div'),status=node('span');
-     status.setAttribute('role','status');
-     for(const [label,approved] of [['Bestätigen',true],['Ablehnen',false]]){
-      actions.append(button(label,async()=>{
-       const buttons=actions.querySelectorAll('button');
-       buttons.forEach(b=>b.disabled=true);
-       status.textContent='Wird verarbeitet …';
-       try{await change('decide',{request_id:r.id,approved});}
-       catch(error){status.textContent=error.message;buttons.forEach(b=>b.disabled=false);}
-      }));
-     }
-     row.append(actions,status);
-    }
-    box.append(row);
-   }
-   if(!adminData.requests.length)box.append(node('p','Keine offenen Anträge.'));
-   host.append(box);return;
-  }
+  if(view==='requests'){host.append(requestPane());return;}
   if(view==='settings'){
    host.append(section('Schuleinstellungen',form(['name','state','address','contact'].map((key,i)=>input(['Schulname','Bundesland','Anschrift','Kontakt'][i],key,'text',adminData.school[key],i<2)),'Speichern',d=>change('school_settings',Object.fromEntries(d))),
     node('p','Schuladministratoren verwalten die Organisation. Schulleitungsrechte werden separat vergeben.')));return;
@@ -333,7 +380,7 @@
    const administration=screen==='admin'&&data.admin?await call('admin_view'):null;
    if(!stillCurrent())return;
    if(personalSchool?.id===account)personalSchool.admin=data.admin===true;
-   overview=data;adminData=administration;render();
+   overview=data;adminData=administration;render();return true;
   }catch(error){if(stillCurrent())element.append(node('p',error.message));}
  }
  let personalSchool=null;
