@@ -4,6 +4,41 @@
  const tile=id=>'#hblMiniGrid > [data-mini="'+id+'"] .mini-open,#dashboardBoard > [data-tile="'+id+'"]';
  const settings='.mein-hbl[open] [data-design],#workspaceNav [data-action=settings],#hblMiniNav [data-mini-action=settings],#hblMobileNav button:last-child';
  // Title, search terms, target, instructions, frequent question, answer.
+ const workflows={
+  planweg:['Wo taucht mein Unterricht automatisch auf?','verknüpfungen stundenplan klassenplan klassenstundenplan A/B kurs anlegen automatisch',[
+   'Trage zum Beispiel Mathematik 9a in „Mein Stundenplan“ ein. Prüfe, ob der Block in Woche A, B oder beiden Wochen stattfindet.',
+   'HBL legt den Kurs an. Wähle für eine weitere Stunde denselben Kurs, damit Schülerliste, Sitzplan und Noten zusammenbleiben.',
+   '„Heute und Ausblick“ und die Wochenplanung nutzen deinen persönlichen Plan. Im Basismodus kannst du die Vorbereitung als Extra einschalten. Im Kalender wird der Block mit „Stundenplan anzeigen“ sichtbar.',
+   'Unterricht und geplante Aufsichten fließen automatisch in die Arbeitszeit ein. Du brauchst dafür keinen zweiten Kalendertermin.'
+  ],'Was ist mit dem Klassenstundenplan?','Er zeigt dir auch den Unterricht deiner Klasse bei anderen Lehrkräften. Er erzeugt keine eigenen Kurse oder Arbeitszeiten für dich. Wechsle vor Änderungen zum richtigen Plan.'],
+  importweg:['Wie übernehme ich eine Klassenliste aus Excel?','schülerimport schülerliste leerzeile klassenbuchnummer nachtragen sitzplan',[
+   'Öffne Kurse → gewünschter Kurs → Übersicht → Schülerliste → Klassenliste importieren.',
+   'Kopiere eine Spalte mit einer Person pro Zeile. Bei festen Klassen zählen Leerzeilen für die Klassenbuchnummer mit. Prüfe die Reihenfolge vor der Übernahme.',
+   'Wähle „Klassenliste übernehmen“ für die Liste oder „Nur Namen hinzufügen“ zum Ergänzen. Prüfe danach die Nummern.',
+   'Ordne die Personen im Sitzplan ihren Plätzen zu. Wenn du später über einen Platz bewertest, erscheint der Beitrag bei der zugeordneten Person unter „Mitarbeit“.'
+  ],'Was mache ich bei einer Lücke?','Ergänze die fehlende Person über „+ Person hinzufügen“. Prüfe die Klassenbuchnummer, bevor du Bewertungen einträgst.'],
+  notenweg:['Wann zählt Mitarbeit für die Gesamtnote?','noten gewichtung notenkategorie mitarbeitsnote sitzplan bestätigen',[
+   'Erfasse Beiträge im Sitzplan oder unter „Mitarbeit“. Ein einzelnes Plus ist noch keine Note.',
+   'Prüfe und bestätige die Mitarbeitsnote im Bereich „Mitarbeit“. Dort kannst du sie auch korrigieren.',
+   'Prüfe unter „Noten → Mitarbeit (automatisch)“ die Notenkategorie. Ist sie aktiv, zählt die verknüpfte Note darin wie ein weiterer gleichwertiger Nachweis. Trage sie nicht noch einmal ein.'
+  ],'Warum ändert sich die Gesamtnote nicht?','Ohne Zuordnung oder bei einer inaktiven Kategorie wird die Mitarbeit nicht eingerechnet. Die Gewichtung der Kategorie bleibt durch die Zuordnung unverändert.'],
+  fristweg:['Wo ändere ich Unterricht und Fristen im Kalender?','deadline korrektur aufgaben anzeigen stundenplan anzeigen termin fehlt verknüpfung',[
+   'Aktiviere im persönlichen Kalender „Stundenplan anzeigen“ und „Aufgaben anzeigen“.',
+   'Eine Korrektur ist statt Freitag erst Montag fällig? Ändere die Frist unter „Aufgaben“. Der Kalender übernimmt das neue Datum. Aufgaben ohne Datum erscheinen dort nicht.',
+   'Ändere Unterrichtsblöcke in „Mein Stundenplan“. Die Schalter im Kalender blenden die Einträge nur ein oder aus.'
+  ],'Muss ich zusätzlich einen Termin erstellen?','Nein. Lege nur eigene Termine wie eine Besprechung mit „+ Termin“ an.'],
+  zeitweg:['Wie zählt eine Konferenz als Arbeitszeit?','kalender arbeitsaktivität automatisch fortbildung ganztägig serie wiederholung arbeitszeit',[
+   'Öffne im persönlichen Kalender „+ Termin“. Gib zum Beispiel 14:00 bis 15:30 Uhr ein und wähle unter „Arbeitsaktivität“ die passende Tätigkeit.',
+   'Der Titel „Konferenz“ oder die Farbe allein startet keine Erfassung. Ganztägige Termine starten ebenfalls keine Zeiterfassung.',
+   'Bei einer Wiederholung prüfe, ob die Änderung nur für diesen Termin oder für die Serie gelten soll.',
+   'Prüfe den Tag in „Meine Arbeitszeit“. Im einfachen Modus siehst du die gesamte Zeit, im detaillierten Modus die Tätigkeiten. Überschneidungen zählen nur einmal.'
+  ],'Der Termin endet früher. Was tun?','Tippe auf „Stopp“. Die bis dahin erfasste Zeit bleibt erhalten. Der Stopp betrifft nur diesen Termin.'],
+  ansichtweg:['Wie wechsle ich die Ansicht ohne Zeit zu starten?','arbeitsansicht dashboard kacheln einfach detailliert expertenmodus',[
+   'Aktiviere im Expertenmodus unter „Mein HBL“ die intelligenten Arbeitsansichten.',
+   'Bei einfacher Zeiterfassung wählst du die Arbeitsansicht in „Mein HBL“. Bei detaillierter Erfassung öffnest du die Auswahl über „Arbeit starten“ oder die laufende Tätigkeit.',
+   'Wähle die Ansicht, zum Beispiel „Vorbereitung“. Die Kacheln wechseln. Ein laufender Zeitzähler bleibt unverändert.'
+  ],'Bleibt meine Anordnung erhalten?','Jede Arbeitsansicht hat eine eigene Kachelanordnung. Prüfe vor dem Anpassen, welche Ansicht gerade ausgewählt ist.']
+ };
  const articles={
  muster:['Musterstundenplan ausprobieren','demo beispiel musterarbeitsplatz kurs automatisch verknüpfungen','','', '', ''],
  musterSitz:['Schülerliste → Sitzplan → Noten','muster import mitarbeit','','','',''],
@@ -45,11 +80,11 @@
  ['Öffne Mein HBL. Unter „Mein Konto“ findest du dein Profil.','Unter „Design“ wählst du die Darstellung. Im Browser kannst du die Desktop-Navigation positionieren.'],
  'Was ändert der Arbeitsmodus?','Basis reduziert die Auswahl. Experte bietet die umfangreicheren Funktionen und eigenen Layouts.'],
  sync:['Synchronisierung','cloud konflikt offline speichern sicherung','.mein-hbl[open] [data-sync],#hblSyncNotice',
- ['Prüfe den Synchronisierungsstatus. Bei einem Konflikt unterbrich die Bearbeitung auf weiteren Geräten.','Sichere lokale Änderungen unter „Daten & Synchronisierung“, bevor du neu lädst.'],
+ ['Prüfe den Synchronisierungsstatus. Bei einem Konflikt unterbrich die Bearbeitung auf weiteren Geräten.','Tippe auf die Sync-Anzeige und lies die Meldung. Suche den Fehlercode im Hilfe-Center.','Bei einem Konflikt wähle auf dem Gerät mit den noch nicht übertragenen Änderungen unter „Mein HBL → Daten & Synchronisierung“ zuerst „Lokale Sicherung herunterladen“. Lade erst danach neu.'],
  'Ist offline alles abgeglichen?','Erst eine bestätigte Synchronisierung bedeutet, dass der Server die Änderungen übernommen hat.'],
  notizen:['Notizen und Protokolle','stift schreiben pdf abstimmung',tile('notizen')+',.hbl-notes',
- ['Öffne das Notizbuch und wähle ein Format oder „Protokoll“.','Ergänze Text oder Handschrift. Bei Protokollen kannst du Tagesordnungspunkte und Beschlüsse festhalten.'],
- 'Wie erzeuge ich eine PDF?','Nutze beim Protokoll die Druckansicht und wähle „Als PDF speichern“ auf deinem Gerät.'],
+ ['Öffne das Notizbuch und wähle ein Format oder „Protokoll“.','Nutze „Stift“ für handschriftliche Notizen. Mit „Speichern“ sicherst du deine Eingabe.','Für ein Protokoll ergänze den Kopf und füge bei Bedarf TOP, Beschluss, Abstimmung oder Handschrift hinzu. Eine Aufgabe mit Frist im Protokoll bleibt dort. Trage persönliche Fristen zusätzlich unter „Aufgaben“ ein, damit sie im Kalender erscheinen.'],
+ 'Wie erzeuge ich eine PDF?','Wähle im Protokoll „Drucken / PDF“ und dann „Als PDF speichern“ auf deinem Gerät.'],
  notenschluessel:['Notenschlüssel','prozent punkte sek notenschluessel',tile('notenschluessel'),
  ['Wähle Sek I oder Sek II.','Gib die maximalen Punkte ein. Lies die genauen Untergrenzen direkt in der Tabelle ab.'],
  'Werden Noten eingetragen?','Der Rechner verändert keine Kursnoten.'],
@@ -64,13 +99,23 @@
  'Wo bearbeite ich den Plan?','Öffne den Stundenplan und wechsle zum Bearbeiten.'],
  vorbereitung:['Wochenplanung','vorbereitung nächste woche unterricht planen',tile('wochenplanung'),
  ['Wähle diese oder nächste Woche.','Markiere die vorbereiteten Stunden in der passenden Woche.'],
- 'Woher stammen die Einträge?','HBL nutzt deinen persönlichen Stundenplan.'],
+ 'Woher stammen die Einträge?','HBL nutzt deinen persönlichen Stundenplan. Ein Häkchen bedeutet „vorbereitet“. Der Unterricht bleibt im Plan und wird dadurch nicht als gehalten gewertet.'],
  schule:['Schulzugehörigkeit','beitritt fachgruppe gremien antrag','#hblSchoolPage h1,.mein-hbl [data-account]',
  ['Öffne in Mein HBL deine Schulzugehörigkeit.','Prüfe deine Zuordnungen und beantrage fehlende Mitgliedschaften.'],
  'Bin ich sofort Mitglied?','Ein Antrag gewährt erst nach Bestätigung Zugang.'],
  admin:['Administration','einladen lehrkräfte anträge verwaltung','#hblSchoolPage h1,.mein-hbl [data-guide-admin],'+settings,
  ['Öffne Mein HBL → Administration → Lehrkräfte.','Wähle „Neu einladen“ für neue Konten. Gib den einmaligen Link ungeöffnet weiter.','Über „Konto übernehmen“ kannst du bereits freigegebene Konten suchen und der Schule zuweisen.'],
  'Gibt es damit Leitungsrechte?','Schulverwaltung und Schulleitung haben getrennte Rechte.']
+ };
+ for(const [id,[title,terms,steps,question,answer]] of Object.entries(workflows)){
+  articles[id]=[title,terms,'',steps,question,answer];
+ }
+ const related={
+  stundenplan:['planweg','fristweg'],unterricht:['planweg'],vorbereitung:['planweg','ansichtweg'],
+  mitarbeit:['importweg','notenweg'],notenschluessel:['notenweg'],aufgaben:['fristweg'],
+  termine:['fristweg','zeitweg'],arbeitszeit:['zeitweg','ansichtweg'],layout:['ansichtweg'],konto:['ansichtweg'],
+  planweg:['importweg','fristweg','zeitweg'],importweg:['notenweg'],notenweg:['mitarbeit'],
+  fristweg:['zeitweg','aufgaben'],zeitweg:['arbeitszeit'],ansichtweg:['layout'],notizen:['fristweg']
  };
  // When the module is open, point at the actual controls for each step.
  const controls={
@@ -234,7 +279,7 @@
   function search(){
    const term=norm(q.value.trim());
    const entries=Object.keys(articles).filter(allowed);
-   const words=id=>norm([articles[id][0],articles[id][1],...articles[id][3],articles[id][4],id==='sync'?Object.keys(window.HblSyncInfo?.codes||{}).join(' '):''].join(' '));
+   const words=id=>norm([articles[id][0],articles[id][1],...articles[id][3],articles[id][4],articles[id][5],id==='sync'?Object.keys(window.HblSyncInfo?.codes||{}).join(' '):''].join(' '));
    let ids=entries.filter(id=>term.split(/\s+/).every(t=>words(id).includes(t)));
    status.textContent=term?ids.length+' Treffer':'';
    if(!ids.length){
@@ -250,6 +295,7 @@
     ['So arbeitet HBL zusammen',['muster','musterSitz','musterPlan']],
     ['Erste Schritte',['home','layout','konto','sync']],
     ['Unterricht und Planung',['unterricht','stundenplan','mitarbeit','notenschluessel','vorbereitung','aufgaben','termine','kalender']],
+    ['Wie funktioniert das Zusammenspiel?',Object.keys(workflows)],
     ['Arbeitsplatz',['arbeitszeit','notizen','links','faecher','suche']],
     ['Zusammenarbeit',['chat','push','schule','admin']]
    ]){
@@ -275,8 +321,16 @@
    }
    panel.append(glossary);
   }
-  panel.append(...(id==='sync'?[]:[list]),node('h3',question),node('p',answer),
-   button('Interaktive Einführung starten',()=>start(id==='home'?null:id),true),button('Hilfe-Center',center));
+  panel.append(...(id==='sync'?[]:[list]),node('h3',question),node('p',answer));
+  if(!Object.hasOwn(workflows,id))panel.append(button('Interaktive Einführung starten',()=>start(id==='home'?null:id),true));
+  const links=(related[id]||[]).filter(allowed);
+  if(links.length){
+   const next=node('div','');next.className='guide-results';
+   next.append(node('h3','Passt dazu'));
+   for(const key of links)next.append(button(articles[key][0]+' ›',()=>article(key)));
+   panel.append(next);
+  }
+  panel.append(button('Hilfe-Center',center));
  }
  function target(id){
   if(!allowed(id))return;

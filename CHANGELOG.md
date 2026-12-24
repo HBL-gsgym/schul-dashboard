@@ -1,3 +1,8 @@
+## v11.7.9 – Hilfe für den Unterrichtsalltag · Codex
+
+- Sechs neue Fragen erklären, wie Stundenplan, Schülerimport, Mitarbeit, Noten, Fristen, Kalender, Arbeitszeit und Arbeitsansichten zusammenhängen. „Passt dazu“ führt direkt zu verwandten Anleitungen.
+- Die Hilfesuche berücksichtigt auch Antworten. Die Hinweise zu Wochenplanung, Protokollen, PDF und Sicherung bei Synchronisationskonflikten sind ergänzt.
+
 ## v11.7.8 – Offene Schulanträge · Codex
 
 - Schuladmins sehen die Zahl offener Anträge bei den Einstellungen, bei „Mein HBL“ und an der Schaltfläche „Administration“. Nach einer Entscheidung aktualisiert sich der Zähler. Bei null verschwindet er.
