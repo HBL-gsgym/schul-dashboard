@@ -31,3 +31,15 @@
 .hbl-school-directory,#hblSchoolPage article{overflow-wrap:anywhere}
 #hblSchoolPage article p{margin:5px 0}
 #hblSchoolPage article details{border:0;padding-bottom:0}
+.school-profiles{display:grid;gap:10px;margin:12px 0}
+#hblSchoolPage .school-profiles article{min-width:0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.school-profile-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.school-profile-title span{background:var(--panel);padding:4px 9px;border-radius:20px;font-size:.85rem}
+.school-profiles summary{padding:9px 0}
+.school-profiles details:first-of-type summary{font-weight:700}
+.school-memberships{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.school-memberships small{grid-column:1/-1}
+.school-memberships label:not([hidden]){display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px}
+.school-memberships label:has(:checked){font-weight:700}
+#hblSchoolPage .school-memberships input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--accent)}
+#hblSchoolPage .hbl-school-section>input[type=search]{width:100%}

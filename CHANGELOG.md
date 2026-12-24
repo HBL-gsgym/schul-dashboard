@@ -1,3 +1,8 @@
+## v11.7.1 – Lehrkräfteprofile · Codex
+
+- Unter Administration → Lehrkräfte nach Namen, Fachgruppe oder Gremium suchen. Die Profile zeigen Schulzugang und zugeordnete Gruppen.
+- „Gruppen bearbeiten“ speichert jedes Häkchen einzeln. Bei abgelehnter Änderung wird die Auswahl zurückgesetzt. Der Schulzugang bleibt separat bedienbar.
+
 ## v11.7.0 – Administrationszentrale · Codex
 
 - Die Administration öffnet mit Kacheln für Lehrkräfte, Anträge, Fachgruppen, Gremien und Schuleinstellungen. Offene Anträge sind farbig hervorgehoben. „Übersicht“ führt zurück zur gewählten Kachel.
