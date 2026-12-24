@@ -74,7 +74,7 @@
   const card=node('article'),title=node('div'),summary=node('p');
   title.className='school-profile-title';
   const self=m.user_id===window.hblCloudUser?.()?.id;
-  title.append(node('strong',memberName(m)),node('span',statuses[m.status]));
+  title.append(node('strong',memberName(m)),node('span','Schulzugang: '+(statuses[m.status]||'Unbekannt')));
   card.append(title,summary);
   function refresh(){
    const names=m.groups.map(groupName).filter(Boolean);
@@ -88,13 +88,14 @@
   }
   const access=node('details');
   access.append(node('summary','Schulzugang ändern'));
-  const status=select('Schulzugang','status',[['active','Bestätigen'],['suspended','Sperren'],['revoked','Entziehen']]);
-  const control=status.querySelector('select');
-  if(m.status==='invited')control.prepend(new Option('Eingeladen','invited'));
-  control.value=m.status;
-  access.append(form([status],'Status speichern',d=>{
-   if(!d.get('status')||d.get('status')===m.status)return;
-   if(d.get('status')==='revoked'&&!confirm('Schulzugehörigkeit und Gruppenmitgliedschaften entziehen?'))return;
+  const actions=[['active','Bestätigen'],['suspended','Sperren'],['revoked','Entziehen']];
+  const status=select('Änderung','status',[['','Bitte wählen'],...actions.filter(([value])=>value!==m.status)]);
+  status.querySelector('select').required=true;
+  access.append(form([status],'Status speichern',(d,note)=>{
+   if(d.get('status')==='revoked'&&!confirm('Schulzugehörigkeit und Gruppenmitgliedschaften entziehen?')){
+    note.textContent='Schulzugang unverändert.';
+    return;
+   }
    return change('member_status',{user_id:m.user_id,status:d.get('status')});
   }));
   const editor=node('details');editor.append(node('summary','Gruppen bearbeiten'));

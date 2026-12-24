@@ -1,3 +1,7 @@
+## v11.7.7 – Schulzugang · Codex · 24.12.2026
+
+- Die Lehrkräfteübersicht zeigt den aktuellen Schulzugang direkt beim Namen. Unter „Schulzugang ändern“ stehen nur mögliche Änderungen zur Auswahl.
+
 ## v11.7.6 – Dialoge auf kleinen Bildschirmen · Codex
 
 - In der Benutzer- und Chatverwaltung und bei Schulveranstaltungen heißt die Schaltfläche „Schließen“. Sie bleibt beim Scrollen neben der Überschrift erreichbar und verdeckt sie nicht.
