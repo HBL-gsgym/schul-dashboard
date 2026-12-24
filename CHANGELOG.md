@@ -1,3 +1,9 @@
+## v11.7.4 – Fachgruppen und Gremien · Codex
+
+- Gruppenkarten zeigen bestätigte Mitglieder und offene Einladungen getrennt. Gruppen und Lehrkräfte lassen sich durchsuchen. Bereits zugeordnete Personen stehen beim ersten Öffnen oben.
+- Häkchen speichern jede Zuordnung direkt. „Gruppe bearbeiten“ bündelt Namen und Verfügbarkeit im Katalog. Archivierte Gruppen stehen separat.
+- Die Karten nutzen die bereits geladenen Verwaltungsdaten. Beim Öffnen entfällt die zusätzliche Abfrage der Mitgliederliste.
+
 ## v11.7.3 – Antragsverwaltung · Codex
 
 - Die Antragskarten zeigen Person, Anliegen und betroffene Gruppe. Bei Katalogvorschlägen erklärt ein Hinweis, dass die Bestätigung keine Mitgliedschaft vergibt.

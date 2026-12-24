@@ -50,6 +50,15 @@
 .school-intake .hbl-school-form [hidden]{display:none}
 .school-intake :is(input,select){min-width:0;box-sizing:border-box}
 .school-intake input[type=search]{width:100%}
+.school-catalog summary{padding:10px 0;overflow-wrap:anywhere}
+.school-catalog>details:first-of-type>summary{color:var(--accent);font-weight:700}
+.school-catalog>input{margin-top:10px}
+#hblSchoolPage .school-group{margin-top:10px;padding:4px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.school-group>summary small{display:block;margin:4px 0 0 1.15rem}
+.school-roster{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;overflow-wrap:anywhere}
+.school-roster .school-memberships{gap:0 12px;max-height:45vh;overflow:auto;align-items:start}
+.school-roster label{padding:0 5px}
+.school-roster label:has(:checked){background:var(--panel);border-radius:8px}
 .school-profiles{display:grid;gap:10px;margin:12px 0}
 #hblSchoolPage .school-profiles article{min-width:0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
 .school-profile-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}

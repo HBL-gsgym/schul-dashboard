@@ -52,6 +52,24 @@
  }
  async function change(op,params){await call(op,params);await load();}
  function section(title,...children){const box=node('section');box.className='hbl-school-section';box.append(node('h2',title),...children);return box;}
+ function bindMembership(field,m,id,name,message,refresh){
+  const restrict=()=>{field.disabled=m.user_id===window.hblCloudUser?.()?.id||!field.checked&&!['active','invited'].includes(m.status);};
+  restrict();
+  field.onchange=async()=>{
+   const enabled=field.checked;
+   field.disabled=true;
+   message.textContent=name+' wird gespeichert …';
+   try{
+    await call('group_member',{user_id:m.user_id,group_id:id,enabled});
+    if(!field.isConnected)return;
+    m.groups=enabled?[...new Set([...m.groups,id])]:m.groups.filter(g=>g!==id);
+    refresh();
+    message.textContent=name+(enabled?' hinzugefügt.':' entfernt.');
+   }catch(error){
+    field.checked=!enabled;message.textContent=name+' · '+error.message;
+   }finally{restrict();}
+  };
+ }
  function teacherProfile(m){
   const card=node('article'),title=node('div'),summary=node('p');
   title.className='school-profile-title';
@@ -96,22 +114,7 @@
     if(!options.length)box.append(node('small','Keine Gruppen verfügbar.'));
     for(const field of box.querySelectorAll('input[type=checkbox]')){
      const id=field.value,name=groupName(id);
-     const restrict=()=>{field.disabled=!field.checked&&!['active','invited'].includes(m.status);};
-     restrict();
-     field.onchange=async()=>{
-      const enabled=field.checked;
-      field.disabled=true;
-      message.textContent=name+' wird gespeichert …';
-      try{
-       await call('group_member',{user_id:m.user_id,group_id:id,enabled});
-       if(!card.isConnected)return;
-       m.groups=enabled?[...new Set([...m.groups,id])]:m.groups.filter(g=>g!==id);
-       refresh();
-       message.textContent=name+(enabled?' hinzugefügt.':' entfernt.');
-      }catch(error){
-       field.checked=!enabled;message.textContent=name+' · '+error.message;
-      }finally{restrict();}
-     };
+     bindMembership(field,m,id,name,message,refresh);
     }
     body.append(box);
    }
@@ -208,25 +211,81 @@
   search.oninput=()=>{for(const row of list.children)row.hidden=!row.dataset.memberSearch.includes(search.value.toLocaleLowerCase('de').trim());};
   return section('Lehrkräfte',actions,search,list);
  }
- function groupPane(kind){
-  const list=node('div');
-  for(const g of (adminData.groups||groups()).filter(g=>g.kind===kind)){
-   const box=node('details');const roster=node('p');
-   box.append(node('summary',g.name+(g.active===false?' · Archiviert':'')),roster);
-   const active=input('Im Katalog verfügbar','active','checkbox','yes');active.querySelector('input').checked=g.active!==false;
-   box.append(form([input('Name','name','text',g.name,true),active],'Gruppe speichern',d=>change('group_settings',{group_id:g.id,name:d.get('name'),active:d.has('active')})));
-   box.ontoggle=async()=>{if(!box.open||g.active===false)return;try{const members=await call('group_roster',{group_id:g.id});roster.textContent=members.map(memberName).join(', ')||'Keine bestätigten Mitglieder.';}catch(e){roster.textContent=e.message;}};
-   const candidates=adminData.members.filter(m=>m.status==='active'||m.status==='invited');
-   if(candidates.length&&g.active!==false)box.append(form([select('Lehrkraft','user_id',candidates.map(m=>[m.user_id,memberName(m)])),select('Zuordnung','enabled',[['true','Hinzufügen'],['false','Entfernen']])],'Zuordnung speichern',
-    d=>change('group_member',{group_id:g.id,user_id:d.get('user_id'),enabled:d.get('enabled')==='true'})));
-   list.append(box);
+ function groupCard(g,candidates){
+  const card=node('details'),summary=node('summary'),counts=node('small');
+  card.className='school-group';
+  summary.append(node('strong',g.name),counts);card.append(summary);
+  const assigned=m=>m.groups.includes(g.id);
+  function refresh(){
+   const members=candidates.filter(assigned);
+   const active=members.filter(m=>m.status==='active').length,invited=members.length-active;
+   counts.textContent=active+(active===1?' Mitglied':' Mitglieder')+
+    (invited?' · '+invited+(invited===1?' Einladung offen':' Einladungen offen'):'');
   }
-  return section(kind==='subject'?'Fachgruppen':'Gremien',form([input('Neuer Name','name','text','',true)],'Hinzufügen',d=>{
+  refresh();
+  const settings=node('details');
+  const active=input('Im Katalog verfügbar','active','checkbox','yes');
+  active.querySelector('input').checked=g.active!==false;
+  settings.append(node('summary','Gruppe bearbeiten'),form([input('Name','name','text',g.name,true),active],'Gruppe speichern',
+   d=>change('group_settings',{group_id:g.id,name:d.get('name').trim(),active:d.has('active')})));
+  card.append(settings);
+  if(g.active===false)return card;
+  card.ontoggle=()=>{
+   if(!card.open||card.querySelector('.school-roster'))return;
+   const roster=node('div'),search=node('input'),message=node('small'),list=node('div');
+   roster.className='school-roster';list.className='school-memberships';
+   search.type='search';search.placeholder='Lehrkraft suchen';search.setAttribute('aria-label',search.placeholder);
+   message.setAttribute('role','status');message.textContent='Änderungen werden sofort gespeichert.';
+   const empty=node('p','Keine passende Lehrkraft gefunden.');
+   const rows=[];
+   for(const m of [...candidates].sort((a,b)=>Number(assigned(b))-Number(assigned(a)))){
+    const name=memberName(m),self=m.user_id===window.hblCloudUser?.()?.id;
+    const label=input(name+(self?' (du)':'')+(m.status==='invited'?' · Eingeladen':''),'member','checkbox',m.user_id);
+    const field=label.querySelector('input');field.checked=assigned(m);
+    label.prepend(field);
+    bindMembership(field,m,g.id,name,message,refresh);
+    rows.push({label,name:name.toLocaleLowerCase('de')});list.append(label);
+   }
+   search.oninput=()=>{
+    const q=search.value.trim().toLocaleLowerCase('de');
+    for(const row of rows)row.label.hidden=!row.name.includes(q);
+    empty.hidden=rows.some(row=>!row.label.hidden);
+   };
+   search.oninput();
+   roster.append(search,message,list,empty);settings.before(roster);
+  };
+  return card;
+ }
+ function groupPane(kind){
+  const title=kind==='subject'?'Fachgruppen':'Gremien';
+  const create=node('details'),archive=node('details'),list=node('div'),search=node('input');
+  create.append(node('summary',kind==='subject'?'+ Fachgruppe':'+ Gremium'));
+  archive.append(node('summary','Archiviert'));
+  const candidates=adminData.members.filter(m=>['active','invited'].includes(m.status))
+   .sort((a,b)=>memberName(a).localeCompare(memberName(b),'de'));
+  const cards=(adminData.groups||groups()).filter(g=>g.kind===kind).map(g=>{
+   const card=groupCard(g,candidates);
+   (g.active===false?archive:list).append(card);
+   return {card,name:g.name.toLocaleLowerCase('de')};
+  });
+  const empty=node('p','Keine passenden Gruppen gefunden.');
+  search.type='search';search.placeholder=title+' durchsuchen';search.setAttribute('aria-label',search.placeholder);
+  search.oninput=()=>{
+   const q=search.value.trim().toLocaleLowerCase('de');
+   for(const row of cards)row.card.hidden=!row.name.includes(q);
+   archive.hidden=!archive.querySelector('.school-group:not([hidden])');
+   if(q)archive.open=!archive.hidden;
+   empty.hidden=cards.some(row=>!row.card.hidden);
+  };
+  search.oninput();
+  create.append(form([input('Neuer Name','name','text','',true)],'Hinzufügen',d=>{
    const name=String(d.get('name')).trim();
    const close=groups().find(g=>g.kind===kind&&(g.name.toLocaleLowerCase('de').includes(name.toLocaleLowerCase('de'))||name.toLocaleLowerCase('de').includes(g.name.toLocaleLowerCase('de'))));
    if(close&&!confirm('Ähnlicher Eintrag: '+close.name+'. Trotzdem hinzufügen?'))return;
    return change('create_group',{kind,name});
-  }),list);
+  }));
+  const pane=section(title,create,search,list,archive,empty);
+  pane.classList.add('school-catalog');return pane;
  }
  function requestPane(){
   const requests=adminData.requests;
