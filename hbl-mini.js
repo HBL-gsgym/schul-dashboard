@@ -261,6 +261,7 @@
   const shortcut=nav.querySelector('[data-mini-action=chat]');
   shortcut.hidden=home||!chat||chat.hidden;
   markChat(shortcut,count);
+  window.HblSchool?.paintRequests();
  }
  // One contextual shortcut inside the active tile, never beside the board.
  const detailHelp=document.createElement('button');

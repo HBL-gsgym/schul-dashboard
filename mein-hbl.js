@@ -254,6 +254,7 @@ window.openMeinHbl=function(){
   const allowed=schoolAdmin||!!window.hblCanManageUsers?.();
   if(allowed&&!admin.isConnected)get('[data-services]').append(admin);
   else if(!allowed&&admin.isConnected)admin.remove();
+  if(allowed)window.HblSchool?.paintRequests();
   if(dialog.open)filterSettings();
  }
  syncAdminAccess();

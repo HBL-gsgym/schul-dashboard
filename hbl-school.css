@@ -1,5 +1,13 @@
 
 #hblSchoolPage{max-width:1050px;margin:auto;padding:20px clamp(12px,3vw,30px);min-width:0}
+button[data-school-count]{position:relative}
+button[data-school-count]::after{
+ content:attr(data-school-count);display:inline-grid;place-items:center;box-sizing:border-box;
+ min-width:19px;height:19px;padding:0 4px;border-radius:12px;background:#bc153e;color:white;
+ font:700 11px/1 system-ui;box-shadow:0 0 0 1px #fff9;pointer-events:none
+}
+button[data-school-count]:not([data-guide-admin])::after{position:absolute;top:0;right:0}
+.mein-hbl .settings-group button[data-guide-admin][data-school-count]::after{content:attr(data-school-count);width:auto;height:19px;border:0;transform:none;margin:0 0 0 auto}
 #hblSchoolPage h1{margin:0 0 10px}
 #hblSchoolPage .school-hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(142px,30%)),1fr));gap:10px;margin:14px 0}
 #hblSchoolPage .school-hub button{

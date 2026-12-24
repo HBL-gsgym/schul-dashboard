@@ -1,3 +1,8 @@
+## v11.7.8 – Offene Schulanträge · Codex
+
+- Schuladmins sehen die Zahl offener Anträge bei den Einstellungen, bei „Mein HBL“ und an der Schaltfläche „Administration“. Nach einer Entscheidung aktualisiert sich der Zähler. Bei null verschwindet er.
+- HBL prüft beim Start und beim Zurückkehren mit 30 Sekunden Mindestabstand sowie bei sichtbarer App nach fünf Minuten. Die bestehende geschützte Verwaltungsabfrage liefert die Anträge. Keine Push-Nachricht und keine neue Datenbankstruktur.
+
 ## v11.7.7 – Schulzugang · Codex · 24.12.2026
 
 - Die Lehrkräfteübersicht zeigt den aktuellen Schulzugang direkt beim Namen. Unter „Schulzugang ändern“ stehen nur mögliche Änderungen zur Auswahl.
