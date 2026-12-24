@@ -31,6 +31,16 @@
 .hbl-school-directory,#hblSchoolPage article{overflow-wrap:anywhere}
 #hblSchoolPage article p{margin:5px 0}
 #hblSchoolPage article details{border:0;padding-bottom:0}
+.school-intake{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#hblSchoolPage .school-intake details{flex:1 1 135px;min-width:0;padding:0;border:0}
+.school-intake details[open]{flex-basis:100%}
+.school-intake summary{padding:12px;border-radius:10px;background:var(--panel2);font-weight:700}
+.school-intake details[open] summary{color:var(--accent)}
+.school-intake .hbl-school-directory{display:grid;min-width:0;gap:8px}
+.school-intake .hbl-school-form{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.school-intake .hbl-school-form [hidden]{display:none}
+.school-intake :is(input,select){min-width:0;box-sizing:border-box}
+.school-intake input[type=search]{width:100%}
 .school-profiles{display:grid;gap:10px;margin:12px 0}
 #hblSchoolPage .school-profiles article{min-width:0;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
 .school-profile-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}

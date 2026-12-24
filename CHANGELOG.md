@@ -1,3 +1,8 @@
+## v11.7.2 – Lehrkräfte einladen und Konten übernehmen · Codex
+
+- „Neu einladen“ und „Konto übernehmen“ stehen direkt über der Lehrkräfteliste. Einmalige Links lassen sich kopieren. Bei bereits vorhandenen Konten führt „Konto suchen“ zur Übernahme.
+- Freigegebene Konten nach E-Mail oder verfügbarem Benutzernamen suchen und Schulzuordnung ausdrücklich bestätigen. Fachgruppen und Gremien sind getrennt auswählbar. Bestehende Berechtigungen bleiben erhalten.
+
 ## v11.7.1 – Lehrkräfteprofile · Codex
 
 - Unter Administration → Lehrkräfte nach Namen, Fachgruppe oder Gremium suchen. Die Profile zeigen Schulzugang und zugeordnete Gruppen.

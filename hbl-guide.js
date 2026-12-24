@@ -69,7 +69,7 @@
  ['Öffne in Mein HBL deine Schulzugehörigkeit.','Prüfe deine Zuordnungen und beantrage fehlende Mitgliedschaften.'],
  'Bin ich sofort Mitglied?','Ein Antrag gewährt erst nach Bestätigung Zugang.'],
  admin:['Administration','einladen lehrkräfte anträge verwaltung','#hblSchoolPage h1,.mein-hbl [data-guide-admin],'+settings,
- ['Öffne Mein HBL → Administration.','Prüfe die Berechtigungen und ordne Lehrkräfte nur den vorgesehenen Gruppen zu.'],
+ ['Öffne Mein HBL → Administration → Lehrkräfte.','Wähle „Neu einladen“ für neue Konten. Gib den einmaligen Link ungeöffnet weiter.','Über „Konto übernehmen“ kannst du bereits freigegebene Konten suchen und der Schule zuweisen.'],
  'Gibt es damit Leitungsrechte?','Schulverwaltung und Schulleitung haben getrennte Rechte.']
  };
  // When the module is open, point at the actual controls for each step.

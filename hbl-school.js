@@ -120,65 +120,93 @@
   card.append(editor,access);return card;
  }
  function teacherPane(){
-  const choices=()=>groupChooser(groups());
+  const actions=node('div');actions.className='school-intake';
   const identity=()=>[input('Vorname','first_name','text','',true),input('Nachname','last_name','text','',true)];
-  const invite=node('details');invite.append(node('summary','+ Lehrkraft hinzufügen'),form([...identity(),input('E-Mail','email','email','',true),choices()],'Einladungslink erstellen',async(data,note)=>{
+  function choices(){
+   return [['subject','Fachgruppen'],['committee','Gremien']].map(([kind,title])=>{
+    const box=groupChooser(groups().filter(g=>g.kind===kind));
+    box.querySelector('legend').textContent=title;
+    const search=box.querySelector('input[type=search]');
+    search.placeholder=title+' durchsuchen';search.setAttribute('aria-label',search.placeholder);
+    return box;
+   });
+  }
+  const invite=node('details'),existing=node('details');
+  invite.name=existing.name='school-intake';
+  actions.append(invite,existing);
+  invite.append(node('summary','+ Neu einladen'),node('p','Für Lehrkräfte ohne HBL-Konto. Gib den Link anschließend persönlich weiter.'));
+  const invitation=form([...identity(),input('E-Mail','email','email','',true),...choices()],'Einladungslink erstellen',async(data,note)=>{
    const params=Object.fromEntries(data);params.groups=data.getAll('group');
    const result=await hblCloudClient.functions.invoke('hbl-school-invite',{body:params});
    if(result.error){
     const failure=await result.error.context?.json?.().catch(()=>null);
+    if(failure?.error?.startsWith('Konto bereits vorhanden')){
+     note.replaceChildren(node('span','Für diese Adresse gibt es bereits ein Konto.'),button('Konto suchen',()=>{
+      existing.open=true;invite.open=false;
+      filter.value=params.email.trim();filter.oninput();filter.focus();
+      for(const key of ['first_name','last_name'])assignment.elements[key].value=params[key];
+     }));return;
+    }
     throw Error(failure?.error||'Einladung fehlgeschlagen.');
    }
    if(!result.data?.action_link)throw Error('Kein Einladungslink erhalten.');
    const link=node('input');link.value=result.data.action_link;link.readOnly=true;link.setAttribute('aria-label','Einmaliger Einrichtungslink');
-   note.replaceChildren(node('span','Einmaligen Link nur an diese Lehrkraft weitergeben.'),link,
-    button('Link kopieren',async()=>{try{await navigator.clipboard.writeText(link.value);}catch(_){link.select();}}));
-  }));
-  const eligible=node('details');eligible.append(node('summary','Bestehendes Konto einzeln übernehmen'));
-  eligible.open=adminData.eligible.length>0;
-  const assign=(accounts,ownerList=false)=>form([
-   select(ownerList?'Dashboard-Konto':'Freigegebenes Konto','user_id',[['','Bitte auswählen'],...accounts.map(m=>[m.id,[m.username,m.email].filter(Boolean).join(' · ')])]),
-   ...identity(),choices()
-  ],'Der Schule zuweisen',async d=>{
-   const selected=accounts.find(account=>account.id===d.get('user_id'));
-   if(!selected)throw Error('Bitte ein Konto auswählen.');
-   if(!confirm(selected.email+' dieser Schule zuweisen?'))return;
-   if(ownerList)await call('allow_existing',{email:selected.email});
-   await change('assign_existing',{...Object.fromEntries(d),groups:d.getAll('group')});
+   const feedback=node('span');feedback.setAttribute('role','status');
+   const copy=button('Link kopieren',async()=>{
+    try{await navigator.clipboard.writeText(link.value);feedback.textContent='Link kopiert.';}
+    catch(_){link.focus();link.select();feedback.textContent='Bitte den markierten Link manuell kopieren.';}
+   });
+   invitation.replaceChildren(node('strong','Einladung für '+params.email),node('span','Nur einmal verwendbar. Bitte nicht selbst öffnen.'),link,copy,feedback,button('Fertig',()=>{link.value='';void load();}));
+   copy.focus();
   });
-  if(adminData.eligible.length)eligible.append(assign(adminData.eligible));
-  else eligible.append(node('p','Kein Konto zur Einzelübernahme freigegeben. Die Lehrkraft kann auch selbst einen Beitrittsantrag stellen.'));
-  if(window.hblCanManageUsers?.()){
-   const directory=node('details');directory.append(node('summary','Angelegte Dashboard-Konten anzeigen'));
-   const content=node('div');directory.append(content);eligible.append(directory);
-   directory.ontoggle=async()=>{
-    if(!directory.open||content.dataset.loaded)return;
-    content.dataset.loaded='true';content.textContent='Konten werden geladen …';
-    try{
-     const accounts=await window.hblListManagedUsers();
-     if(!directory.isConnected)return;
-     const members=new Map(adminData.members.map(m=>[m.user_id,m]));
-     const list=node('ul');list.className='hbl-school-directory';
-     for(const account of accounts){
-      const membership=members.get(account.id);
-      const state=membership?'Schule: '+statuses[membership.status]:
-       !account.is_member?'Dashboard nicht freigegeben':!account.confirmed_at?'E-Mail unbestätigt':'Ohne Schulzuordnung';
-      list.append(node('li',[account.username,account.email,state].filter(Boolean).join(' · ')));
-     }
-     content.replaceChildren(list);
-     const selectable=accounts.filter(a=>a.is_member&&a.confirmed_at&&!members.has(a.id));
-     if(selectable.length)content.append(assign(selectable,true));
-     else content.append(node('p','Keine bestätigten, freigegebenen Konten ohne Schulzuordnung.'));
-    }catch(error){delete content.dataset.loaded;content.textContent=error.message;}
-   };
-  }
+  invite.append(invitation);
+  existing.append(node('summary','Konto übernehmen'),node('p','Für bestehende HBL-Konten. Der persönliche Arbeitsplatz bleibt erhalten.'));
+  const filter=node('input');filter.type='search';filter.placeholder='Benutzername oder E-Mail';filter.setAttribute('aria-label',filter.placeholder);
+  const accounts=new Map(adminData.eligible.map(a=>[a.id,a]));
+  const approved=new Set(accounts.keys());
+  const directory=node('div');directory.className='hbl-school-directory';
+  const status=node('small');status.setAttribute('role','status');
+  const account=select('Konto','user_id',[]),picker=account.querySelector('select');picker.required=true;
+  const consent=input('Dieses Konto der Schule zuweisen','confirm','checkbox','yes',true);
+  const check=consent.querySelector('input');
+  picker.onchange=()=>{check.checked=false;consent.firstChild.textContent=(accounts.get(picker.value)?.email||'Dieses Konto')+' der Schule zuweisen';};
+  filter.oninput=()=>{
+   const q=filter.value.trim().toLocaleLowerCase('de');
+   const matches=[...accounts.values()].filter(a=>[a.username,a.email].join(' ').toLocaleLowerCase('de').includes(q));
+   picker.replaceChildren(new Option('Bitte auswählen',''));
+   for(const a of matches)picker.add(new Option([a.username,a.email].filter(Boolean).join(' · '),a.id));
+   if(matches.length===1)picker.selectedIndex=1;
+   picker.onchange();
+   status.textContent=matches.length?matches.length+' zuweisbar · Ohne Schulzuordnung':'Kein passendes freigegebenes Konto. Alternativ kann die Lehrkraft den Schulbeitritt beantragen.';
+  };
+  filter.oninput();
+  directory.append(filter,status,account);
+  const assignment=form([directory,...identity(),...choices(),consent],'Der Schule zuweisen',async d=>{
+   const selected=accounts.get(d.get('user_id'));
+   if(!selected||!d.has('confirm'))throw Error('Bitte die Zuordnung bestätigen.');
+   if(!approved.has(selected.id))await call('allow_existing',{email:selected.email});
+   await change('assign_existing',{user_id:selected.id,first_name:d.get('first_name'),last_name:d.get('last_name'),groups:d.getAll('group')});
+  });
+  existing.append(assignment);
+  let loaded=false;
+  existing.ontoggle=async()=>{
+   if(!existing.open||loaded||!window.hblCanManageUsers?.())return;
+   loaded=true;status.textContent='Konten werden geladen …';
+   try{
+    const users=await window.hblListManagedUsers();
+    if(!existing.isConnected)return;
+    const members=new Set(adminData.members.map(m=>m.user_id));
+    for(const a of users)if(a.is_member&&a.confirmed_at&&!members.has(a.id))accounts.set(a.id,a);
+    filter.oninput();
+   }catch(error){loaded=false;status.textContent=error.message;}
+  };
   const search=node('input');search.type='search';search.placeholder='Name, Fachgruppe oder Gremium suchen';search.setAttribute('aria-label',search.placeholder);
   const list=node('div');list.className='school-profiles';
   for(const m of [...adminData.members].sort((a,b)=>memberName(a).localeCompare(memberName(b),'de'))){
    list.append(teacherProfile(m));
   }
   search.oninput=()=>{for(const row of list.children)row.hidden=!row.dataset.memberSearch.includes(search.value.toLocaleLowerCase('de').trim());};
-  return section('Lehrkräfte',search,list,invite,eligible);
+  return section('Lehrkräfte',actions,search,list);
  }
  function groupPane(kind){
   const list=node('div');
