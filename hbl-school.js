@@ -1,7 +1,7 @@
 /* School organization shares the dashboard navigation and account session. */
 (()=>{
  let host,screen,view='overview',overview,adminData,epoch=0;
- const labels={overview:'Übersicht',teachers:'Lehrkräfte',requests:'Anträge',subjects:'Fachgruppen',committees:'Gremien',settings:'Schuleinstellungen'};
+ const labels={overview:'Übersicht',teachers:'Lehrkräfte',requests:'Anträge',subjects:'Fachgruppen',committees:'Gremien',accounts:'Benutzerkonten',settings:'Schuleinstellungen'};
  const statuses={active:'Bestätigt',invited:'Eingeladen',suspended:'Gesperrt',revoked:'Entzogen',pending:'Offen',approved:'Bestätigt',rejected:'Abgelehnt'};
  const kinds={join:'Schulbeitritt',membership:'Mitgliedschaft',subject:'Vorgeschlagenes Fach',committee:'Vorgeschlagenes Gremium'};
  const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
@@ -150,11 +150,14 @@
  }
  function renderAdmin(){
   if(!overview.admin||!adminData){host.append(node('p','Die Schulverwaltung ist für dieses Konto nicht freigegeben.'));return;}
-  const tabs=node('nav');tabs.className='hbl-school-tabs';tabs.setAttribute('aria-label','Schulverwaltung');
-  for(const [id,text] of Object.entries(labels)){
-   const tab=button(text,()=>{view=id;render();});if(id===view)tab.setAttribute('aria-current','page');tabs.append(tab);
+  if(view!=='overview'){
+   const previous=view;
+   const back=button('‹ Übersicht',()=>{
+    view='overview';render();
+    host.querySelector('[data-admin-area="'+previous+'"]')?.focus();
+   });
+   back.className='school-return';host.append(back);
   }
-  host.append(tabs);
   if(view==='teachers'){host.append(teacherPane());return;}
   if(view==='subjects'||view==='committees'){host.append(groupPane(view==='subjects'?'subject':'committee'));return;}
   if(view==='requests'){
@@ -186,12 +189,33 @@
    host.append(section('Schuleinstellungen',form(['name','state','address','contact'].map((key,i)=>input(['Schulname','Bundesland','Anschrift','Kontakt'][i],key,'text',adminData.school[key],i<2)),'Speichern',d=>change('school_settings',Object.fromEntries(d))),
     node('p','Schuladministratoren verwalten die Organisation. Schulleitungsrechte werden separat vergeben.')));return;
   }
-  const counts=[['Bestätigte Lehrkräfte',adminData.members.filter(m=>m.status==='active').length],['Offene Anträge',adminData.requests.length],['Fachgruppen',groups().filter(g=>g.kind==='subject').length],['Gremien',groups().filter(g=>g.kind==='committee').length]];
+  const grid=node('nav');grid.className='school-hub';grid.setAttribute('aria-label','Schulverwaltung');
+  const members=status=>adminData.members.filter(m=>m.status===status).length;
+  const pending=adminData.requests.length;
+  function tile(id,icon,info,action){
+   const b=button('',action||(()=>{
+    view=id;render();
+    host.querySelector('.school-return').focus({preventScroll:true});window.scrollTo(0,0);
+   }));
+   b.dataset.adminArea=id;
+   const badge=node('span');badge.className='mini-badge';badge.append(hblNavIcon(icon));
+   const detail=node('span',info);
+   if(id==='requests'&&pending)detail.className='school-pending';
+   b.append(badge,node('strong',labels[id]),detail);grid.append(b);
+  }
+  tile('teachers','account',members('active')+' bestätigt · '+members('invited')+' eingeladen');
+  tile('requests','bell',pending?pending+' offen':'Keine offenen Anträge');
+  for(const [id,kind,icon] of [['subjects','subject','subjects'],['committees','committee','chat']]){
+   const count=groups().filter(g=>g.kind===kind).length;
+   tile(id,icon,count+(count===1?' Gruppe':' Gruppen'));
+  }
+  if(window.hblCanManageUsers?.())tile('accounts','shield','Global verwalten',()=>window.hblOpenAdminUsers?.());
+  tile('settings','settings',[adminData.school.name,adminData.school.state].filter(Boolean).join(' · '));
+  host.append(grid);
   const audit=section('Letzte Änderungen');
   const operations={bootstrap:'Schule eingerichtet',invite:'Lehrkraft eingeladen',assign_existing:'Konto zugeordnet',allow_existing:'Konto zur Übernahme freigegeben',group_member:'Gruppe geändert',member_status:'Schulzugang geändert',create_group:'Gruppe angelegt',group_settings:'Gruppe geändert',decide:'Antrag entschieden',school_settings:'Schulprofil geändert',accept_existing_invitation:'Einladung angenommen'};
   for(const item of adminData.audit)audit.append(node('p',new Date(item.recorded_at).toLocaleString('de-DE')+' · '+(operations[item.action]||item.action)));
-  host.append(section('Übersicht',...counts.map(([title,count])=>node('p',title+': '+count))),audit);
-  if(window.hblCanManageUsers?.())host.append(section('Bestehende Kontoverwaltung',button('Globale Benutzerverwaltung öffnen',()=>window.hblOpenAdminUsers?.())));
+  host.append(audit);
  }
  function renderSelf(){
   const school=overview.school;

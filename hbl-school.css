@@ -1,7 +1,20 @@
 
 #hblSchoolPage{max-width:1050px;margin:auto;padding:20px clamp(12px,3vw,30px);min-width:0}
 #hblSchoolPage h1{margin:0 0 10px}
-.hbl-school-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#hblSchoolPage .school-hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(142px,30%)),1fr));gap:10px;margin:14px 0}
+#hblSchoolPage .school-hub button{
+ --feature-gradient:linear-gradient(141deg,var(--feature-light),var(--feature-deep));
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;
+ min-width:0;height:auto;padding:clamp(10px,2vw,20px);text-align:left;white-space:normal;
+ overflow-wrap:anywhere;font:inherit;line-height:1.35;color:var(--text);border:1px solid var(--line);border-radius:16px;
+ background:linear-gradient(125deg,color-mix(in srgb,var(--feature-light) 15%,transparent),transparent 90%),var(--panel)
+}
+.school-hub button>*{max-width:100%}
+.school-hub strong{hyphens:auto}
+.school-hub span:last-child{font-size:.87rem}
+.school-hub .school-pending{background:#ffe5e5;color:#981b23;border-radius:8px;padding:2px 7px;font-weight:700}
+#hblSchoolPage .school-hub button:is(:hover,:focus-visible){border-color:var(--feature-deep)}
+#hblSchoolPage .school-return{min-height:44px;margin-top:8px}
 .hbl-school-section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
 .hbl-school-section article,.hbl-school-section details{padding:8px 0;border-bottom:1px solid var(--line)}
 .hbl-school-form{display:grid;gap:7px;max-width:100%;padding:8px 0}

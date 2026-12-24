@@ -1,3 +1,8 @@
+## v11.7.0 – Administrationszentrale · Codex
+
+- Die Administration öffnet mit Kacheln für Lehrkräfte, Anträge, Fachgruppen, Gremien und Schuleinstellungen. Offene Anträge sind farbig hervorgehoben. „Übersicht“ führt zurück zur gewählten Kachel.
+- Globale Benutzerkonten bleiben separat berechtigt. Das Verwaltungsprotokoll steht unter den Kacheln. Keine Änderung an Daten oder Rechten.
+
 ## v11.6.3 – Arbeitsansichten auf Kachelprofile reduziert · Codex
 
 - Die Arbeitsansicht bestimmt die Auswahl und Anordnung der Kacheln. Die Zusatzbereiche unter dem Kopf und die einzelnen Hinweisschalter entfallen. Das Plus-Menü bleibt in allen Ansichten gleich.
