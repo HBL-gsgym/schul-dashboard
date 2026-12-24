@@ -1,3 +1,9 @@
+## v11.6.3 – Arbeitsansichten auf Kachelprofile reduziert · Codex
+
+- Die Arbeitsansicht bestimmt die Auswahl und Anordnung der Kacheln. Die Zusatzbereiche unter dem Kopf und die einzelnen Hinweisschalter entfallen. Das Plus-Menü bleibt in allen Ansichten gleich.
+- Im Expertenmodus unter „Arbeit starten“ oder über die laufende Tätigkeit eine Ansicht wählen. Bei einfacher Zeiterfassung befindet sich die Auswahl unter „Mein HBL“. Der Wechsel beeinflusst den Timer nicht.
+- „Automatisch“ folgt der Tätigkeit bei detaillierter Erfassung. Wer intelligente Arbeitsansichten deaktiviert, behält das persönliche Standarddashboard. Gespeicherte Profile bleiben erhalten.
+
 ## v11.6.2 – Intelligente Vorbereitung · Codex
 
 - Im Expertenmodus „Vorbereitung“ starten oder als Arbeitsansicht wählen. Die nächste offene Stunde dieser oder der nächsten Woche ist vorausgewählt. Über die Liste lässt sich ein anderer kommender Block wählen.

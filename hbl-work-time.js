@@ -248,7 +248,7 @@
    const source=byId('hblWorkSource'),label=(current.source==='manual'?'Manuell':'Automatisch')+(detail?' · '+detail:'');
    if(source.textContent!==label)source.textContent=label;
   }
-  root.hblSetDashboardWorkMode?.(simple?'':current?.kind||'',current,serverNow());
+  root.hblSetDashboardWorkMode?.(simple?'':current?.kind||'');
   status.textContent=issue||(blockedKey?'Arbeitszeitkonflikt · Bitte Kalender und Dashboard abgleichen.':'')||(!navigator.onLine?'Offline · Zeitstand zuletzt abgeglichen.':pending?'Arbeitszeit wird gespeichert …':'');
   renderClock();
  }
@@ -544,7 +544,7 @@
  setInterval(()=>{if(!document.hidden){
   presence();
   if(getActive()?.id!==currentActivity?.id)render();
-  else{renderClock();root.hblSetDashboardWorkMode?.(simpleMode()?'':currentActivity?.kind||'',currentActivity,serverNow());}
+  else{renderClock();root.hblSetDashboardWorkMode?.(simpleMode()?'':currentActivity?.kind||'');}
  }},1000);
  setInterval(()=>{if(!document.hidden)void load();},60000);
 })(typeof window==='undefined'?globalThis:window);

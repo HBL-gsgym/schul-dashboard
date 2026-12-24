@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="hbl-version" content="11.6.2">
-<title>Schul-Dashboard HBL · v11.6.2</title>
+<meta name="hbl-version" content="11.6.3">
+<title>Schul-Dashboard HBL · v11.6.3</title>
 <style>
 #hblStartup{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:24px;background:var(--start-bg,#f4f6f8);color:var(--start-ink,#18202a);text-align:center;font-family:system-ui,sans-serif}
 html[data-startup-world=organic]{--start-bg:#f5ecdf;--start-ink:#183c2b}
@@ -1195,14 +1195,14 @@ body.dark .hbl-slot-item.shared{background:#253247;color:#ecf2fa}
 <script src="./hbl-course-page.js?v=11.0.0"></script>
 <link rel="stylesheet" href="./hbl-course-page.css?v=10.19.4">
 <link rel="stylesheet" href="./hbl-quickbar.css?v=9.0.0">
-<script defer src="./mein-hbl.js?v=11.6.2"></script><script defer src="./hbl-music.js?v=11.0.0"></script>
+<script defer src="./mein-hbl.js?v=11.6.3"></script><script defer src="./hbl-music.js?v=11.0.0"></script>
 <link rel="stylesheet" href="./hbl-mini.css?v=11.2.0">
 <link rel="stylesheet" href="./hbl-clock.css?v=11.5.3"><script defer src="./hbl-clock.js?v=11.5.3"></script>
 <link rel="stylesheet" href="./hbl-guide.css?v=11.5.2"><script defer src="./hbl-guide.js?v=11.5.4"></script>
 <script defer src="./hbl-nav-icons.js?v=11.1.0"></script>
 <link rel="stylesheet" href="./hbl-actions.css?v=11.4.0">
-<link rel="stylesheet" href="./hbl-smart.css?v=11.6.2"><script defer src="./hbl-smart.js?v=11.6.2"></script>
-<script defer src="./hbl-actions.js?v=11.6.0"></script>
+<link rel="stylesheet" href="./hbl-smart.css?v=11.6.3"><script defer src="./hbl-smart.js?v=11.6.3"></script>
+<script defer src="./hbl-actions.js?v=11.6.3"></script>
 <link rel="stylesheet" href="./hbl-search.css?v=11.1.0">
 <script defer src="./hbl-search.js?v=11.5.1"></script>
 <script defer src="./hbl-mini.js?v=11.5.2"></script>
@@ -1219,7 +1219,7 @@ body.dark .hbl-slot-item.shared{background:#253247;color:#ecf2fa}
 <script defer src="./hbl-documents.js?v=11.5.4"></script>
 <script defer src="./hbl-notes.js?v=11.5.1"></script>
 <script src="./hbl-grade-key.js?v=10.2.1"></script>
-<script src="./hbl-work-time.js?v=11.6.0"></script>
+<script src="./hbl-work-time.js?v=11.6.3"></script>
 <script src="./hbl-work-statistics.js?v=10.17.0"></script>
 <script src="./hbl-school.js?v=10.17.0"></script>
 <link rel="stylesheet" href="./hbl-school.css?v=10.0.3">
@@ -1490,7 +1490,6 @@ window.hblWorkSchedule=function(isoDate,includeCancelled=false){
  const lessons=dayBlocks(date,includeCancelled).map(block=>{
   const entry=prepDone.__timetableV1?.slots?.[day+"-"+block.n]?.[week];
   return {id:"lesson|"+isoDate+"|"+block.n,kind:"lesson",block:block.n,start:block.start,end:block.end,
-   courseId:entry&&block.entries.length===1?HblCourseIds.id(entry):null,
    course:entry?[entry.subject,entry.group].filter(Boolean).join(" · "):""};
  });
  const duties=(window.hblScheduledDuties?.(date,includeCancelled)||[]).map(({type})=>({
@@ -1835,7 +1834,7 @@ function togglePreparation(id,checked){
  if(!serverReady){prepStatus("Keine Verbindung – bitte Dashboard über die BAT-Datei starten.",true);return;}
  prepDone[id]=checked;
  renderPreparationWeeks();
- return savePrepFile().then(()=>true,()=>false);
+ savePrepFile().catch(()=>{});
 }
 function selectPrepWeek(next,planner=document.querySelector('.week-planner')){
  if(!planner)return;
@@ -1865,7 +1864,7 @@ function renderPreparationWeek(offset){
  const nextHtml=html||'<div class="nolesson">Keine Unterrichtsblöcke.</div>';
  hblUpdateHtml(target,nextHtml);
 }
-function renderPreparationWeeks(){renderPreparationWeek(0);renderPreparationWeek(1);window.HblSmart?.invalidatePrep()}
+function renderPreparationWeeks(){renderPreparationWeek(0);renderPreparationWeek(1)}
 function exportPreparation(){
  const data=JSON.stringify(prepDone,null,2);
  const blob=new Blob([data],{type:"application/json"});
@@ -2348,9 +2347,8 @@ function workLayoutBusy(){
  return hblResize||hblPointerDrag||document.querySelector('dialog[open],.hbl-plan-overlay:not([hidden]),#taskForm:not([hidden])')
   ||document.activeElement?.matches('#dashboardBoard input,#dashboardBoard select,#dashboardBoard textarea,#dashboardBoard [contenteditable="true"]');
 }
-function hblSetDashboardWorkMode(mode,current,now){
- const smart=window.HblSmart;
- if(smart)mode=smart.update(mode,current,now);
+function hblSetDashboardWorkMode(mode){
+ if(window.HblSmart)mode=HblSmart.update(mode);
  hblWorkLayoutDesired=!window.hblIsBasic()&&Object.hasOwn(HBL_ACTIVITY_TILE_ORDERS,mode)?mode:"";
  const board=document.getElementById("dashboardBoard");
  if(!board||workLayoutBusy()||(hblWorkLayoutDesired===hblWorkLayoutMode&&!hblWorkLayoutPending))return;
@@ -2647,7 +2645,6 @@ function renderHome(){
       </aside>
     </header>
 
-    <section id="hblSmart" hidden aria-label="Arbeitsansicht"></section>
     <section class="card hbl-notes">
       <h2>Notizbuch</h2>
       <div class="nb-actions"><button type="button" data-note-new aria-expanded="false">+ Notiz</button><button type="button" data-protocol>+ Protokoll</button></div>
@@ -2982,9 +2979,6 @@ function renderParticipationOverview(){
 }
 function editCourseNote(button){
  const id=button.dataset.courseId;
- openCourseNote(id,button);
-}
-function openCourseNote(id,trigger){
  const course=hblRosterCatalog().courses[id];
  if(!course)return;
  const initialData=prepDone;
@@ -2999,7 +2993,6 @@ function openCourseNote(id,trigger){
  form.querySelector('button[type="button"]').onclick=()=>dialog.close();
  dialog.onclose=()=>{
   dialog.remove();
-  if(trigger?.isConnected&&trigger.offsetWidth){trigger.focus({preventScroll:true});return;}
   document.querySelector('.pcourse-note[data-course-id="'+CSS.escape(id)+'"]')?.focus();
  };
  form.onsubmit=async event=>{
