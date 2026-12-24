@@ -269,8 +269,7 @@ function mountEventEditor(){
  let el=byId("hblEventOverlay");if(el)return el;
  el=document.createElement("div");el.id="hblEventOverlay";el.className="hbl-v56-overlay";el.hidden=true;
  el.innerHTML='<div class="hbl-v56-dialog" role="dialog" aria-modal="true" aria-labelledby="hblEventDialogTitle">'+
- '<button type="button" class="hbl-v56-close" id="hblEventClose" aria-label="Schließen">Entfernen</button>'+
- '<h2 id="hblEventDialogTitle">Schulveranstaltung</h2>'+
+ '<div class="hbl-v56-heading"><h2 id="hblEventDialogTitle">Schulveranstaltung</h2><button type="button" class="hbl-v56-close" id="hblEventClose" aria-label="Schließen">Schließen</button></div>'+
  '<form id="hblEventForm"><label>Veranstaltung<input id="hblEventTitle" maxlength="120" required placeholder="z. B. Projekttag"></label>'+
  '<div class="hbl-v56-two"><label>Von<input type="date" id="hblEventStart" required></label><label>Bis<input type="date" id="hblEventEnd" required></label></div>'+
  '<label>Uhrzeit (optional)<input type="time" id="hblEventTime"></label>'+
@@ -352,8 +351,7 @@ async function openAdminUsers(){
  if(!overlay){
   overlay=document.createElement("div");overlay.id="hblAdminsOverlay";overlay.className="hbl-v56-overlay";overlay.hidden=true;
   overlay.innerHTML='<div class="hbl-v56-dialog" role="dialog" aria-modal="true" aria-labelledby="hblAdminsTitle">'+
-   '<button type="button" id="hblAdminsClose" class="hbl-v56-close" aria-label="Schließen">Entfernen</button>'+
-   '<h2 id="hblAdminsTitle">Benutzer- und Chatverwaltung</h2>'+
+   '<div class="hbl-v56-heading"><h2 id="hblAdminsTitle">Benutzer- und Chatverwaltung</h2><button type="button" id="hblAdminsClose" class="hbl-v56-close" aria-label="Schließen">Schließen</button></div>'+
    '<p class="hbl-v56-note">Registrierte Lehrkräfte erhalten hier getrennte Rechte für den Schulkalender und den Kollegium-Chat. Nur du kannst diese Freigaben ändern.</p>'+
    '<section class="hbl-invite-box"><h3>Kollegen einladen</h3>'+
     '<p>Den persönlichen Einladungslink verschickst du über dein normales E-Mail-Programm.</p>'+

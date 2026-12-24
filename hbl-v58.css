@@ -37,6 +37,7 @@ body.hbl-profile-required{overflow:hidden}
  .hbl-profile-dialog{padding:18px;border-radius:14px}
  .hbl-profile-title h2{font-size:19px}
  .hbl-invite-controls{flex-direction:column}
+ .hbl-invite-controls input{flex:0 0 auto;min-height:44px}
  .hbl-invite-controls input,.hbl-invite-controls button{width:100%}
  .hbl-admin-person-buttons{justify-content:flex-start}
 }

@@ -24,7 +24,11 @@
 .hbl-v56-overlay[hidden],.hbl-v56-dialog [hidden]{display:none!important}
 .hbl-v56-dialog{position:relative;background:var(--panel);color:var(--text);border:1px solid var(--line);box-shadow:0 22px 60px rgba(0,0,0,.32);border-radius:17px;padding:22px;width:min(490px,100%);max-height:min(90dvh,780px);overflow-y:auto}
 .hbl-v56-dialog h2{font-size:21px;margin:0 0 15px}
-.hbl-v56-close{position:absolute;right:13px;top:12px;border:none;background:transparent;color:var(--muted);padding:7px;cursor:pointer;font-size:17px}
+.hbl-v56-dialog{box-sizing:border-box;--dialog-pad:22px;overscroll-behavior:contain}
+.hbl-v56-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:calc(-1 * var(--dialog-pad));z-index:2;background:var(--panel);margin-top:calc(-1 * var(--dialog-pad));padding:10px 0;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.hbl-v56-dialog .hbl-v56-heading h2{margin:0;min-width:0;overflow-wrap:anywhere;hyphens:auto;font-size:clamp(17px,4.5vw,21px);line-height:1.2}
+.hbl-v56-close{flex:none;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:6px 9px;cursor:pointer;font:600 14px system-ui}
+@media(max-width:370px){.hbl-v56-heading{flex-wrap:wrap}.hbl-v56-close{margin-left:auto}}
 .hbl-v56-dialog form,.hbl-v56-dialog label{display:flex;flex-direction:column;gap:8px}
 .hbl-v56-dialog form{gap:13px}
 .hbl-v56-dialog label{font-weight:700;font-size:12px}
@@ -75,7 +79,7 @@
 .pcourse-progress i{display:block;height:100%;background:var(--greenweek);border-radius:4px}
 @media(max-width:710px){
  .hbl-links-tab{padding:10px 2px;font-size:10px;min-height:61px}
- .hbl-v56-dialog{padding:18px}
+ .hbl-v56-dialog{padding:18px;--dialog-pad:18px}
  .hbl-v56-two{grid-template-columns:1fr}
  .hbl-admin-person{flex-direction:column;align-items:stretch}
  .hbl-school-event-list{max-height:190px}

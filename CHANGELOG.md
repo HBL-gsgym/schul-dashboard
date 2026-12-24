@@ -1,3 +1,8 @@
+## v11.7.6 – Dialoge auf kleinen Bildschirmen · Codex
+
+- In der Benutzer- und Chatverwaltung und bei Schulveranstaltungen heißt die Schaltfläche „Schließen“. Sie bleibt beim Scrollen neben der Überschrift erreichbar und verdeckt sie nicht.
+- Das E-Mail-Feld für Einladungen verwendet auf dem Smartphone eine einzeilige Höhe.
+
 ## v11.7.5 – Schuleinstellungen und Verwaltungsprotokoll · Codex
 
 - Schulprofil ansehen und gezielt bearbeiten. Die Rollenübersicht erklärt die eigenen Verwaltungsrechte und trennt Schuladministration, Kontoverwaltung und Schulleitung. Die Rechtevergabe bleibt unverändert.
