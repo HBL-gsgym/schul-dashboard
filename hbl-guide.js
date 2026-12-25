@@ -50,7 +50,7 @@
  layout:['Dashboard anpassen','mini kachel größe anordnen verschieben experte','.mein-hbl[open] [data-tiles],#hblMiniGrid .mini-open,.tile-grip',
  ['Öffne Mein HBL und wähle „Dashboard anpassen“.','Für Mini-Kacheln nutze „Kacheln anordnen“. Klassische Kacheln verschiebst du am Griff und vergrößerst sie unten rechts.'],
  'Warum fehlen Kacheln?','Im Basismodus stehen nur ausgewählte Funktionen bereit. Prüfe deine Extras oder den Expertenmodus.'],
- stundenplan:['Stundenplan','plan unterricht aufsichten vertretung klasse a/b',tile('stundenplan'),
+ stundenplan:['Stundenplan','plan üben musterstundenplan unterricht aufsichten vertretung klasse a/b',tile('stundenplan'),
  ['Wenn du in „Mein Stundenplan“ einen neuen Kurs einträgst, erscheint er automatisch unter „Kurse“.','Wähle „Bearbeiten“, trage Fach, Klasse und Raum ein und prüfe die A/B-Woche. Für weitere Blöcke wählst du den vorhandenen Kurs.'],
  'Wieso fehlt ein Block?','Prüfe, ob du den persönlichen Plan oder einen Klassenplan betrachtest.'],
  arbeitszeit:['Arbeitszeit','timer stopp nachtragen statistik korrektur vergessen arbeitszeiterfassung','#hblWorkChoose,#hblWorkSimpleToggle,#hblWorkOptions,[data-work-retro],'+tile('arbeitszeit'),
@@ -214,7 +214,7 @@
     group.ontoggle=()=>{
      if(group.open&&group.isConnected)summary.scrollIntoView({block:'nearest'});
     };
-    if(keys.includes('home'))tourButtons(group);
+    if(keys.includes('home')){tourButtons(group);group.append(exerciseButton())}
     for(const id of keys.filter(allowed))group.append(topic(id));
     results.append(group);
    }
@@ -245,6 +245,10 @@
   }
   q.oninput=search;search();
  }
+ function exerciseButton(){
+  const b=button('Stundenplan üben',()=>{close();window.hblPracticePlan()});
+  b.dataset.exercise='plan';return b;
+ }
  function article(id){
   const jump=parent[id]?id:null;
   if(jump)id=parent[jump];
@@ -262,6 +266,7 @@
   }
   panel.append(...(id==='sync'?[]:[list]),node('h3',question),node('p',answer));
   panel.append(button('Interaktive Einführung starten',()=>start(id==='home'?null:id),true));
+  if(id==='home'||id==='stundenplan')panel.append(exerciseButton());
   let destination;
   for(const key of sections[id]||[]){
    const [heading,,lines,faq,reply]=workflows[key];
@@ -373,6 +378,7 @@
   e.preventDefault();e.stopPropagation();
   let id=trigger.dataset.help;
   if(id==='center'){trigger.closest('dialog[open]')?.close();center();return;}
+  if(id==='practice'){window.hblPracticePlan();return}
   if(id==='later'){owner=account();remember({dismissed:true},true);sync();return}
   if(id==='current')id=hblCurrentRoute?.id||'home';
   if(id==='wochenplanung')id='vorbereitung';
