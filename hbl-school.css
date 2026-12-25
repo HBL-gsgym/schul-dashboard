@@ -50,7 +50,9 @@ button[data-school-count]:not([data-guide-admin])::after{position:absolute;top:0
 .school-decision{padding:10px;border-inline-start:4px solid var(--accent);overflow-wrap:anywhere;scroll-margin-block:90px}
 .school-intake{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 #hblSchoolPage .school-intake details{flex:1 1 135px;min-width:0;padding:0;border:0}
-.school-intake details[open]{flex-basis:100%}
+#hblSchoolPage .school-intake details[open]{flex-basis:100%}
+#hblSchoolPage .school-intake .hbl-school-directory{grid-template-columns:minmax(0,1fr)}
+#hblSchoolPage .school-intake :is(label,input,select,button){min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
 .school-intake summary{padding:12px;border-radius:10px;background:var(--panel2);font-weight:700}
 .school-intake details[open] summary{color:var(--accent)}
 .school-intake .hbl-school-directory{display:grid;min-width:0;gap:8px}

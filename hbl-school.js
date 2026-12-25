@@ -160,7 +160,7 @@
     try{await navigator.clipboard.writeText(link.value);feedback.textContent='Link kopiert.';}
     catch(_){link.focus();link.select();feedback.textContent='Bitte den markierten Link manuell kopieren.';}
    });
-   invitation.replaceChildren(node('strong','Einladung für '+params.email),node('span','Nur einmal verwendbar. Bitte nicht selbst öffnen.'),link,copy,feedback,button('Fertig',()=>{link.value='';void load();}));
+   invitation.replaceChildren(node('strong','Einladung für '+params.email),node('span','Einmalig nutzbar. Bitte nicht selbst öffnen, auch nicht zum Testen. Nur den neuesten Link persönlich weitergeben.'),link,copy,feedback,button('Fertig',()=>{link.value='';void load();}));
    copy.focus();
   });
   invite.append(invitation);

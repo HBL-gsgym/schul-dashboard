@@ -359,7 +359,7 @@ async function openAdminUsers(){
     '<div class="hbl-invite-controls"><input id="hblInviteEmail" type="email" maxlength="254" autocomplete="off" placeholder="kollege@schule.de" required>'+
     '<button type="submit" id="hblInviteGenerate">Einladungslink erzeugen</button></div></form>'+
     '<div id="hblInviteResult" hidden><label for="hblInviteLink">Persönlicher Link – nur an die genannte Person senden</label>'+
-    '<textarea id="hblInviteLink" readonly rows="3"></textarea><button type="button" id="hblInviteCopy">Link kopieren</button></div>'+
+    '<p id="hblLinkHint">Einmalig nutzbar. Bitte nicht selbst öffnen, auch nicht zum Testen. Nur den neuesten Link persönlich weitergeben.</p><textarea aria-describedby="hblLinkHint" id="hblInviteLink" readonly rows="3"></textarea><button type="button" id="hblInviteCopy">Link kopieren</button></div>'+
     '<p id="hblInviteStatus" role="status"></p></section>'+
     '<div id="hblAdminsList">Lädt …</div><p id="hblAdminsStatus" role="status"></p></div>';
   document.body.appendChild(overlay);
@@ -386,7 +386,8 @@ async function makeManualLink(action,emailOrUser){
   const data=await callAdmin(action==="invite"?{action:"invite",email:emailOrUser}:{action,user_id:emailOrUser});
   if(!data?.action_link)throw Error("Kein Link vom Server erhalten.");
   byId("hblInviteLink").value=data.action_link;result.hidden=false;
-  status.textContent=(action==="renew_invite"?"Einladung erneuert für ":action==="invite"?"Einladung erstellt für ":"Passwort-Link erstellt für ")+data.email+". Nur persönlich weiterleiten. "+(data.expiry_notice||"Einmalig nutzbar; Gültigkeit gemäß Supabase-Auth-Konfiguration.");
+  byId("hblLinkHint").textContent="Bitte nicht selbst öffnen, auch nicht zum Testen. Nur den neuesten Link persönlich weitergeben. "+(data.expiry_notice||"Einmalig nutzbar.");
+  status.textContent=(action==="renew_invite"?"Einladung erneuert für ":action==="invite"?"Einladung erstellt für ":"Passwort-Link erstellt für ")+data.email+".";
   await reloadAdminUsers();
  }catch(e){status.textContent="Fehler: "+e.message;}
  finally{linkWorking=false;if(button)button.disabled=false;}

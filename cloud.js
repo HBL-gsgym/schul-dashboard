@@ -4,6 +4,17 @@
 const URL="https://lmadidvmmwxcbytokoys.supabase.co";
 const KEY="sb_publishable_3CWYEt1PpG7t8ur4IA4uiw_nTPtA7e5";
 const PAGE="https://hbl-gsgym.github.io/schul-dashboard/";
+// Read only known error codes before the auth client processes the redirect.
+function linkError(){
+ const loc=window.location;
+ if(!loc?.hash&&!loc?.search)return '';
+ for(const raw of [loc.hash,loc.search]){
+  const params=new URLSearchParams((raw||'').slice(1));
+  if(params.get('error_code')==='otp_expired')return 'Dieser Link ist abgelaufen, ungültig oder schon verwendet. Bitte die Administration um einen neuen Link und öffne nur den neuesten. Hast du bereits ein Passwort, kannst du dich direkt anmelden.';
+  if(params.get('error')==='access_denied')return 'Der Link konnte nicht bestätigt werden. Öffne den neuesten Link vollständig im Browser oder bitte die Administration um Hilfe.';
+ }
+ return '';
+}
 const el=(id)=>document.getElementById(id);
 let client=null,user=null,revision=0,active=false,paused=false,dirty=false,queue=Promise.resolve(),lastError="";
 function access(allowed){
@@ -324,6 +335,7 @@ async function initializeAuth(){
  };
  beginStartup();
  if(!window.supabase?.createClient){startupFailure(Error("Cloud-Bibliothek nicht geladen"));return;}
+ const redirectNotice=linkError();
  client=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  window.hblCloudClient=client;
  window.hblCloudUser=()=>user;
@@ -356,7 +368,7 @@ async function initializeAuth(){
   if(attempt!==bootVersion)return;
   if(error)startupFailure(error);
   else if(data.session)await startSession(data.session);
-  else {controls();window.hblStartup?.finish("login");showModal(true);window.dispatchEvent(new Event("hbl-cloud-status"));}
+  else {controls();window.hblStartup?.finish("login");showModal(true);if(redirectNotice)message(redirectNotice,true);window.dispatchEvent(new Event("hbl-cloud-status"));}
  }catch(e){if(attempt===bootVersion)startupFailure(e);}
  window.addEventListener("hbl-profile-changed",controls);
  window.addEventListener("offline",()=>status(paused?"Sync-Problem · offline. Lokale Änderungen prüfen":"Offline · Änderungen bleiben lokal, Verbindung wird benötigt",false,paused?"error":"pending",paused?window.hblSyncState?.code:"S100"));

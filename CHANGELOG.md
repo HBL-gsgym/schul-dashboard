@@ -1,3 +1,8 @@
+## v11.8.5 – Einmallinks verständlicher nutzen · Codex
+
+- Die geöffnete Kontozuordnung nutzt die ganze Zeile. Die Kontoauswahl passt sich der verfügbaren Breite an.
+- Beim Kopieren bleibt der Hinweis sichtbar, den persönlichen Link nicht selbst zu öffnen. Nach einem ungültigen oder abgelaufenen Link erklärt HBL am Anmeldefenster den nächsten Schritt.
+
 ## v11.8.4 – Einstieg ohne Übungsmodus · Codex
 
 - „Stundenplan üben“ entfällt beim Einstieg und im Hilfe-Center. Dashboard-Tour und Hilfe zur automatischen Kursanlage bleiben verfügbar.
