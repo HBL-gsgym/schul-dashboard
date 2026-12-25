@@ -1,3 +1,7 @@
+## v11.8.4 – Einstieg ohne Übungsmodus · Codex
+
+- „Stundenplan üben“ entfällt beim Einstieg und im Hilfe-Center. Dashboard-Tour und Hilfe zur automatischen Kursanlage bleiben verfügbar.
+
 ## v11.8.3 – Stundenplan im Originaleditor üben · Codex
 
 - Beim Einstieg und im Hilfe-Center führt „Stundenplan üben“ vom ersten Block über die A/B-Auswahl zur automatischen Kursanlage. Übungsdaten bleiben bis zum Schließen im Arbeitsspeicher.

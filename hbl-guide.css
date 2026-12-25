@@ -89,17 +89,3 @@ html[data-world] body #hblGuide.guided{bottom:auto;margin:0 auto;max-height:calc
  html[data-world] body #hblGuide{padding:9px 12px;font-size:.92rem}
  #hblGuide :is(h2,p,.guide-head){margin:3px 0}
 }
-
-#planExercise{
- width:min(94vw,1060px);max-width:96vw;max-height:92dvh;overflow:auto;
- margin:auto;padding:clamp(10px,2vw,24px);background:var(--panel);color:var(--text);
- border:1px solid var(--line);border-radius:var(--ws-radius);overscroll-behavior:contain
-}
-#planExercise::backdrop{background:rgb(10 17 31 / .62)}
-#planExercise .exercise-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.88rem;margin-bottom:12px}
-#planExercise .exercise-tip{padding:12px;background:var(--panel2);border-inline-start:4px solid var(--accent);border-radius:9px;margin:10px 0;overflow-wrap:anywhere}
-#planExercise .exercise-focus{outline:2px solid currentColor;outline-offset:-3px}
-#planExercise .hbl-plan-heading{flex-wrap:wrap}
-#planExercise .timetablegrid{overflow-x:auto;grid-template-columns:repeat(5,minmax(138px,1fr))}
-#planExercise .hbl-plan-dialog{max-height:calc(100dvh - 26px);overscroll-behavior:contain}
-#planExercise .hbl-plan-buttons [hidden]{display:none!important}
