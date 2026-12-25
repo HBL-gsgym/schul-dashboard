@@ -1,3 +1,7 @@
+## v11.8.2 – Einstieg ohne Musterstundenplan · Codex
+
+- Die vereinfachte Übung entfällt beim ersten Start und im Hilfe-Center. Die Tour im Dashboard und die Erklärungen zur automatischen Kursanlage bleiben erhalten.
+
 ## v11.8.1 – Eigene Seite für das Hilfe-Center · Codex
 
 - „Mein HBL → Hilfe-Center“ öffnet eine eigene Seite mit sechs farbigen Themenkacheln und direkter Suche. Beim Schließen einer Anleitung bleiben Suchbegriff und Kachelauswahl erhalten.
