@@ -1,3 +1,8 @@
+## v11.8.1 – Eigene Seite für das Hilfe-Center · Codex
+
+- „Mein HBL → Hilfe-Center“ öffnet eine eigene Seite mit sechs farbigen Themenkacheln und direkter Suche. Beim Schließen einer Anleitung bleiben Suchbegriff und Kachelauswahl erhalten.
+- Fragezeichen öffnen die kontextbezogene Hilfe direkt. Die Einstiegstour läuft auf dem Dashboard.
+
 ## v11.8.0 – Kompaktes Hilfe-Center · Codex
 
 - Sechs aufklappbare Bereiche ersetzen die lange Themenliste. Unter „Erste Schritte“ lassen sich die Einstiegstour starten oder fortsetzen und der Musterstundenplan durchspielen.

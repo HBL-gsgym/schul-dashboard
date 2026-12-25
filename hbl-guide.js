@@ -273,25 +273,47 @@
   });
  }
  function center(){
-  header('Hilfe-Center');
+  if(panel.open)close();
+  if(!$('#hblGuidePage'))hblNavigate('?hilfe');
+ }
+ function mount(){
+  const page=$('#hblGuidePage');
+  if(!page)return;
+  page.replaceChildren();
+  if(!account())return;
+  document.title='Hilfe-Center · Schul-Dashboard HBL';
+  const head=node('div',''),back=node('a','‹ Dashboard');
+  back.href='./';back.className='hbl-page-return';
+  head.className='guide-page-head';head.append(back,node('h1','Hilfe-Center'));
+  const hints=['Tour und Musterstundenplan','Stundenplan, Aufgaben und Kalender','Sitzplan, Mitarbeit und Noten','Erfassung und Auswertung','Dashboard und Werkzeuge','Profil, Chat und Synchronisierung'];
+  function launch(resume){
+   hblNavigate('./');
+   open('tour',$('.hero-headline [data-help]')||$('#hblAppRoot'),resume);
+  }
   const q=node('input','');q.type='search';q.placeholder='Suche, z. B. „Timer“';q.setAttribute('aria-label','Hilfe durchsuchen');
   const results=node('div','');results.className='guide-results';
   const status=node('small','');status.setAttribute('role','status');
-  panel.append(q,status,results);
+  page.append(head,q,status,results);
   function topic(id){
-   const b=button(({home:'Im Dashboard zurechtfinden',arbeitszeit:'Zeiten erfassen, auswerten und korrigieren'}[id]||articles[id][0])+' ›',()=>article(id));
+   const b=button(({home:'Im Dashboard zurechtfinden',arbeitszeit:'Zeiten erfassen, auswerten und korrigieren'}[id]||articles[id][0])+' ›',()=>open(id,b));
    b.dataset.topic=id;return b;
   }
   function tourButtons(container){
    const saved=progress()?.step;
-   if(saved&&intro.includes(saved)&&allowed(saved))container.append(button('Fortsetzen',()=>start(null,saved),true));
-   container.append(button('Einstiegstour starten',()=>start(),!saved));
+   if(saved&&intro.includes(saved)&&allowed(saved))container.append(button('Fortsetzen',()=>launch(saved),true));
+   container.append(button('Einstiegstour starten',()=>launch(),!saved));
   }
   function directory(){
-   for(const [label,icon,keys] of categories){
+   results.classList.add('guide-grid');
+   for(const [index,[label,icon,keys]] of categories.entries()){
     const group=node('details',''),summary=node('summary',label);
     group.name='hbl-guide-topics';
-    summary.prepend(hblNavIcon(icon));group.append(summary);
+    const badge=node('span','');badge.className='mini-badge';badge.append(hblNavIcon(icon));
+    summary.replaceChildren(badge,node('strong',label),node('small',hints[index]));
+    group.append(summary);
+    group.ontoggle=()=>{
+     if(group.open&&group.isConnected)summary.scrollIntoView({block:'nearest'});
+    };
     if(keys.includes('home'))tourButtons(group);
     for(const id of keys.filter(allowed))group.append(topic(id));
     results.append(group);
@@ -299,7 +321,7 @@
   }
   function search(){
    const term=norm(q.value.trim());
-   results.replaceChildren();status.textContent='';
+   results.classList.remove('guide-grid');results.replaceChildren();status.textContent='';
    if(!term)return directory();
    const entries=Object.keys(articles).filter(allowed);
    const words=id=>norm([articles[id][0],articles[id][1],...articles[id][3],articles[id][4],articles[id][5],id==='sync'?Object.keys(window.HblSyncInfo?.codes||{}).join(' '):''].join(' '));
@@ -393,6 +415,11 @@
   });
  }
  function start(id=null,resume){
+  if($('#hblGuidePage')){
+   close();hblNavigate('./');
+   open(id?'module':'tour',$('.hero-headline [data-help]')||$('#hblAppRoot'),resume,id);
+   return;
+  }
   // The settings home contains no draft fields. Release its modal layer for a dashboard tour.
   const menu=opener?.closest('dialog.mein-hbl[open]');
   if(menu&&$('#hblGreeting')?.getClientRects().length&&(!id||!target(id))){
@@ -430,10 +457,10 @@
   panel.append(mark,node('small','Schritt '+(t.index+1)+' von '+t.ids.length),node('p',t.intro?lines.join(' '):lines[t.index]),actions);
   place();
  }
- function open(id,trigger){
+ function open(id,trigger,resume,moduleId){
   if(!account()||panel.open)return;
   owner=account();opener=trigger;panel.showModal();
-  if(id==='muster')practice();else if(id==='tour')start();else if(id==='center')center();else article(id);
+  if(id==='muster')practice();else if(id==='tour'||id==='module')start(moduleId||null,resume);else article(id);
   watch=new MutationObserver(()=>{if(!opener.isConnected||owner!==account())close()});
   watch.observe(document.documentElement,{attributes:true,attributeFilter:['data-access']});
  }
@@ -447,13 +474,16 @@
   if(!trigger||!account())return;
   e.preventDefault();e.stopPropagation();
   let id=trigger.dataset.help;
+  if(id==='center'){trigger.closest('dialog[open]')?.close();center();return;}
   if(id==='later'){owner=account();remember({dismissed:true},true);sync();return}
   if(id==='current')id=hblCurrentRoute?.id||'home';
   if(id==='wochenplanung')id='vorbereitung';
   open(id,trigger);
  },true);
- window.addEventListener('hbl-cloud-status',sync);
+ window.HblGuide={mount};
+ mount();
+ window.addEventListener('hbl-cloud-status',()=>{sync();mount()});
  window.addEventListener('hbl-route-changed',()=>{if(panel.open)close();sync()});
- window.addEventListener('hbl-admin-rights-changed',()=>{if(panel.open)close()});
+ window.addEventListener('hbl-admin-rights-changed',()=>{if(panel.open)close();mount()});
  sync();
 })();
