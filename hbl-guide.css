@@ -45,6 +45,19 @@ html[data-world] body #hblGuide.guided{bottom:auto;margin:0 auto;max-height:calc
 }
 #hblGuide input,#hblGuide .guide-results button{width:100%;margin:3px 0;text-align:left;box-sizing:border-box}
 #hblGuide input{cursor:text}
+#hblGuide .guide-results details{margin:6px 0;background:var(--panel2);border:1px solid var(--line);border-radius:var(--ws-control-radius,10px)}
+#hblGuide .guide-results summary{list-style:none;display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:44px;box-sizing:border-box;font-weight:650;cursor:pointer}
+#hblGuide summary::-webkit-details-marker{display:none}
+#hblGuide summary svg{flex:none;width:20px;height:20px;color:var(--ws-action)}
+#hblGuide summary::after{content:'';margin-inline-start:auto;border:solid currentColor;border-width:0 2px 2px 0;width:7px;height:7px;transform:rotate(45deg);flex:none}
+#hblGuide details[open] summary::after{transform:rotate(225deg)}
+#hblGuide .guide-results details:not([open])>button{display:none}
+#hblGuide .guide-results details button{display:block;width:calc(100% - 12px);margin:4px 6px;min-height:44px}
+#hblGuide .guide-results details button:not(.guide-primary){background:var(--panel)}
+#hblGuide .guide-connection{margin:14px 0;padding:12px;background:var(--panel2);border-radius:var(--ws-control-radius,10px);overflow-wrap:anywhere}
+#hblGuide .guide-connection h3{margin-top:0}
+#hblGuide .guide-connection ul{padding-inline-start:20px}
+#hblGuide .guide-connection p{margin-bottom:0}
 #hblGuide .guide-primary,#hblGuideInvite [data-help=tour]{background:var(--ws-action);color:var(--ws-bg)}
 #hblGuide :focus-visible,.guide-trigger:focus-visible{outline:2px solid var(--ws-action);outline-offset:1px}
 @media(pointer:coarse){

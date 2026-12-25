@@ -6,8 +6,6 @@
  // Title, search terms, target, instructions, frequent question, answer.
  const workflows={
   planweg:['Wo taucht mein Unterricht automatisch auf?','verknüpfungen stundenplan klassenplan klassenstundenplan A/B kurs anlegen automatisch',[
-   'Trage zum Beispiel Mathematik 9a in „Mein Stundenplan“ ein. Prüfe, ob der Block in Woche A, B oder beiden Wochen stattfindet.',
-   'HBL legt den Kurs an. Wähle für eine weitere Stunde denselben Kurs, damit Schülerliste, Sitzplan und Noten zusammenbleiben.',
    '„Heute und Ausblick“ und die Wochenplanung nutzen deinen persönlichen Plan. Im Basismodus kannst du die Vorbereitung als Extra einschalten. Im Kalender wird der Block mit „Stundenplan anzeigen“ sichtbar.',
    'Unterricht und geplante Aufsichten fließen automatisch in die Arbeitszeit ein. Du brauchst dafür keinen zweiten Kalendertermin.'
   ],'Was ist mit dem Klassenstundenplan?','Er zeigt dir auch den Unterricht deiner Klasse bei anderen Lehrkräften. Er erzeugt keine eigenen Kurse oder Arbeitszeiten für dich. Wechsle vor Änderungen zum richtigen Plan.'],
@@ -40,12 +38,10 @@
   ],'Bleibt meine Anordnung erhalten?','Jede Arbeitsansicht hat eine eigene Kachelanordnung. Prüfe vor dem Anpassen, welche Ansicht gerade ausgewählt ist.']
  };
  const articles={
- muster:['Musterstundenplan ausprobieren','demo beispiel musterarbeitsplatz kurs automatisch verknüpfungen','','', '', ''],
- musterSitz:['Schülerliste → Sitzplan → Noten','muster import mitarbeit','','','',''],
- musterPlan:['Unterricht → Vorbereitung, Kalender und Arbeitszeit','muster wochenplanung aufgaben','','','',''],
- home:['Erste Schritte','start dashboard navigation einführung zurück','#hblGreeting,#workspaceNav [data-action=home]',
+ muster:['Musterstundenplan ausprobieren','demo beispiel musterarbeitsplatz kurs automatisch verknüpfungen schülerliste sitzplan noten vorbereitung kalender arbeitszeit','','', '', ''],
+ home:['Erste Schritte','start dashboard navigation einführung zurück erste schritte','#hblGreeting,#workspaceNav [data-action=home]',
  ['Öffne eine Kachel, um mit der zugehörigen Funktion zu arbeiten.','Über „Dashboard“ kommst du aus einer anderen Ansicht zurück. Das Fragezeichen zeigt dir die passende Hilfe.'],
- 'Wo finde ich die Tour wieder?','Öffne Mein HBL → Hilfe-Center und wähle „Einstiegstour starten“.'],
+ 'Wo finde ich die Tour wieder?','Öffne Mein HBL → Hilfe-Center → Erste Schritte. Dort kannst du die Einstiegstour starten oder fortsetzen.'],
  suche:['Websuche','internet suchen',tile('suche'),
  ['Öffne die Websuche.','Verwende nur öffentliche Suchbegriffe. Gib keine Namen oder Noten ein.'],
  'Ist das die Hilfesuche?','Die Suche im Hilfe-Center funktioniert lokal. Die Websuche öffnet einen externen Dienst.'],
@@ -110,13 +106,22 @@
  for(const [id,[title,terms,steps,question,answer]] of Object.entries(workflows)){
   articles[id]=[title,terms,'',steps,question,answer];
  }
+ // A question belongs to its module. Search and shortcuts jump to that same section.
+ const sections={stundenplan:['planweg'],mitarbeit:['importweg','notenweg'],termine:['fristweg'],arbeitszeit:['zeitweg'],layout:['ansichtweg']};
+ const parent=Object.fromEntries(Object.entries(sections).flatMap(([id,keys])=>keys.map(key=>[key,id])));
  const related={
-  stundenplan:['planweg','fristweg'],unterricht:['planweg'],vorbereitung:['planweg','ansichtweg'],
-  mitarbeit:['importweg','notenweg'],notenschluessel:['notenweg'],aufgaben:['fristweg'],
-  termine:['fristweg','zeitweg'],arbeitszeit:['zeitweg','ansichtweg'],layout:['ansichtweg'],konto:['ansichtweg'],
-  planweg:['importweg','fristweg','zeitweg'],importweg:['notenweg'],notenweg:['mitarbeit'],
-  fristweg:['zeitweg','aufgaben'],zeitweg:['arbeitszeit'],ansichtweg:['layout'],notizen:['fristweg']
+  stundenplan:['importweg'],unterricht:['stundenplan'],vorbereitung:['stundenplan'],
+  notenschluessel:['notenweg'],aufgaben:['fristweg'],termine:['zeitweg'],
+  arbeitszeit:['ansichtweg'],notizen:['aufgaben'],kalender:['termine']
  };
+ const categories=[
+  ['Erste Schritte','help',['muster','home']],
+  ['Unterricht & Planung','kalender',['stundenplan','unterricht','vorbereitung','aufgaben','termine','kalender']],
+  ['Kurse & Bewertung','mitarbeit',['mitarbeit','importweg','notenweg','notenschluessel']],
+  ['Arbeitszeit','unterricht',['arbeitszeit','zeitweg']],
+  ['Persönlicher Arbeitsplatz','notebook',['layout','ansichtweg','notizen','links','faecher','suche']],
+  ['Konto & Hilfe','settings',['konto','sync','chat','push','schule','admin']]
+ ];
  // When the module is open, point at the actual controls for each step.
  const controls={
   stundenplan:['#hblPlanSelect','.hbl-plan-heading button'],
@@ -169,7 +174,7 @@
  panel.oncancel=e=>{e.preventDefault();close()};
  const norm=s=>s.toLowerCase().replaceAll('ß','ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  // A fresh in-memory exercise on every launch. Never pass a personal snapshot here.
- function practice(first=0){
+ function practice(){
   const lesson={subject:'Mathematik',group:'9a',room:'204'};
   const names=['Alex','Sam','Kim'];
   const slots={'1-1':{A:lesson,B:lesson}};
@@ -177,7 +182,7 @@
   const course=Object.values(catalog.courses)[0];
   const title=course.subject+' '+course.group;
   const results=[];
-  let pos=first;
+  let pos=0;
   const steps=[
    ['Stundenplan','Wähle im persönlichen Stundenplan „Bearbeiten“ und einen freien Block. Trage hier Mathematik 9a für beide Wochen ein.',
     'Montag · 1. Block · Raum 204',['Mathematik 9a eintragen'],()=>title+' · A und B. Unter „Kurse“ ist jetzt automatisch ein Kurs vorhanden.'],
@@ -272,16 +277,34 @@
   const q=node('input','');q.type='search';q.placeholder='Suche, z. B. „Timer“';q.setAttribute('aria-label','Hilfe durchsuchen');
   const results=node('div','');results.className='guide-results';
   const status=node('small','');status.setAttribute('role','status');
-  panel.append(q,button('Einstiegstour starten',()=>start(),true));
-  const saved=progress()?.step;
-  if(saved&&intro.includes(saved)&&allowed(saved))panel.append(button('Fortsetzen',()=>start(null,saved)));
-  panel.append(status,results);
+  panel.append(q,status,results);
+  function topic(id){
+   const b=button(({home:'Im Dashboard zurechtfinden',arbeitszeit:'Zeiten erfassen, auswerten und korrigieren'}[id]||articles[id][0])+' ›',()=>article(id));
+   b.dataset.topic=id;return b;
+  }
+  function tourButtons(container){
+   const saved=progress()?.step;
+   if(saved&&intro.includes(saved)&&allowed(saved))container.append(button('Fortsetzen',()=>start(null,saved),true));
+   container.append(button('Einstiegstour starten',()=>start(),!saved));
+  }
+  function directory(){
+   for(const [label,icon,keys] of categories){
+    const group=node('details',''),summary=node('summary',label);
+    group.name='hbl-guide-topics';
+    summary.prepend(hblNavIcon(icon));group.append(summary);
+    if(keys.includes('home'))tourButtons(group);
+    for(const id of keys.filter(allowed))group.append(topic(id));
+    results.append(group);
+   }
+  }
   function search(){
    const term=norm(q.value.trim());
+   results.replaceChildren();status.textContent='';
+   if(!term)return directory();
    const entries=Object.keys(articles).filter(allowed);
    const words=id=>norm([articles[id][0],articles[id][1],...articles[id][3],articles[id][4],articles[id][5],id==='sync'?Object.keys(window.HblSyncInfo?.codes||{}).join(' '):''].join(' '));
    let ids=entries.filter(id=>term.split(/\s+/).every(t=>words(id).includes(t)));
-   status.textContent=term?ids.length+' Treffer':'';
+   const approximate=!ids.length;
    if(!ids.length){
     ids=entries.filter(id=>words(id).split(/\s+/).some(w=>w.startsWith(term.slice(0,4))||
      (term.length>=4&&Math.abs(w.length-term.length)<=1&&[...term].some((_,i)=>{
@@ -290,29 +313,25 @@
      }))));
     status.textContent=ids.length?'Meintest du vielleicht …':'Keine Treffer. Versuche „Kurse“, „Zeit“ oder „Termin“.';
    }
-   results.replaceChildren();
-   for(const [group,topics] of [
-    ['So arbeitet HBL zusammen',['muster','musterSitz','musterPlan']],
-    ['Erste Schritte',['home','layout','konto','sync']],
-    ['Unterricht und Planung',['unterricht','stundenplan','mitarbeit','notenschluessel','vorbereitung','aufgaben','termine','kalender']],
-    ['Wie funktioniert das Zusammenspiel?',Object.keys(workflows)],
-    ['Arbeitsplatz',['arbeitszeit','notizen','links','faecher','suche']],
-    ['Zusammenarbeit',['chat','push','schule','admin']]
-   ]){
-    const hits=topics.filter(id=>ids.includes(id));if(!hits.length)continue;
-    results.append(node('h3',group));
-    for(const id of hits)results.append(button(articles[id][0]+' ›',()=>article(id)));
-   }
+   if(['tour','einstiegstour','einstiegstour starten','fortsetzen'].includes(term))tourButtons(results);
+   const score=id=>norm(articles[id][0])===term?3:norm(articles[id][0]).includes(term)?2:id==='muster'?0:1;
+   ids.sort((a,b)=>score(b)-score(a));
+   const hits=new Set(ids.map(id=>parent[id]||id));
+   if(!approximate)status.textContent=hits.size+' Treffer';
+   if(!ids.length&&results.children.length)status.textContent='';
+   for(const id of hits)results.append(topic(ids.find(key=>(parent[key]||key)===id)));
   }
   q.oninput=search;search();
  }
  function article(id){
-  if(id.startsWith('muster'))return practice(({muster:0,musterSitz:2,musterPlan:6})[id]);
+  if(id==='muster')return practice();
+  const jump=parent[id]?id:null;
+  if(jump)id=parent[jump];
   if(!allowed(id))return center();
   const [title,,target,steps,question,answer]=articles[id];
   header(title);
   const list=node('ol','');for(const line of steps)list.append(node('li',line));
-  if(['home','stundenplan','mitarbeit'].includes(id))panel.append(button('Musterstundenplan ausprobieren',()=>practice()));
+  if(id==='home')panel.append(button('Musterstundenplan ausprobieren',()=>practice()));
   if(id==='sync'){
    panel.append(list,node('h3','Fehlercodes'));
    const glossary=node('dl','');
@@ -322,7 +341,18 @@
    panel.append(glossary);
   }
   panel.append(...(id==='sync'?[]:[list]),node('h3',question),node('p',answer));
-  if(!Object.hasOwn(workflows,id))panel.append(button('Interaktive Einführung starten',()=>start(id==='home'?null:id),true));
+  panel.append(button('Interaktive Einführung starten',()=>start(id==='home'?null:id),true));
+  let destination;
+  for(const key of sections[id]||[]){
+   const [heading,,lines,faq,reply]=workflows[key];
+   const block=node('section',''),h=node('h3',heading);
+   block.className='guide-connection';block.dataset.connection=key;
+   const points=node(key==='planweg'?'ul':'ol','');
+   for(const line of lines)points.append(node('li',line));
+   block.append(h,points,node('strong',faq),node('p',reply));
+   panel.append(block);
+   if(key===jump)destination=h;
+  }
   const links=(related[id]||[]).filter(allowed);
   if(links.length){
    const next=node('div','');next.className='guide-results';
@@ -331,6 +361,10 @@
    panel.append(next);
   }
   panel.append(button('Hilfe-Center',center));
+  if(destination){
+   destination.tabIndex=-1;destination.focus({preventScroll:true});
+   panel.scrollTop+=destination.getBoundingClientRect().top-panel.getBoundingClientRect().top-18;
+  }
  }
  function target(id){
   if(!allowed(id))return;

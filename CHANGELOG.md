@@ -1,3 +1,8 @@
+## v11.8.0 – Kompaktes Hilfe-Center · Codex
+
+- Sechs aufklappbare Bereiche ersetzen die lange Themenliste. Unter „Erste Schritte“ lassen sich die Einstiegstour starten oder fortsetzen und der Musterstundenplan durchspielen.
+- Die Anleitungen erklären automatische Verknüpfungen direkt im passenden Artikel. Die Suche bündelt Treffer und öffnet passende Abschnitte direkt. Die Fragezeichen und der gespeicherte Tourfortschritt bleiben erhalten.
+
 ## v11.7.9 – Hilfe für den Unterrichtsalltag · Codex
 
 - Sechs neue Fragen erklären, wie Stundenplan, Schülerimport, Mitarbeit, Noten, Fristen, Kalender, Arbeitszeit und Arbeitsansichten zusammenhängen. „Passt dazu“ führt direkt zu verwandten Anleitungen.
